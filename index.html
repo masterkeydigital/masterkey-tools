@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Free Subscription Leak &amp; Freelance Rate Calculators — MasterKey</title>
+<meta name="description" content="Add up what your subscriptions really cost over one year and five, then work out the hourly rate a freelance income needs after expenses and tax. Free, nothing stored.">
+<meta name="author" content="MasterKey">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f5f1e6">
+
+<link rel="canonical" href="https://masterkeydigital.github.io/masterkey-tools/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasterKey">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/">
+<meta property="og:title" content="Free Subscription Leak &amp; Freelance Rate Calculators">
+<meta property="og:description" content="What your subscriptions cost over five years, and the hourly rate your freelance income actually needs. Two free calculators, no signup.">
+<meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasterKey free calculators — the money you don't see, in two numbers.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Subscription Leak &amp; Freelance Rate Calculators">
+<meta name="twitter:description" content="What your subscriptions cost over five years, and the hourly rate your freelance income actually needs.">
+<meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/assets/og-image.png">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<link rel="preload" href="assets/fonts/playfair-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "MasterKey Subscription Leak & Freelance Rate Calculators",
+  "url": "https://masterkeydigital.github.io/masterkey-tools/",
+  "description": "Two free browser calculators: an annual and five-year subscription cost calculator with a 20% trim estimate, and a freelance hourly rate calculator that reserves money for expenses and tax.",
+  "applicationCategory": "FinanceApplication",
+  "applicationSubCategory": "Calculator",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Annual subscription cost from monthly and annual prices",
+    "Five-year opportunity cost at a chosen investment return",
+    "Annual saving if 20% of subscriptions are cut",
+    "Freelance hourly rate from target take-home pay",
+    "Monthly tax reserve and annual revenue target"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "MasterKey",
+    "url": "https://hennak6.gumroad.com"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it really free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both calculators are free, with no account, email or paywall. The two spreadsheets linked at the end of each calculator are paid, because a page can add up one month and a sheet has to remember twelve."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you store or see what I type?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. There is no account, no cookie, no analytics script and no font server. The page is a folder of HTML, CSS and JavaScript, and every number stays in your browser."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the five-year figure use five years?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Five years is long enough for a subscription leak to become a figure you would act on, and short enough to stay believable. It is also roughly the life of a phone contract or a streaming habit."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "My income is not steady. Which numbers do I use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the last twelve months of take-home pay, an average of billable hours per week, and the weeks you actually worked. If your income swings, aim 10 to 15 percent above the result."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do the spreadsheets work in Google Sheets?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Both open in Excel, Google Sheets and Numbers, with formulas only and no macros. The READ-ME inside each file covers the import and what to check afterwards."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#tool">Skip to the calculators</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="./" aria-label="MasterKey, home">
+      <img class="brand-mark" src="assets/favicon.svg" alt="" width="26" height="26">
+      <span class="brand-name">MasterKey</span>
+      <span class="brand-sub">Free tools</span>
+    </a>
+    <nav class="header-nav" aria-label="Store">
+      <a href="https://hennak6.gumroad.com" target="_blank" rel="noopener">Spreadsheets</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Free tools · No account · Nothing stored</p>
+        <h1>The money you <em>don’t see</em>, in two numbers.</h1>
+        <p class="lede">One calculator adds up every subscription you are quietly paying for. The other works out what your hour has to cost before tax takes its share. Both run in the browser, so you can type real numbers without signing up for anything.</p>
+      </div>
+      <div class="hero-side">
+        <ol class="hero-steps">
+          <li><span class="n">01</span><span><strong>Tick what you pay for.</strong> Fifteen common services are listed, with editable prices. Add the rest by hand.</span></li>
+          <li><span class="n">02</span><span><strong>Read the year, not the month.</strong> Nine dollars a month is a hundred and eight a year. The page does that sum for every row at once.</span></li>
+          <li><span class="n">03</span><span><strong>See what trimming returns.</strong> Twenty percent of your list, priced back in cash.</span></li>
+        </ol>
+        <p class="privacy-note">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" aria-hidden="true"><path d="M6.5 1 11 2.6v4.1c0 2.9-1.9 5.3-4.5 6.3-2.6-1-4.5-3.4-4.5-6.3V2.6L6.5 1Z" stroke="#5f7259" stroke-width="1.1"/></svg>
+          <span>Nothing is sent anywhere: no account, no cookie, no tracking script. Close the tab and it is gone.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="tool">
+    <div class="container">
+      <div class="tabs" role="tablist" aria-label="Calculators">
+        <button class="tab" id="tab-subs" type="button" role="tab" aria-selected="true" aria-controls="panel-subs">
+          <span class="tab-n">01</span> Subscriptions
+        </button>
+        <button class="tab" id="tab-free" type="button" role="tab" aria-selected="false" aria-controls="panel-free" tabindex="-1">
+          <span class="tab-n">02</span> Freelance rate
+        </button>
+      </div>
+
+      <!-- ============ PANEL 1 ============ -->
+      <section class="panel" id="panel-subs" role="tabpanel" aria-labelledby="tab-subs" tabindex="0">
+        <div class="panel-head">
+          <h2>2027 Subscription Leak Calculator</h2>
+          <p class="panel-sub">Tick what you pay for and change any price to your own. The totals update as you type. Prices are list prices from late 2026.</p>
+        </div>
+
+        <div class="workbench">
+          <div>
+            <noscript><p class="empty">This calculator needs JavaScript. The formulas are written out further down the page if you would rather do the maths yourself.</p></noscript>
+
+            <div class="block">
+              <h3 class="block-title">Common subscriptions</h3>
+              <div class="chips" id="sub-presets"></div>
+            </div>
+
+            <div class="block">
+              <h3 class="block-title">Your list</h3>
+              <ul class="rows" id="sub-rows"></ul>
+              <p class="empty" id="sub-empty">Nothing yet. Tick a service above, or add your own below.</p>
+
+              <form class="add-form" id="add-form" autocomplete="off">
+                <label class="visually-hidden" for="add-name">Subscription name</label>
+                <input class="add-name" id="add-name" type="text" maxlength="40" placeholder="Something else" required>
+                <label class="visually-hidden" for="add-price">Price</label>
+                <input class="add-price" id="add-price" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="9.99" required>
+                <label class="visually-hidden" for="add-cycle">Billing cycle</label>
+                <select class="cycle add-cycle" id="add-cycle">
+                  <option value="monthly">Monthly</option>
+                  <option value="annual">Annual</option>
+                </select>
+                <button class="btn btn-quiet" type="submit">Add</button>
+              </form>
+              <p class="hint" style="margin-top:10px">Prices in US dollars. Annual plans are counted once, at the price you enter.</p>
+            </div>
+          </div>
+
+          <aside aria-label="Subscription results">
+            <div class="result">
+              <p class="result-label">Annual subscription cost</p>
+              <p class="result-big" id="sub-total-year">$0</p>
+              <p class="result-sub" id="sub-monthly-line">Nothing selected yet</p>
+              <p class="assumption">
+                <label for="sub-return-rate">Five-year figure assumes a</label>
+                <select id="sub-return-rate">
+                  <option value="0">0%</option>
+                  <option value="0.04">4%</option>
+                  <option value="0.07" selected>7%</option>
+                  <option value="0.1">10%</option>
+                </select>
+                <span>return a year</span>
+              </p>
+              <ul class="stats">
+                <li>
+                  <span class="k">Five-year opportunity cost<span class="note" id="sub-nominal-note">$0 paid plainly over five years</span></span>
+                  <span class="v" id="sub-total-five">$0</span>
+                </li>
+                <li>
+                  <span class="k">Trim 20%<span class="note" id="sub-trim-note">$0 over five years</span></span>
+                  <span class="v" id="sub-total-trim">$0</span>
+                </li>
+              </ul>
+
+              <div class="bars">
+                <h3>What costs the most</h3>
+                <div id="sub-bars"></div>
+                <p class="bars-empty" id="sub-bars-empty">The five biggest items will be ranked here.</p>
+              </div>
+
+              <p class="visually-hidden" role="status" aria-live="polite" id="sub-live"></p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="cta">
+          <div>
+            <p class="eyebrow">The next step</p>
+            <h3>Track all 12 months + fixed bills in one clean Excel/Google Sheet</h3>
+            <p>A calculator can price the leak. It cannot remember twelve renewal dates, two annual plans and the insurance bill that lands every March. The 2027 tracker holds a Dashboard, a Subscriptions sheet and a Fixed Costs sheet, formulas only, no macros.</p>
+            <p class="cta-meta">
+              <span class="cta-price">$11.90<s id="launch-strike">$9.52 with code</s></span>
+              <span class="badge" id="launch-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code 2027LAUNCH</span>
+              <span>Instant download · Excel, Google Sheets, Numbers</span>
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="https://hennak6.gumroad.com/l/2027-subscription-fixed-cost-tracker" target="_blank" rel="noopener">Get the tracker</a>
+            <p class="cta-fine">Digital download, all sales final</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PANEL 2 ============ -->
+      <section class="panel" id="panel-free" role="tabpanel" aria-labelledby="tab-free" tabindex="0" hidden>
+        <div class="panel-head">
+          <h2>Freelance Hourly Rate &amp; Tax Reserve Calculator</h2>
+          <p class="panel-sub">Start from the money you want to keep and work backwards. Expenses come out of revenue first, then tax on what is left.</p>
+        </div>
+
+        <div class="workbench">
+          <div>
+            <noscript><p class="empty">This calculator needs JavaScript. The formulas are written out further down the page.</p></noscript>
+
+            <div class="block">
+              <h3 class="block-title">Your year</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="fl-net">Take-home target <span class="unit">per year</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="fl-net" type="number" min="0" max="10000000" step="1000" inputmode="decimal" value="80000">
+                  </div>
+                  <span class="hint">What you want to actually receive.</span>
+                </div>
+                <div class="field">
+                  <label for="fl-hours">Billable hours <span class="unit">per week</span></label>
+                  <div class="input-wrap">
+                    <input id="fl-hours" type="number" min="1" max="80" step="1" inputmode="numeric" value="25">
+                    <span class="suffix">hrs</span>
+                  </div>
+                  <span class="hint">Work only. Admin and quoting are not billable.</span>
+                </div>
+                <div class="field">
+                  <label for="fl-weeks">Weeks worked <span class="unit">per year</span></label>
+                  <div class="input-wrap">
+                    <input id="fl-weeks" type="number" min="1" max="52" step="1" inputmode="numeric" value="48">
+                    <span class="suffix">wks</span>
+                  </div>
+                  <span class="hint">48 weeks leaves four off for holidays.</span>
+                </div>
+                <div class="field">
+                  <label for="fl-exp">Business expenses <span class="unit">of revenue</span></label>
+                  <div class="input-wrap">
+                    <input id="fl-exp" type="number" min="0" max="90" step="1" inputmode="numeric" value="12">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">Software, equipment, accounting, travel.</span>
+                </div>
+                <div class="field">
+                  <label for="fl-tax">Tax rate <span class="unit">on profit</span></label>
+                  <div class="input-wrap">
+                    <input id="fl-tax" type="number" min="0" max="90" step="1" inputmode="numeric" value="25">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">Income tax plus self-employment contributions.</span>
+                </div>
+                <div class="field" style="justify-content:flex-end">
+                  <button class="btn btn-quiet" type="button" id="fl-reset">Reset to the example</button>
+                </div>
+              </div>
+              <p class="warning" id="fl-warning" hidden></p>
+            </div>
+          </div>
+
+          <aside aria-label="Freelance rate results">
+            <div class="result">
+              <p class="result-label">Required hourly rate</p>
+              <p class="result-big" id="fl-rate"><span id="fl-rate-value">$0</span><span class="per">/hr</span></p>
+              <p class="result-sub" id="fl-rate-line">Round up to the next five.</p>
+
+              <ul class="stats" style="margin-top:16px">
+                <li>
+                  <span class="k">Tax reserve, monthly<span class="note" id="fl-tax-note">Set this aside the day you invoice</span></span>
+                  <span class="v" id="fl-reserve">$0</span>
+                </li>
+                <li>
+                  <span class="k">Revenue needed a year<span class="note">Before expenses and tax</span></span>
+                  <span class="v" id="fl-revenue">$0</span>
+                </li>
+                <li>
+                  <span class="k">Expenses budget a year<span class="note">At your expense rate</span></span>
+                  <span class="v" id="fl-expenses">$0</span>
+                </li>
+              </ul>
+
+              <div class="breakdown">
+                <h3 class="block-title" style="margin-bottom:8px">Where each invoice dollar goes</h3>
+                <div class="stacked" aria-hidden="true">
+                  <span class="seg-exp" id="seg-exp"></span>
+                  <span class="seg-tax" id="seg-tax"></span>
+                  <span class="seg-net" id="seg-net"></span>
+                </div>
+                <div class="legend">
+                  <span><i class="seg-exp" style="background:#c3b79c"></i>Expenses <span id="legend-exp">0%</span></span>
+                  <span><i class="seg-tax" style="background:#3b4a3a"></i>Tax <span id="legend-tax">0%</span></span>
+                  <span><i class="seg-net" style="background:#5f7259"></i>Yours <span id="legend-net">0%</span></span>
+                </div>
+                <p class="per100" id="per100">Every $100 invoiced: $0 kept.</p>
+              </div>
+
+              <p class="visually-hidden" role="status" aria-live="polite" id="fl-live"></p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="cta">
+          <div>
+            <p class="eyebrow">The next step</p>
+            <h3>Manage clients, invoices &amp; tax reserves in one spreadsheet</h3>
+            <p>A rate is one number. The rest is a year of invoices, expenses and the tax you set aside in July and need in April. The freelancer ledger keeps income, expenses, invoices and the monthly reserve in one file.</p>
+            <p class="cta-meta">
+              <span>6 sheets · Excel, Google Sheets, Numbers</span>
+              <span>Instant download</span>
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="https://hennak6.gumroad.com/l/2027-freelancer-business-ledger" target="_blank" rel="noopener">See the freelancer ledger</a>
+            <p class="cta-fine">Digital download, all sales final</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="container">
+      <h2>How these numbers are made</h2>
+      <p class="section-lede">No hidden formulas. If a figure here looks wrong, you can check it with a calculator and a pen.</p>
+
+      <div class="cols">
+        <div>
+          <h3>Subscriptions</h3>
+          <p>Every row is turned into a monthly cost, then multiplied by twelve. Annual plans are counted once, at the price you entered.</p>
+          <p class="formula">annual = Σ (monthly × 12) + Σ annual <span>// one year of charges</span></p>
+          <p>The five-year figure is the same money paid monthly into an investment at the return you choose, not five times the annual total:</p>
+          <p class="formula">FV = M × ((1 + i)<sup>60</sup> − 1) ÷ i, i = rate ÷ 12</p>
+          <p>At 7% that lands near six years of spending, not five, which is why the number is larger than five times the annual one. Set the rate to 0% and you get the plain total.</p>
+          <p>The trim line is the annual total multiplied by 0.2: what comes back if you cut a fifth of the list.</p>
+        </div>
+        <div>
+          <h3>Freelance rate</h3>
+          <p>Tax is charged on profit, so expenses leave revenue before tax does. Working backwards from the pay you want:</p>
+          <p class="formula">revenue = take-home ÷ ((1 − expense rate) × (1 − tax rate))</p>
+          <p class="formula">hourly = revenue ÷ (hours per week × weeks)</p>
+          <p class="formula">reserve = revenue × (1 − expense rate) × tax rate ÷ 12</p>
+          <p>Every $100 invoiced splits the same way: expenses first, then tax on what is left, then your pay. The bar on the card is that split.</p>
+          <p>The rate is a floor. It covers the income you asked for and nothing else.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:52px">
+        <h3 style="margin:0 0 4px;font-family:var(--serif);font-size:20px;font-weight:600">Read this before you use the numbers</h3>
+        <ul class="notes notes-split">
+          <li><strong>Prices are editable.</strong> The presets are list prices from late 2026. Regional pricing, bundles and annual discounts will differ.</li>
+          <li><strong>7% is an assumption, not a promise.</strong> Markets do not pay it every year. Choose 0% if you want the arithmetic without a forecast.</li>
+          <li><strong>One tax rate, applied to profit.</strong> Most countries layer income tax and self-employment contributions. What matters is the share of profit that leaves your account, not the headline rate.</li>
+          <li><strong>Billable hours are billable.</strong> Admin, quoting, invoicing and holidays are not. If you spend a day a week on them, enter 32 hours, not 40.</li>
+          <li><strong>Weeks worked drive everything.</strong> 48 weeks is four off. Freelancers usually take fewer, and should price for more.</li>
+          <li><strong>A rate is a floor, not a price.</strong> It does not cover a bad month, a new laptop, or a client who pays in ninety days.</li>
+        </ul>
+      </div>
+
+      <div class="cols" style="margin-top:48px">
+        <div>
+          <h3>What the page does not do</h3>
+          <p>It does not connect to a bank, a card or a calendar, and it does not know your renewal dates. Nothing is stored between visits: reload the tab and the list is empty again.</p>
+          <p>That is the point. The calculator is for the ten minutes when you decide what to keep. Remembering the dates is a spreadsheet's job, which is what the two files at the end of each calculator are for.</p>
+        </div>
+        <div>
+          <h3>Where the preset prices come from</h3>
+          <p>Fifteen services at their standard individual plans in late 2026, in US dollars. Family plans, ad-supported tiers and annual prepay all cost less per month, so type your own figure into any row.</p>
+          <p>Nothing here is sponsored. The two paid spreadsheets are the only things on the page that cost money, and the calculators do not need them to work.</p>
+        </div>
+      </div>
+
+      <div class="faq">
+        <h2 style="margin-top:52px">Questions</h2>
+        <div class="faq-item">
+          <h3>Is it really free?</h3>
+          <p>Both calculators are free, with no account, email or paywall. The two spreadsheets linked at the end of each calculator are paid, because a page can add up one month and a sheet has to remember twelve.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Do you store or see what I type?</h3>
+          <p>No. There is no account, no cookie, no analytics script and no font server. The page is a folder of HTML, CSS and JavaScript, and every number stays in your browser.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does the five-year figure use five years?</h3>
+          <p>Five years is long enough for a subscription leak to become a figure you would act on, and short enough to stay believable. It is also roughly the life of a phone contract or a streaming habit.</p>
+        </div>
+        <div class="faq-item">
+          <h3>My income is not steady. Which numbers do I use?</h3>
+          <p>Use the last twelve months of take-home pay, an average of billable hours per week, and the weeks you actually worked. If your income swings, aim 10 to 15 percent above the result.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Do the spreadsheets work in Google Sheets?</h3>
+          <p>Yes. Both open in Excel, Google Sheets and Numbers, with formulas only and no macros. The READ-ME inside each file covers the import and what to check afterwards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./" style="margin-bottom:14px">
+          <img class="brand-mark" src="assets/favicon.svg" alt="" width="26" height="26">
+          <span class="brand-name">MasterKey</span>
+        </a>
+        <p class="footer-note">Small spreadsheets and plain calculators for money that is easy to lose track of. Built in Seoul, sold through Gumroad.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="https://hennak6.gumroad.com" target="_blank" rel="noopener">All spreadsheets</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-subscription-fixed-cost-tracker" target="_blank" rel="noopener">2027 Subscription &amp; Fixed Cost Tracker</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-freelancer-business-ledger" target="_blank" rel="noopener">2027 Freelancer &amp; Solo Business Ledger</a></li>
+      </ul>
+    </div>
+    <p class="legal">Estimated figures for planning only, not financial, tax or legal advice. Prices are the list prices shown on Gumroad at the time of writing. MasterKey is an independent seller; Gumroad handles checkout and delivery. © 2026 MasterKey. Last updated 16 December 2026.</p>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
