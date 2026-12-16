@@ -930,6 +930,7 @@ button {
 }
 
 .recs-head h2,
+.deepdive h2,
 .guides h2,
 .prose h2,
 .faq h2 {
@@ -1345,6 +1346,82 @@ button {
   color: var(--sage-deep);
 }
 
+/* ---------- 티스토리 심화 글 ---------- */
+
+.deepdive {
+  padding: 54px 0 56px;
+  border-top: 1px solid var(--line);
+}
+
+.deepdive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.deepdive-grid.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.deepdive-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sage-light);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.deepdive-card:hover,
+.deepdive-card:focus-visible {
+  border-color: var(--sage);
+  background: var(--paper-2);
+}
+
+.deepdive-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--sage);
+}
+
+.deepdive-card strong {
+  font-size: 14.5px;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.deepdive-desc {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+
+.deepdive-go {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 12px;
+  color: var(--sage-deep);
+}
+
+.deepdive-more {
+  margin-top: 18px;
+  font-size: 13px;
+  text-align: right;
+}
+
+.deepdive-more a {
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sage-light);
+}
+
 .panel-standalone {
   padding-top: 6px;
 }
@@ -1385,7 +1462,9 @@ button {
   }
 
   .calc-index-grid,
-  .calc-index-grid.is-two {
+  .calc-index-grid.is-two,
+  .deepdive-grid,
+  .deepdive-grid.is-two {
     grid-template-columns: 1fr;
   }
 }
@@ -1494,6 +1573,7 @@ button {
   }
 
   .recs,
+  .deepdive,
   .guides,
   .prose,
   .faq-section {
@@ -1578,6 +1658,7 @@ button {
   .tabs,
   .cta,
   .recs,
+  .deepdive,
   .guides,
   .faq-section,
   .result-rec,
