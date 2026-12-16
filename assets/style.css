@@ -1250,6 +1250,43 @@ h2 {
   color: var(--sage-deep);
 }
 
+/* ---------- Payhip alternative checkout ---------- */
+
+.also-payhip {
+  margin: 9px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.also-payhip a {
+  font-weight: 500;
+  color: var(--sage-deep);
+  text-decoration-color: var(--sage-light);
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.also-payhip a:hover {
+  text-decoration-color: var(--sage-deep);
+}
+
+.cta .also-payhip {
+  margin: 0;
+  color: #aab4a1;
+}
+
+.cta .also-payhip a {
+  color: #e3e8da;
+  text-decoration-color: #6d8063;
+}
+
+.cta .also-payhip a:hover {
+  color: #ffffff;
+  text-decoration-color: #a5b79b;
+}
+
 /* ---------- recommended products ---------- */
 
 .recs {
