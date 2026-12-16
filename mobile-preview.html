@@ -5,24 +5,24 @@ figure{margin:0}figcaption{font-size:13px;margin-bottom:6px}
 iframe{border:0;background:#fff;box-shadow:0 0 0 6px #111}
 </style></head><body>
 <figure><figcaption>390 — subscription result</figcaption>
-<iframe data-mode="sub" src="./index.html" width="390" height="844"></iframe></figure>
+<iframe data-mode="sub" src="./index.html" width="390" height="844" onload="frameLoaded(this)"></iframe></figure>
 <figure><figcaption>390 — recommended</figcaption>
-<iframe data-mode="rec" src="./index.html" width="390" height="844"></iframe></figure>
+<iframe data-mode="rec" src="./index.html" width="390" height="844" onload="frameLoaded(this)"></iframe></figure>
 <figure><figcaption>390 — freelance result</figcaption>
-<iframe data-mode="free" src="./index.html" width="390" height="844"></iframe></figure>
+<iframe data-mode="free" src="./index.html" width="390" height="844" onload="frameLoaded(this)"></iframe></figure>
 <figure><figcaption>360 — recommended</figcaption>
-<iframe data-mode="rec" src="./index.html" width="360" height="780"></iframe></figure>
+<iframe data-mode="rec" src="./index.html" width="360" height="780" onload="frameLoaded(this)"></iframe></figure>
 <script>
-document.querySelectorAll('iframe').forEach(function (f) {
-  f.addEventListener('load', function () {
+function frameLoaded(f) {
+  setTimeout(function () {
     var d = f.contentDocument, w = f.contentWindow, mode = f.getAttribute('data-mode');
     try {
-      if (mode === 'sub') d.querySelector('#panel-subs .result').scrollIntoView();
-      if (mode === 'rec') d.querySelector('#recommended').scrollIntoView();
-      if (mode === 'free') { d.getElementById('tab-free').click(); d.querySelector('#panel-free .result').scrollIntoView(); }
-      w.scrollBy(0, -12);
+      if (mode === 'free') d.getElementById('tab-free').click();
+      var sel = mode === 'rec' ? '#recommended' : (mode === 'free' ? '#panel-free .result' : '#panel-subs .result');
+      var node = d.querySelector(sel);
+      if (node) w.scrollTo(0, node.getBoundingClientRect().top + w.pageYOffset - 12);
     } catch (e) {}
-  });
-});
+  }, 400);
+}
 </script>
 </body></html>
