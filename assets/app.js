@@ -1421,6 +1421,58 @@
 
   var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg'];
   var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons' };
+  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer' };
+  /* Every spelling a shared link might use for a tool, mapped to its tab.
+     Used for both the ?tool= query parameter and the #hash deep links. */
+  var TOOL_ALIASES = {
+    'subscriptions': 'subs', 'subscription': 'subs', 'subs': 'subs', 'subscription-calculator': 'subs',
+    'subscription-cost': 'subs', 'subscription-leak': 'subs', 'subscription-leak-calculator': 'subs',
+    'freelance-rate': 'free', 'freelance': 'free', 'free': 'free', 'freelance-rate-calculator': 'free',
+    'freelance-hourly-rate': 'free', 'hourly-rate': 'free', 'hourly-rate-calculator': 'free',
+    'emergency-fund': 'fund', 'emergency': 'fund', 'fund': 'fund', 'emergency-fund-debt': 'fund',
+    'emergency-fund-calculator': 'fund', 'emergency-fund-and-debt-payoff': 'fund', 'debt-payoff': 'fund',
+    'seller-margin': 'seller', 'seller': 'seller', 'seller-margin-calculator': 'seller',
+    'seller-fee-calculator': 'seller', 'seller-fee': 'seller', 'seller-fee-reverse-calculator': 'seller',
+    'margin-calculator': 'seller', 'margin': 'seller',
+    'svg-colorizer': 'svg', 'svg-icon-colorizer': 'svg', 'svg-icons': 'svg', 'svg': 'svg',
+    'svg-icon': 'svg', 'icon-colorizer': 'svg', 'svg-color': 'svg'
+  };
+
+  function tabFromValue(value) {
+    if (!value) return null;
+    var key = String(value).toLowerCase().replace(/^#/, '').replace(/[^a-z0-9-]/g, '');
+    return Object.prototype.hasOwnProperty.call(TOOL_ALIASES, key) ? TOOL_ALIASES[key] : null;
+  }
+
+  function tabFromSearch(search) {
+    var match = /[?&]tool=([^&#]*)/i.exec(search || '');
+    if (!match) return null;
+    var value = match[1];
+    try {
+      value = decodeURIComponent(value.replace(/\+/g, ' '));
+    } catch (error) {
+      /* keep the raw value */
+    }
+    return tabFromValue(value);
+  }
+
+  function tabUrl(name) {
+    var slug = TAB_SLUGS[name] || TAB_SLUGS.subs;
+    var search = '';
+    var path = '';
+    try {
+      search = window.location.search || '';
+      path = window.location.pathname || '';
+    } catch (error) {
+      search = '';
+      path = '';
+    }
+    if (/(?:^|[?&])tool=/i.test(search)) {
+      /* the visitor arrived through a ?tool= link: keep that form as they switch tabs */
+      return path + search.replace(/([?&]tool=)[^&#]*/i, '$1' + slug);
+    }
+    return TAB_HASHES[name] || '#subscriptions';
+  }
 
   function tabElements() {
     return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg];
@@ -1446,29 +1498,22 @@
 
     if (moveFocus && tabs[idx]) tabs[idx].focus();
 
-    var hash = TAB_HASHES[TAB_NAMES[idx]];
+    var url = tabUrl(TAB_NAMES[idx]);
     try {
       if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', hash);
+        window.history.replaceState(null, '', url);
       }
     } catch (error) {
-      /* file:// or a sandboxed frame: the tab still works without the hash */
+      /* file:// or a sandboxed frame: the tab still works without the URL update */
     }
   }
 
   function tabFromHash(hash) {
-    if (hash === '#freelance-rate' || hash === '#freelance') return 'free';
-    if (hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt') return 'fund';
-    if (hash === '#seller-margin' || hash === '#seller' || hash === '#seller-fee-calculator') return 'seller';
-    if (hash === '#svg-icons' || hash === '#svg' || hash === '#svg-colorizer' || hash === '#svg-icon-colorizer') return 'svg';
-    return 'subs';
+    return tabFromValue(hash) || 'subs';
   }
 
   function isTabHash(hash) {
-    return hash === '#subscriptions' || hash === '#freelance-rate' || hash === '#freelance' ||
-      hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt' ||
-      hash === '#seller-margin' || hash === '#seller' || hash === '#seller-fee-calculator' ||
-      hash === '#svg-icons' || hash === '#svg' || hash === '#svg-colorizer' || hash === '#svg-icon-colorizer';
+    return tabFromValue(hash) !== null;
   }
 
   function initTabs() {
@@ -1491,8 +1536,17 @@
       });
     });
 
+    var requested = null;
+    try {
+      requested = tabFromSearch(window.location.search);
+    } catch (error) {
+      requested = null;
+    }
     var hash = window.location.hash;
-    if (isTabHash(hash)) {
+    if (requested) {
+      /* ?tool=seller-margin (and its aliases) opens that tab straight away */
+      selectTab(requested, false);
+    } else if (isTabHash(hash)) {
       selectTab(tabFromHash(hash), false);
     }
     window.addEventListener('hashchange', function () {
