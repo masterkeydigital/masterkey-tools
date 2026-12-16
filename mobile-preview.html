@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mobile preview</title>
+<style>body{margin:0;background:#222;display:flex;gap:20px;padding:20px;font-family:system-ui;color:#eee;align-items:flex-start}
+figure{margin:0}figcaption{font-size:13px;margin-bottom:6px}
+iframe{border:0;background:#fff;box-shadow:0 0 0 6px #111}
+</style></head><body>
+<figure><figcaption>390 — subscription result</figcaption>
+<iframe data-mode="sub" src="./index.html" width="390" height="844"></iframe></figure>
+<figure><figcaption>390 — recommended</figcaption>
+<iframe data-mode="rec" src="./index.html" width="390" height="844"></iframe></figure>
+<figure><figcaption>390 — freelance result</figcaption>
+<iframe data-mode="free" src="./index.html" width="390" height="844"></iframe></figure>
+<figure><figcaption>360 — recommended</figcaption>
+<iframe data-mode="rec" src="./index.html" width="360" height="780"></iframe></figure>
+<script>
+document.querySelectorAll('iframe').forEach(function (f) {
+  f.addEventListener('load', function () {
+    var d = f.contentDocument, w = f.contentWindow, mode = f.getAttribute('data-mode');
+    try {
+      if (mode === 'sub') d.querySelector('#panel-subs .result').scrollIntoView();
+      if (mode === 'rec') d.querySelector('#recommended').scrollIntoView();
+      if (mode === 'free') { d.getElementById('tab-free').click(); d.querySelector('#panel-free .result').scrollIntoView(); }
+      w.scrollBy(0, -12);
+    } catch (e) {}
+  });
+});
+</script>
+</body></html>
