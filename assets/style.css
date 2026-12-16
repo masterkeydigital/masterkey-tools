@@ -1272,6 +1272,11 @@ h2 {
   text-decoration-color: var(--sage-deep);
 }
 
+.also-payhip-stack a {
+  display: block;
+  margin-top: 1px;
+}
+
 .cta .also-payhip {
   margin: 0;
   color: #aab4a1;
