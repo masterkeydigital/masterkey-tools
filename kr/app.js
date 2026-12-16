@@ -693,7 +693,7 @@
     setText('rent-comb-income', won(c.rentIncome));
     setText('rent-comb-income-note', '매출 − 경비 ' + won(c.expense));
     setText('rent-comb-base', won(c.baseTotal));
-    setText('rent-comb-base-note', '다른 소득 과세표준 ' + won(c.baseOther) + '에 임대소득 합산');
+    setText('rent-comb-base-note', '다른 소득 ' + won(c.baseOther) + ' 포함');
     setText('rent-comb-tax', won(c.tax));
     setText('rent-comb-local', won(c.local));
     setText('rent-comb-total', won(c.total));
