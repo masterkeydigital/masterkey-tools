@@ -28,6 +28,13 @@
   </div>
 </div>
 <script>
+  function bustCss(doc) {
+    var links = doc.querySelectorAll('link[rel="stylesheet"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href');
+      if (href && href.indexOf('?') === -1) links[i].setAttribute('href', href + '?v=3');
+    }
+  }
   function scrollFrame(frame, selector, offset) {
     try {
       var doc = frame.contentDocument;
@@ -42,6 +49,7 @@
   function setup(frame, selector, offset) {
     function go() { scrollFrame(frame, selector, offset); }
     frame.addEventListener('load', function () {
+      try { bustCss(frame.contentDocument); } catch (e) {}
       setTimeout(go, 200);
       setTimeout(go, 800);
       setTimeout(go, 1600);
