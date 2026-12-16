@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1c211a; color: #d5ddca; font-family: Arial, sans-serif; }
+  .row { display: flex; gap: 20px; padding: 14px 20px 0; align-items: flex-start; justify-content: flex-start; }
+  .cap { font-size: 12px; padding: 0 0 8px 2px; letter-spacing: 0.04em; }
+  iframe { display: block; width: 390px; height: 878px; border: 0; background: #f5f1e6; }
+  iframe.small { width: 360px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div>
+    <div class="cap">390 — emergency fund calculator</div>
+    <iframe id="f1" src="./index.html#emergency-fund" title="Mobile preview: inputs"></iframe>
+  </div>
+  <div>
+    <div class="cap">390 — emergency fund result</div>
+    <iframe id="f2" src="./index.html#emergency-fund" title="Mobile preview: result"></iframe>
+  </div>
+  <div>
+    <div class="cap">360 — emergency fund result</div>
+    <iframe id="f3" class="small" src="./index.html#emergency-fund" title="Mobile preview: 360"></iframe>
+  </div>
+</div>
+<script>
+  function scrollFrame(frame, selector, offset) {
+    try {
+      var doc = frame.contentDocument;
+      var win = frame.contentWindow;
+      var target = doc.querySelector(selector);
+      if (!target) return;
+      doc.documentElement.style.scrollBehavior = 'auto';
+      var top = target.getBoundingClientRect().top + win.scrollY - offset;
+      win.scrollTo(0, top);
+    } catch (e) {}
+  }
+  function setup(frame, selector, offset) {
+    function go() { scrollFrame(frame, selector, offset); }
+    frame.addEventListener('load', function () {
+      setTimeout(go, 200);
+      setTimeout(go, 800);
+      setTimeout(go, 1600);
+    });
+  }
+  setup(document.getElementById('f1'), '#panel-fund', 16);
+  setup(document.getElementById('f2'), '#panel-fund .result', 16);
+  setup(document.getElementById('f3'), '#panel-fund .result', 16);
+</script>
+</body>
+</html>
