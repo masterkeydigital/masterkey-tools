@@ -251,7 +251,7 @@
       warnings.push('수수료와 원가·배송비를 빼면 광고비를 낼 여유가 없습니다. 광고를 켜면 무조건 적자입니다.');
     }
     if (recommendedPrice === null) {
-      warnings.push('목표 마진 ' + pct(target * 100, 0) + '은 수수료 구조상 판매가로 만들 수 없습니다. 목표를 낮추세요.');
+      warnings.push('목표 마진 ' + pct(target * 100, 0) + '는 수수료 구조상 판매가로 만들 수 없습니다. 목표를 낮추세요.');
     }
     if (rateIncludesVat === false) {
       warnings.push('이 채널 요율은 부가세 별도입니다. 정산에서는 ' + pct(effRate * 100, 2) + '가 빠집니다.');
@@ -563,13 +563,15 @@
     setText('tax-tax-note', '소득세 ' + won(result.incomeTax) + ' + 지방소득세 ' + won(result.localTax));
     setText('tax-withheld', won(result.withheld));
     setText('tax-setaside', won(result.monthlySetAside));
-    var incomeReserveText = result.monthlyIncomeReserve > 0
-      ? won(result.monthlyIncomeReserve)
-      : (result.balance > 0 ? '이미 뗀 3.3%로 충당' : '0원');
-    setText(
-      'tax-setaside-note',
-      '부가세 ' + won(result.monthlyVatReserve) + ' + 종소세 ' + incomeReserveText
-    );
+    var setAsideNote;
+    if (result.monthlyIncomeReserve > 0) {
+      setAsideNote = '부가세 ' + won(result.monthlyVatReserve) + ' + 종소세 ' + won(result.monthlyIncomeReserve);
+    } else if (result.balance > 0) {
+      setAsideNote = '부가세 ' + won(result.monthlyVatReserve) + ' · 종소세는 이미 뗀 3.3%로 충당';
+    } else {
+      setAsideNote = '부가세 ' + won(result.monthlyVatReserve) + ' + 종소세 0원';
+    }
+    setText('tax-setaside-note', setAsideNote);
     setText('tax-effective', pct(result.effectiveRate * 100, 1));
     setText('tax-effective-note', '매출 대비 부가세와 종소세 합계');
     renderNotes('tax-notes', result.warnings);
@@ -639,7 +641,7 @@
       'seller-recommend-note',
       result.recommendedPrice === null
         ? '목표 마진을 만들 수 없는 구조'
-        : '목표 마진 ' + pct(result.targetMargin * 100, 0) + '을 남기는 판매가(100원 단위)'
+        : '목표 마진 ' + pct(result.targetMargin * 100, 0) + ' 기준 · 100원 단위'
     );
     renderNotes('seller-notes', result.warnings);
 
