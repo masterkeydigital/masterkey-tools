@@ -24,6 +24,56 @@
     { id: 'gym', name: 'Gym membership', price: 45, cycle: 'monthly', category: 'Membership' }
   ];
 
+  /* Marketplace fee presets: percent of the selling price plus a fixed fee per sale.
+     Rates are standard late-2026 figures, editable through Custom. */
+  var PLATFORMS = [
+    { id: 'etsy', name: 'Etsy', percent: 9.5, fixed: 0.45, note: '6.5% transaction + 3% payment + $0.25 payment fee + $0.20 listing fee' },
+    { id: 'gumroad', name: 'Gumroad', percent: 10, fixed: 0, note: '10% flat platform fee' },
+    { id: 'payhip', name: 'Payhip', percent: 7.9, fixed: 0.3, note: '5% platform + 2.9% payment + $0.30 payment fee' },
+    { id: 'shopify', name: 'Shopify', percent: 2.9, fixed: 0.3, note: '2.9% + $0.30 payment processing; the monthly plan fee is not included' },
+    { id: 'custom', name: 'Custom', percent: 10, fixed: 0, note: 'Your own percentage and fixed fee per sale' }
+  ];
+
+  /* Eight representative themes from the 24-colour UI token pack. */
+  var ICON_THEMES = [
+    { id: 'paper-ink', name: 'Paper & Ink', color: '#1F2933', surface: '#F7F5F0' },
+    { id: 'slate-frost', name: 'Slate Frost', color: '#334155', surface: '#F1F5F9' },
+    { id: 'midnight-indigo', name: 'Midnight Indigo', color: '#312E81', surface: '#EEF2FF' },
+    { id: 'forest-moss', name: 'Forest Moss', color: '#1F3D2B', surface: '#F3F6EF' },
+    { id: 'terracotta-clay', name: 'Terracotta Clay', color: '#7C2D12', surface: '#FBF1E8' },
+    { id: 'rose-quartz', name: 'Rose Quartz', color: '#9D174D', surface: '#FDF2F6' },
+    { id: 'ocean-teal', name: 'Ocean Teal', color: '#0F4C5C', surface: '#EFF8F7' },
+    { id: 'mustard-field', name: 'Mustard Field', color: '#5B4A16', surface: '#FAF6E9' }
+  ];
+
+  /* 24 of the 300 icons from the MasterKey SVG pack: 2-3 from each of the 10 categories. */
+  var SAMPLE_ICONS = [
+    { name: "home", category: "UI & Navigation", body: "<path d=\"M3.2 10.4 12 3.4l8.8 7v7.4a2 2 0 0 1-2 2h-4.3v-6.1H9.5v6.1H5.2a2 2 0 0 1-2-2z\"/>" },
+    { name: "search", category: "UI & Navigation", body: "<circle cx=\"10.6\" cy=\"10.6\" r=\"6.3\"/><path d=\"M15.2 15.2L20.4 20.4\"/>" },
+    { name: "settings-gear", category: "UI & Navigation", body: "<path d=\"M19.4 13.9a7.9 7.9 0 0 0 0-3.8l2-1.5-2-3.5-2.4 1a7.9 7.9 0 0 0-3.3-1.9L13.4 2h-2.8l-.3 2.2a7.9 7.9 0 0 0-3.3 1.9l-2.4-1-2 3.5 2 1.5a7.9 7.9 0 0 0 0 3.8l-2 1.5 2 3.5 2.4-1a7.9 7.9 0 0 0 3.3 1.9l.3 2.2h2.8l.3-2.2a7.9 7.9 0 0 0 3.3-1.9l2.4 1 2-3.5z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>" },
+    { name: "wallet", category: "Finance & Commerce", body: "<rect x=\"2.8\" y=\"5.6\" width=\"18.4\" height=\"12.8\" rx=\"2.8\"/><path d=\"M15.4 10.3h5.8v3.5h-5.8a1.75 1.75 0 0 1 0-3.5z\"/><circle cx=\"17.4\" cy=\"12.05\" r=\"1.05\" fill=\"currentColor\" stroke=\"none\"/>" },
+    { name: "shopping-cart", category: "Finance & Commerce", body: "<path d=\"M2.6 4.4h2.6l2.6 10.6h10.6\"/><path d=\"M6.8 8.6h13.4l-1.9 6.4H8.4\"/><circle cx=\"9.2\" cy=\"19.2\" r=\"1.6\"/><circle cx=\"17\" cy=\"19.2\" r=\"1.6\"/>" },
+    { name: "credit-card", category: "Finance & Commerce", body: "<rect x=\"2.6\" y=\"5\" width=\"18.8\" height=\"14\" rx=\"2.8\"/><path d=\"M2.6 9.6L21.4 9.6\"/><path d=\"M6 15.4L9.6 15.4\"/><path d=\"M11.8 15.4L13.4 15.4\"/>" },
+    { name: "todo-list-check", category: "Productivity & Notion", body: "<rect x=\"2.8\" y=\"3\" width=\"4.2\" height=\"4.2\" rx=\"1.2\"/><path d=\"M9.4 5.1L21 5.1\"/><rect x=\"2.8\" y=\"10\" width=\"4.2\" height=\"4.2\" rx=\"1.2\"/><path d=\"M9.4 12.1L21 12.1\"/><rect x=\"2.8\" y=\"17\" width=\"4.2\" height=\"4.2\" rx=\"1.2\"/><path d=\"M9.4 19.1L21 19.1\"/>" },
+    { name: "kanban-board", category: "Productivity & Notion", body: "<rect x=\"2.8\" y=\"3.8\" width=\"4.4\" height=\"11.8\" rx=\"1.3\"/><rect x=\"9.6\" y=\"3.8\" width=\"4.4\" height=\"15.6\" rx=\"1.3\"/><rect x=\"16.4\" y=\"3.8\" width=\"4.4\" height=\"8.4\" rx=\"1.3\"/>" },
+    { name: "folder", category: "Media & Files", body: "<path d=\"M3 7.2a2 2 0 0 1 2-2h4.4l2.2 2.6H19a2 2 0 0 1 2 2v9.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>" },
+    { name: "file-image", category: "Media & Files", body: "<path d=\"M6 2.8h8.2l4 4v14.4H6z\"/><path d=\"M14.2 2.8v4H18\"/><circle cx=\"9.8\" cy=\"12.2\" r=\"1.4\"/><path d=\"M7.6 18 10.8 14.4 13.2 17 14.8 15.2 16.8 17.8\"/>" },
+    { name: "arrow-right", category: "Arrows & Controls", body: "<path d=\"M4 12h16\"/><path d=\"M14.4 6.4 20 12l-5.6 5.6\"/>" },
+    { name: "refresh", category: "Arrows & Controls", body: "<path d=\"M20.2 12a8.2 8.2 0 1 1-2.4-5.8\"/><path d=\"M20.4 3.8v5.4h-5.4\"/>" },
+    { name: "bar-chart", category: "Charts & Analytics", body: "<path d=\"M2.8 20.6L21.2 20.6\"/><path d=\"M4.4 20.6V12.6\"/><path d=\"M9.4 20.6V6.4\"/><path d=\"M14.4 20.6V15.6\"/><path d=\"M19.4 20.6V9.4\"/>" },
+    { name: "pie-chart", category: "Charts & Analytics", body: "<circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M12 12V3.6A8.4 8.4 0 0 1 20.4 12z\" fill=\"currentColor\" fill-opacity=\"0.42\"/>" },
+    { name: "line-chart", category: "Charts & Analytics", body: "<path d=\"M3.4 20.6L21 20.6\"/><path d=\"M4 16.4 9 11 13.4 14.4 19.8 6.6\"/><circle cx=\"19.8\" cy=\"6.6\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/>" },
+    { name: "code-brackets", category: "Tech & Dev", body: "<path d=\"M8.4 6.6 3 12l5.4 5.4\"/><path d=\"M15.6 6.6 21 12l-5.4 5.4\"/>" },
+    { name: "terminal-window", category: "Tech & Dev", body: "<rect x=\"2.8\" y=\"3.8\" width=\"18.4\" height=\"16.4\" rx=\"2.4\"/><path d=\"M6.6 8.6 9.8 11.8 6.6 15\"/><path d=\"M11.4 15.6L17 15.6\"/>" },
+    { name: "chat-bubble", category: "Communication", body: "<path d=\"M4.2 4.4h15.6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9.4l-5.2 4v-4H4.2a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z\"/>" },
+    { name: "mail-envelope", category: "Communication", body: "<rect x=\"2.8\" y=\"5.4\" width=\"18.4\" height=\"13.2\" rx=\"2.2\"/><path d=\"M3.6 6.8 12 13.4l8.4-6.6\"/>" },
+    { name: "clock", category: "Time & Weather", body: "<circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M12 6.8V12l3.8 2.4\"/>" },
+    { name: "calendar", category: "Time & Weather", body: "<rect x=\"3.2\" y=\"5.2\" width=\"17.6\" height=\"15.2\" rx=\"2.2\"/><path d=\"M3.2 10L20.8 10\"/><path d=\"M8 2.8L8 7\"/><path d=\"M16 2.8L16 7\"/>" },
+    { name: "heart", category: "Lifestyle & Misc", body: "<path d=\"M12 20.4S3.4 15 3.4 9.2a4.7 4.7 0 0 1 8.6-2.7 4.7 4.7 0 0 1 8.6 2.7c0 5.8-8.6 11.2-8.6 11.2z\"/>" },
+    { name: "coffee-cup", category: "Lifestyle & Misc", body: "<path d=\"M4.4 8h12.2v7.8a4.6 4.6 0 0 1-4.6 4.6H9a4.6 4.6 0 0 1-4.6-4.6z\"/><path d=\"M16.6 9.8h1.6a2.6 2.6 0 0 1 0 5.2h-1.6\"/><path d=\"M8.2 3.4v2.2\"/><path d=\"M12.4 2.8v2.8\"/><path d=\"M3.6 20.8L18 20.8\"/>" },
+    { name: "paw-print", category: "Lifestyle & Misc", body: "<ellipse cx=\"12\" cy=\"15.8\" rx=\"4\" ry=\"3.5\"/><ellipse cx=\"7.6\" cy=\"10.2\" rx=\"1.7\" ry=\"2.1\"/><ellipse cx=\"11\" cy=\"8.2\" rx=\"1.7\" ry=\"2.1\"/><ellipse cx=\"14.6\" cy=\"8.2\" rx=\"1.7\" ry=\"2.1\"/><ellipse cx=\"17\" cy=\"10.4\" rx=\"1.7\" ry=\"2.1\"/>" }
+  ];
+
   /* ---------- calculations ---------- */
 
   function clampNumber(value, min, max, fallback) {
@@ -247,6 +297,123 @@
     return plan;
   }
 
+  /* ---------- seller margin & platform fees ---------- */
+
+  function platformById(id) {
+    for (var i = 0; i < PLATFORMS.length; i++) {
+      if (PLATFORMS[i].id === id) return PLATFORMS[i];
+    }
+    return PLATFORMS[0];
+  }
+
+  /* Seller margin model. The list price is what the shop shows; the discount is
+     taken off it to get the selling price the buyer pays.
+       fee    = selling price x platform % + fixed fee
+       profit = selling price - fee - ad spend - product cost
+     Working backwards for a target margin m or a target profit T:
+       P = (fixed + cost) / (1 - platform % - ad % - m)
+       P = (T + fixed + cost) / (1 - platform % - ad %)
+       list price = P / (1 - discount %) */
+  function sellerPlan(input) {
+    var data = input || {};
+    var platform = platformById(data.platform || 'etsy');
+    var custom = platform.id === 'custom';
+    var percent = custom ? clampNumber(data.customPercent, 0, 100, platform.percent) : platform.percent;
+    var fixed = custom ? clampNumber(data.customFixed, 0, 1000000, platform.fixed) : platform.fixed;
+    var rate = percent / 100;
+    var cost = clampNumber(data.cost, 0, 10000000, 0);
+    var adRate = clampNumber(data.adPct, 0, 100, 0) / 100;
+    var discountRate = clampNumber(data.discountPct, 0, 100, 0) / 100;
+    var targetMarginRate = clampNumber(data.targetMarginPct, 0, 100, 0) / 100;
+    var mode = data.mode === 'profit' ? 'profit' : 'price';
+    var listPrice = clampNumber(data.price, 0, 10000000, 0);
+    var targetProfit = clampNumber(data.targetProfit, 0, 10000000, 0);
+    var keepAfterDiscount = 1 - discountRate;
+    var variableKeep = 1 - rate - adRate;
+
+    var plan = {
+      platform: platform.id,
+      platformName: platform.name,
+      percent: percent,
+      fixed: fixed,
+      cost: cost,
+      adRate: adRate,
+      discountRate: discountRate,
+      targetMarginRate: targetMarginRate,
+      mode: mode,
+      valid: true,
+      reason: '',
+      listPrice: 0,
+      sellingPrice: 0,
+      discountAmount: 0,
+      platformFee: 0,
+      adSpend: 0,
+      netPayout: 0,
+      netProfit: 0,
+      netMargin: 0,
+      effectiveFeeRate: 0,
+      targetProfit: targetProfit,
+      recommendedValid: false,
+      recommendedReason: '',
+      recommendedSellingPrice: 0,
+      recommendedListPrice: 0,
+      shares: { fee: 0, ad: 0, cost: 0, profit: 0 }
+    };
+
+    if (keepAfterDiscount <= 1e-9) {
+      plan.valid = false;
+      plan.reason = 'discount';
+      return plan;
+    }
+    if (variableKeep <= 1e-9) {
+      plan.valid = false;
+      plan.reason = 'rates';
+      return plan;
+    }
+
+    if (mode === 'profit') {
+      plan.sellingPrice = (targetProfit + fixed + cost) / variableKeep;
+      plan.listPrice = plan.sellingPrice / keepAfterDiscount;
+    } else {
+      if (listPrice <= 0) {
+        plan.valid = false;
+        plan.reason = 'price';
+        return plan;
+      }
+      plan.listPrice = listPrice;
+      plan.sellingPrice = listPrice * keepAfterDiscount;
+    }
+    if (!isFinite(plan.sellingPrice) || plan.sellingPrice <= 0) {
+      plan.valid = false;
+      plan.reason = 'price';
+      return plan;
+    }
+
+    plan.discountAmount = plan.listPrice - plan.sellingPrice;
+    plan.platformFee = plan.sellingPrice * rate + fixed;
+    plan.adSpend = plan.sellingPrice * adRate;
+    plan.netPayout = plan.sellingPrice - plan.platformFee;
+    plan.netProfit = plan.sellingPrice - plan.platformFee - plan.adSpend - cost;
+    plan.netMargin = plan.netProfit / plan.sellingPrice;
+    plan.effectiveFeeRate = plan.platformFee / plan.sellingPrice;
+    plan.shares = {
+      fee: plan.platformFee / plan.sellingPrice,
+      ad: plan.adSpend / plan.sellingPrice,
+      cost: cost / plan.sellingPrice,
+      profit: plan.netProfit / plan.sellingPrice
+    };
+
+    var marginKeep = 1 - rate - adRate - targetMarginRate;
+    if (marginKeep > 1e-9) {
+      plan.recommendedValid = true;
+      plan.recommendedSellingPrice = (fixed + cost) / marginKeep;
+      plan.recommendedListPrice = plan.recommendedSellingPrice / keepAfterDiscount;
+    } else {
+      plan.recommendedReason = 'margin';
+    }
+    return plan;
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -277,6 +444,53 @@
     return (fraction * 100).toFixed(d).replace(/\.0+$/, '') + '%';
   }
 
+  /* ---------- SVG icon helpers ---------- */
+
+  function escapeXml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function sanitizeColor(value) {
+    var raw = String(value === undefined || value === null ? '' : value).trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toLowerCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
+      return ('#' + raw.charAt(1) + raw.charAt(1) + raw.charAt(2) + raw.charAt(2) + raw.charAt(3) + raw.charAt(3)).toLowerCase();
+    }
+    return '#1f2933';
+  }
+
+  function formatStroke(value) {
+    var n = Math.round(clampNumber(value, 1.25, 2.5, 1.75) * 100) / 100;
+    return String(n);
+  }
+
+  /* Builds a standalone 24x24 SVG. `forExport` adds a <title> for the copied or
+     downloaded file; grid previews get aria-hidden instead. */
+  function svgMarkup(icon, color, strokeWidth, size, forExport) {
+    var item = icon || SAMPLE_ICONS[0];
+    var c = sanitizeColor(color);
+    var sw = formatStroke(strokeWidth);
+    var px = Math.round(clampNumber(size, 16, 48, 32));
+    var open = '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px +
+      '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="' + sw +
+      '" stroke-linecap="round" stroke-linejoin="round" style="color:' + c + '"' +
+      (forExport ? '' : ' aria-hidden="true"') + '>';
+    var title = forExport ? '<title>' + escapeXml(item.name) + '</title>' : '';
+    return open + title + item.body + '</svg>';
+  }
+
+  var SvgTool = {
+    ICONS: SAMPLE_ICONS,
+    THEMES: ICON_THEMES,
+    sanitizeColor: sanitizeColor,
+    formatStroke: formatStroke,
+    svgMarkup: svgMarkup
+  };
+
   var Calc = {
     clampNumber: clampNumber,
     monthlyCost: monthlyCost,
@@ -288,6 +502,9 @@
     payoffMonths: payoffMonths,
     monthAfter: monthAfter,
     emergencyPlan: emergencyPlan,
+    platforms: PLATFORMS,
+    platformById: platformById,
+    sellerPlan: sellerPlan,
     money: money,
     group: group,
     pct: pct
@@ -295,9 +512,10 @@
 
   var root = typeof globalThis !== 'undefined' ? globalThis : {};
   root.Calc = Calc;
+  root.SvgTool = SvgTool;
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { Calc: Calc, PRESETS: PRESETS };
+    module.exports = { Calc: Calc, SvgTool: SvgTool, PRESETS: PRESETS };
   }
 
   if (typeof document === 'undefined') return;
@@ -323,9 +541,13 @@
     els.tabSubs = el('tab-subs');
     els.tabFree = el('tab-free');
     els.tabFund = el('tab-fund');
+    els.tabSeller = el('tab-seller');
+    els.tabSvg = el('tab-svg');
     els.panelSubs = el('panel-subs');
     els.panelFree = el('panel-free');
     els.panelFund = el('panel-fund');
+    els.panelSeller = el('panel-seller');
+    els.panelSvg = el('panel-svg');
 
     els.presets = el('sub-presets');
     els.rows = el('sub-rows');
@@ -389,6 +611,61 @@
     els.efProgressFill = el('ef-progress-fill');
     els.efWarning = el('ef-warning');
     els.efLive = el('ef-live');
+
+    els.smPlatforms = el('sm-platforms');
+    els.smFeeNote = el('sm-fee-note');
+    els.smMode = el('sm-mode');
+    els.smPrice = el('sm-price');
+    els.smPriceField = el('sm-price-field');
+    els.smTargetProfit = el('sm-target-profit');
+    els.smTargetProfitField = el('sm-target-profit-field');
+    els.smCost = el('sm-cost');
+    els.smAd = el('sm-ad');
+    els.smDiscount = el('sm-discount');
+    els.smMargin = el('sm-margin');
+    els.smCustomFields = el('sm-custom-fields');
+    els.smCustomPercent = el('sm-custom-percent');
+    els.smCustomFixed = el('sm-custom-fixed');
+    els.smReset = el('sm-reset');
+    els.smHeadlineLabel = el('sm-headline-label');
+    els.smHeadline = el('sm-headline');
+    els.smHeadlineLine = el('sm-headline-line');
+    els.smFees = el('sm-fees');
+    els.smFeesNote = el('sm-fees-note');
+    els.smPayout = el('sm-payout');
+    els.smPayoutNote = el('sm-payout-note');
+    els.smProfit = el('sm-profit');
+    els.smProfitNote = el('sm-profit-note');
+    els.smEffRate = el('sm-eff-rate');
+    els.smEffRateNote = el('sm-eff-rate-note');
+    els.smRecommend = el('sm-recommend');
+    els.smRecommendNote = el('sm-recommend-note');
+    els.segFee = el('seg-fee');
+    els.segAd = el('seg-ad');
+    els.segCost = el('seg-cost');
+    els.segProfit = el('seg-profit');
+    els.legendFee = el('legend-fee');
+    els.legendAd = el('legend-ad');
+    els.legendCost = el('legend-cost');
+    els.legendProfit = el('legend-profit');
+    els.smPer100 = el('sm-per100');
+    els.smWarning = el('sm-warning');
+    els.smLive = el('sm-live');
+
+    els.svgColor = el('svg-color');
+    els.svgColorHex = el('svg-color-hex');
+    els.svgSwatches = el('svg-swatches');
+    els.svgStroke = el('svg-stroke');
+    els.svgStrokeVal = el('svg-stroke-val');
+    els.svgSize = el('svg-size');
+    els.svgSizeVal = el('svg-size-val');
+    els.svgGrid = el('svg-grid');
+    els.svgPreview = el('svg-preview');
+    els.svgSelected = el('svg-selected');
+    els.svgCode = el('svg-code');
+    els.svgCopy = el('svg-copy');
+    els.svgDownload = el('svg-download');
+    els.svgStatus = el('svg-status');
   }
 
   /* ---------- subscriptions ---------- */
@@ -755,17 +1032,402 @@
     }
   }
 
+  /* ---------- seller margin & fee ---------- */
+
+  var sellerState = { platform: 'etsy' };
+
+  function platformShort(platform) {
+    if (platform.id === 'custom') return 'your rate';
+    return pct(platform.percent / 100, 1) + (platform.fixed > 0 ? ' + ' + money(platform.fixed, 2) : '');
+  }
+
+  function renderPlatforms() {
+    if (!els.smPlatforms) return;
+    els.smPlatforms.innerHTML = '';
+    PLATFORMS.forEach(function (platform) {
+      var chip = h('button', 'chip');
+      chip.type = 'button';
+      chip.dataset.platform = platform.id;
+      chip.setAttribute('aria-pressed', platform.id === sellerState.platform ? 'true' : 'false');
+      chip.appendChild(h('span', null, platform.name));
+      chip.appendChild(h('span', 'chip-p', platformShort(platform)));
+      chip.addEventListener('click', function () {
+        sellerState.platform = platform.id;
+        syncPlatforms();
+        renderSeller();
+      });
+      els.smPlatforms.appendChild(chip);
+    });
+    syncPlatforms();
+  }
+
+  function syncPlatforms() {
+    if (!els.smPlatforms) return;
+    var chips = els.smPlatforms.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', chips[i].dataset.platform === sellerState.platform ? 'true' : 'false');
+    }
+    if (els.smCustomFields) els.smCustomFields.hidden = sellerState.platform !== 'custom';
+  }
+
+  function readSellerInputs() {
+    return {
+      platform: sellerState.platform,
+      customPercent: els.smCustomPercent ? parseFloat(els.smCustomPercent.value) : 10,
+      customFixed: els.smCustomFixed ? parseFloat(els.smCustomFixed.value) : 0,
+      mode: els.smMode ? els.smMode.value : 'price',
+      price: els.smPrice ? parseFloat(els.smPrice.value) : 0,
+      targetProfit: els.smTargetProfit ? parseFloat(els.smTargetProfit.value) : 0,
+      cost: els.smCost ? parseFloat(els.smCost.value) : 0,
+      adPct: els.smAd ? parseFloat(els.smAd.value) : 0,
+      discountPct: els.smDiscount ? parseFloat(els.smDiscount.value) : 0,
+      targetMarginPct: els.smMargin ? parseFloat(els.smMargin.value) : 0
+    };
+  }
+
+  function zeroSellerResult() {
+    els.smFees.textContent = '$0.00';
+    els.smFeesNote.textContent = 'No sale to price yet';
+    els.smPayout.textContent = '$0.00';
+    els.smPayoutNote.textContent = 'After platform fees, before ad spend and cost';
+    els.smProfit.textContent = '$0.00';
+    els.smProfitNote.textContent = 'Net margin after ads and cost';
+    els.smEffRate.textContent = '0%';
+    els.smEffRateNote.textContent = 'Platform fee as a share of the selling price';
+    els.smRecommend.textContent = '—';
+    els.smRecommendNote.textContent = 'Enter your numbers to see the list price for your target margin';
+    [els.segFee, els.segAd, els.segCost, els.segProfit].forEach(function (seg) {
+      if (seg) seg.style.width = '0%';
+    });
+    els.legendFee.textContent = '0%';
+    els.legendAd.textContent = '0%';
+    els.legendCost.textContent = '0%';
+    els.legendProfit.textContent = '0%';
+    els.smPer100.textContent = 'Every $100 sold: waiting for a price.';
+  }
+
+  function renderSeller() {
+    if (!els.smHeadline) return;
+    var plan = Calc.sellerPlan(readSellerInputs());
+    var platform = Calc.platformById(plan.platform);
+    var isProfitMode = plan.mode === 'profit';
+
+    if (els.smFeeNote) els.smFeeNote.textContent = platform.name + ': ' + platform.note + '.';
+    if (els.smPriceField) els.smPriceField.hidden = isProfitMode;
+    if (els.smTargetProfitField) els.smTargetProfitField.hidden = !isProfitMode;
+
+    if (!plan.valid) {
+      els.smHeadlineLabel.textContent = isProfitMode ? 'Recommended list price' : 'Net profit per sale';
+      els.smHeadline.textContent = '$0.00';
+      els.smHeadlineLine.textContent = plan.reason === 'discount'
+        ? 'A 100% discount leaves nothing to sell.'
+        : plan.reason === 'price'
+          ? 'Enter a list price above zero to see a profit.'
+          : 'The platform fee and ad spend add up to 100% or more. Lower one of them.';
+      zeroSellerResult();
+      if (els.smWarning) {
+        els.smWarning.hidden = false;
+        els.smWarning.textContent = plan.reason === 'discount'
+          ? 'A 100% discount leaves nothing to sell. Lower the discount to see a profit.'
+          : plan.reason === 'price'
+            ? 'Enter a list price above zero before the profit can be worked out.'
+            : 'The platform fee and ad spend add up to all of the selling price. Lower the percentage or pick another platform.';
+      }
+      if (els.smLive) els.smLive.textContent = 'Check the seller inputs.';
+      return;
+    }
+
+    if (els.smWarning) els.smWarning.hidden = true;
+
+    var rateWord = pct(plan.percent / 100, 1) + (plan.fixed > 0 ? ' + ' + money(plan.fixed, 2) : '');
+
+    if (isProfitMode) {
+      els.smHeadlineLabel.textContent = 'Recommended list price';
+      els.smHeadline.textContent = money(plan.listPrice, 2);
+      els.smHeadlineLine.textContent = 'Sells at ' + money(plan.sellingPrice, 2) + ' after a ' + pct(plan.discountRate, 0) +
+        ' discount and clears ' + money(plan.targetProfit, 2) + ' profit';
+    } else {
+      els.smHeadlineLabel.textContent = 'Net profit per sale';
+      els.smHeadline.textContent = money(plan.netProfit, 2);
+      els.smHeadlineLine.textContent = money(plan.sellingPrice, 2) + ' sale after a ' + pct(plan.discountRate, 0) +
+        ' discount · ' + pct(plan.netMargin, 1) + ' net margin';
+    }
+
+    els.smFees.textContent = money(plan.platformFee, 2);
+    els.smFeesNote.textContent = rateWord + ' on a ' + money(plan.sellingPrice, 2) + ' sale';
+    els.smPayout.textContent = money(plan.netPayout, 2);
+    els.smPayoutNote.textContent = 'After platform fees, before ad spend and cost';
+    els.smProfit.textContent = money(plan.netProfit, 2);
+    els.smProfitNote.textContent = pct(plan.netMargin, 1) + ' net margin after ads and cost';
+    els.smEffRate.textContent = pct(plan.effectiveFeeRate, 1);
+    els.smEffRateNote.textContent = 'Platform fee as a share of the selling price';
+
+    if (plan.recommendedValid) {
+      els.smRecommend.textContent = money(plan.recommendedListPrice, 2);
+      els.smRecommendNote.textContent = 'List price for a ' + pct(plan.targetMarginRate, 0) + ' margin, selling at ' +
+        money(plan.recommendedSellingPrice, 2) + ' after the discount';
+    } else {
+      els.smRecommend.textContent = '—';
+      els.smRecommendNote.textContent = 'Fees, ads and a ' + pct(plan.targetMarginRate, 0) + ' margin leave nothing over. Lower the target margin.';
+    }
+
+    var shares = plan.shares;
+    function width(value) {
+      return Math.max(0, value * 100).toFixed(1) + '%';
+    }
+    if (els.segFee) els.segFee.style.width = width(shares.fee);
+    if (els.segAd) els.segAd.style.width = width(shares.ad);
+    if (els.segCost) els.segCost.style.width = width(shares.cost);
+    if (els.segProfit) els.segProfit.style.width = width(Math.max(0, shares.profit));
+    els.legendFee.textContent = pct(Math.max(0, shares.fee), 1);
+    els.legendAd.textContent = pct(Math.max(0, shares.ad), 1);
+    els.legendCost.textContent = pct(Math.max(0, shares.cost), 1);
+    els.legendProfit.textContent = pct(shares.profit, 1);
+    els.smPer100.textContent = 'Every $100 sold: ' + money(shares.fee * 100, 2) + ' fees, ' +
+      money(shares.ad * 100, 2) + ' ads, ' + money(shares.cost * 100, 2) + ' cost, ' +
+      money(shares.profit * 100, 2) + ' yours.';
+
+    if (els.smLive) {
+      els.smLive.textContent = 'Net profit ' + money(plan.netProfit, 2) + ' per sale. Platform fees ' +
+        money(plan.platformFee, 2) + '. Effective fee rate ' + pct(plan.effectiveFeeRate, 1) + '.';
+    }
+  }
+
+  /* ---------- SVG icon colorizer ---------- */
+
+  var svgState = { color: '#1f2933', stroke: 1.75, size: 32, selected: 'home' };
+  var svgButtons = [];
+
+  function findSvgIcon(name) {
+    for (var i = 0; i < SAMPLE_ICONS.length; i++) {
+      if (SAMPLE_ICONS[i].name === name) return SAMPLE_ICONS[i];
+    }
+    return SAMPLE_ICONS[0];
+  }
+
+  function renderSwatches() {
+    if (!els.svgSwatches) return;
+    els.svgSwatches.innerHTML = '';
+    ICON_THEMES.forEach(function (theme) {
+      var button = h('button', 'swatch');
+      button.type = 'button';
+      button.dataset.color = theme.color;
+      button.setAttribute('aria-pressed', theme.color.toLowerCase() === svgState.color.toLowerCase() ? 'true' : 'false');
+      button.setAttribute('aria-label', theme.name + ' ' + theme.color);
+      button.title = theme.name + ' · ' + theme.color;
+      var dot = h('i');
+      dot.style.background = theme.color;
+      button.appendChild(dot);
+      button.appendChild(h('span', null, theme.name));
+      button.addEventListener('click', function () {
+        setSvgColor(theme.color);
+      });
+      els.svgSwatches.appendChild(button);
+    });
+  }
+
+  function syncSwatches() {
+    if (!els.svgSwatches) return;
+    var buttons = els.svgSwatches.querySelectorAll('.swatch');
+    for (var i = 0; i < buttons.length; i++) {
+      var match = String(buttons[i].dataset.color).toLowerCase() === svgState.color.toLowerCase();
+      buttons[i].setAttribute('aria-pressed', match ? 'true' : 'false');
+    }
+  }
+
+  function setSvgColor(color) {
+    svgState.color = sanitizeColor(color);
+    if (els.svgColor) els.svgColor.value = svgState.color;
+    syncSwatches();
+    updateSvg();
+  }
+
+  function selectSvg(name) {
+    svgState.selected = findSvgIcon(name).name;
+    updateSvg();
+  }
+
+  function paintCell(cell) {
+    var isSelected = cell.dataset.name === svgState.selected;
+    cell.className = 'icon-cell' + (isSelected ? ' is-selected' : '') + (cell._flash ? ' is-flash' : '');
+  }
+
+  function paintCells() {
+    for (var i = 0; i < svgButtons.length; i++) paintCell(svgButtons[i].cell);
+  }
+
+  function flashCell(cell, text) {
+    if (!cell) return;
+    cell._flash = true;
+    paintCell(cell);
+    var flag = cell.querySelector('.icon-flag');
+    if (flag) flag.textContent = text;
+    if (cell._flashTimer && typeof clearTimeout === 'function') clearTimeout(cell._flashTimer);
+    if (typeof setTimeout === 'function') {
+      cell._flashTimer = setTimeout(function () {
+        cell._flash = false;
+        paintCell(cell);
+        if (flag) flag.textContent = '';
+      }, 1200);
+    }
+  }
+
+  function cellFor(name) {
+    for (var i = 0; i < svgButtons.length; i++) {
+      if (svgButtons[i].icon.name === name) return svgButtons[i].cell;
+    }
+    return null;
+  }
+
+  function renderSvgGrid() {
+    if (!els.svgGrid) return;
+    els.svgGrid.innerHTML = '';
+    svgButtons = [];
+    SAMPLE_ICONS.forEach(function (icon) {
+      var cell = h('div', 'icon-cell');
+      cell.dataset.name = icon.name;
+
+      var btn = h('button', 'icon-btn');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Copy the SVG code for ' + icon.name);
+      btn.title = icon.name + ' — ' + icon.category;
+      btn.addEventListener('click', function () {
+        selectSvg(icon.name);
+        copySelectedSvg();
+      });
+      cell.appendChild(btn);
+
+      var dl = h('button', 'icon-dl', '↓');
+      dl.type = 'button';
+      dl.setAttribute('aria-label', 'Download ' + icon.name + '.svg');
+      dl.title = 'Download ' + icon.name + '.svg';
+      dl.addEventListener('click', function () {
+        selectSvg(icon.name);
+        downloadSelectedSvg();
+      });
+      cell.appendChild(dl);
+
+      var flag = h('span', 'icon-flag', '');
+      cell.appendChild(flag);
+
+      els.svgGrid.appendChild(cell);
+      svgButtons.push({ cell: cell, icon: icon, btn: btn, dl: dl });
+    });
+    updateSvg();
+  }
+
+  function selectedSvgMarkup() {
+    var icon = findSvgIcon(svgState.selected);
+    return svgMarkup(icon, svgState.color, svgState.stroke, svgState.size, true);
+  }
+
+  function updateSvg() {
+    for (var i = 0; i < svgButtons.length; i++) {
+      var entry = svgButtons[i];
+      entry.btn.innerHTML = svgMarkup(entry.icon, svgState.color, svgState.stroke, svgState.size, false) +
+        '<span class="icon-name">' + entry.icon.name + '</span>';
+    }
+    var selected = findSvgIcon(svgState.selected);
+    if (els.svgPreview) els.svgPreview.innerHTML = svgMarkup(selected, svgState.color, svgState.stroke, 48, false);
+    if (els.svgSelected) els.svgSelected.textContent = selected.name + ' · ' + selected.category;
+    if (els.svgCode) els.svgCode.textContent = selectedSvgMarkup();
+    if (els.svgStrokeVal) els.svgStrokeVal.textContent = formatStroke(svgState.stroke) + 'px';
+    if (els.svgSizeVal) els.svgSizeVal.textContent = Math.round(svgState.size) + 'px';
+    if (els.svgColorHex) els.svgColorHex.textContent = svgState.color.toUpperCase();
+    paintCells();
+  }
+
+  function fallbackCopy(text) {
+    try {
+      if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      if (document.body) document.body.appendChild(area);
+      if (typeof area.select === 'function') area.select();
+      var ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+      if (area.parentNode && typeof area.parentNode.removeChild === 'function') area.parentNode.removeChild(area);
+      return !!ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function copyText(text, done) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+        return;
+      }
+    } catch (error) {
+      /* fall through to the older copy path */
+    }
+    done(fallbackCopy(text));
+  }
+
+  function copySelectedSvg() {
+    var icon = findSvgIcon(svgState.selected);
+    var cell = cellFor(icon.name);
+    copyText(selectedSvgMarkup(), function (ok) {
+      if (ok) flashCell(cell, 'Copied');
+      if (els.svgStatus) {
+        els.svgStatus.textContent = ok
+          ? 'Copied the SVG code for ' + icon.name + '.'
+          : 'Copying is blocked here. Select the code above and copy it manually.';
+      }
+    });
+  }
+
+  function saveSvgFile(filename, text) {
+    try {
+      if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return false;
+      var link = document.createElement('a');
+      var url = '';
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }));
+        link.href = url;
+      } else {
+        link.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
+      }
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      if (typeof link.click === 'function') link.click();
+      if (link.parentNode && typeof link.parentNode.removeChild === 'function') link.parentNode.removeChild(link);
+      if (url && typeof URL.revokeObjectURL === 'function' && typeof setTimeout === 'function') {
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function downloadSelectedSvg() {
+    var icon = findSvgIcon(svgState.selected);
+    var cell = cellFor(icon.name);
+    var ok = saveSvgFile(icon.name + '.svg', selectedSvgMarkup());
+    if (ok) flashCell(cell, 'Saved');
+    if (els.svgStatus) {
+      els.svgStatus.textContent = ok
+        ? 'Downloaded ' + icon.name + '.svg.'
+        : 'The download could not start. Copy the SVG code instead.';
+    }
+  }
+
   /* ---------- tabs ---------- */
 
-  var TAB_NAMES = ['subs', 'free', 'fund'];
-  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund' };
+  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg'];
+  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons' };
 
   function tabElements() {
-    return [els.tabSubs, els.tabFree, els.tabFund];
+    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg];
   }
 
   function panelElements() {
-    return [els.panelSubs, els.panelFree, els.panelFund];
+    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg];
   }
 
   function selectTab(name, moveFocus) {
@@ -797,7 +1459,16 @@
   function tabFromHash(hash) {
     if (hash === '#freelance-rate' || hash === '#freelance') return 'free';
     if (hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt') return 'fund';
+    if (hash === '#seller-margin' || hash === '#seller' || hash === '#seller-fee-calculator') return 'seller';
+    if (hash === '#svg-icons' || hash === '#svg' || hash === '#svg-colorizer' || hash === '#svg-icon-colorizer') return 'svg';
     return 'subs';
+  }
+
+  function isTabHash(hash) {
+    return hash === '#subscriptions' || hash === '#freelance-rate' || hash === '#freelance' ||
+      hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt' ||
+      hash === '#seller-margin' || hash === '#seller' || hash === '#seller-fee-calculator' ||
+      hash === '#svg-icons' || hash === '#svg' || hash === '#svg-colorizer' || hash === '#svg-icon-colorizer';
   }
 
   function initTabs() {
@@ -821,14 +1492,12 @@
     });
 
     var hash = window.location.hash;
-    if (hash === '#freelance-rate' || hash === '#freelance' ||
-        hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt') {
+    if (isTabHash(hash)) {
       selectTab(tabFromHash(hash), false);
     }
     window.addEventListener('hashchange', function () {
       var changed = window.location.hash;
-      if (changed === '#freelance-rate' || changed === '#freelance' || changed === '#subscriptions' ||
-          changed === '#emergency-fund' || changed === '#emergency' || changed === '#emergency-fund-debt') {
+      if (isTabHash(changed)) {
         selectTab(tabFromHash(changed), false);
       }
     });
@@ -850,7 +1519,13 @@
     { badge: 'recard-tracker-badge', promo: 'recard-tracker-promo', base: 'recard-tracker-base', strike: 'recard-tracker-was' },
     { badge: 'recard-ledger-badge', promo: 'recard-ledger-promo', base: 'recard-ledger-base', strike: 'recard-ledger-was' },
     { badge: 'recard-planner-badge', promo: 'recard-planner-promo', base: 'recard-planner-base', strike: 'recard-planner-was' },
-    { badge: 'recard-notion-badge', promo: 'recard-notion-promo', base: 'recard-notion-base', strike: 'recard-notion-was' }
+    { badge: 'recard-notion-badge', promo: 'recard-notion-promo', base: 'recard-notion-base', strike: 'recard-notion-was' },
+    { badge: 'rec-seller-badge', promo: 'rec-seller-promo', base: 'rec-seller-base', strike: 'rec-seller-was' },
+    { badge: 'seller-badge', promo: 'seller-promo', base: 'seller-base', strike: 'seller-strike' },
+    { badge: 'rec-svg-badge', promo: 'rec-svg-promo', base: 'rec-svg-base', strike: 'rec-svg-was' },
+    { badge: 'svg-badge', promo: 'svg-promo', base: 'svg-base', strike: 'svg-strike' },
+    { badge: 'recard-seller-badge', promo: 'recard-seller-promo', base: 'recard-seller-base', strike: 'recard-seller-was' },
+    { badge: 'recard-svg-badge', promo: 'recard-svg-promo', base: 'recard-svg-base', strike: 'recard-svg-was' }
   ];
 
   function expireLaunchOffer() {
@@ -888,6 +1563,9 @@
 
     renderPresets();
     renderRows();
+    renderPlatforms();
+    renderSwatches();
+    renderSvgGrid();
 
     if (els.rate) {
       els.rate.addEventListener('change', renderSubs);
@@ -946,6 +1624,52 @@
     renderSubs();
     renderFreelance();
     renderEmergency();
+
+    [els.smPrice, els.smTargetProfit, els.smCost, els.smAd, els.smDiscount, els.smMargin, els.smCustomPercent, els.smCustomFixed].forEach(function (input) {
+      if (input) input.addEventListener('input', renderSeller);
+    });
+    if (els.smMode) els.smMode.addEventListener('change', renderSeller);
+    if (els.smReset) {
+      els.smReset.addEventListener('click', function () {
+        sellerState.platform = 'etsy';
+        els.smMode.value = 'price';
+        els.smPrice.value = '19.99';
+        els.smTargetProfit.value = '8';
+        els.smCost.value = '6';
+        els.smAd.value = '8';
+        els.smDiscount.value = '10';
+        els.smMargin.value = '50';
+        els.smCustomPercent.value = '10';
+        els.smCustomFixed.value = '0';
+        syncPlatforms();
+        renderSeller();
+      });
+    }
+    renderSeller();
+
+    if (els.svgColor) {
+      els.svgColor.addEventListener('input', function () {
+        setSvgColor(els.svgColor.value);
+      });
+    }
+    if (els.svgStroke) {
+      els.svgStroke.addEventListener('input', function () {
+        svgState.stroke = clampNumber(els.svgStroke.value, 1.25, 2.5, 1.75);
+        updateSvg();
+      });
+    }
+    if (els.svgSize) {
+      els.svgSize.addEventListener('input', function () {
+        svgState.size = Math.round(clampNumber(els.svgSize.value, 16, 48, 32));
+        updateSvg();
+      });
+    }
+    if (els.svgCopy) {
+      els.svgCopy.addEventListener('click', copySelectedSvg);
+    }
+    if (els.svgDownload) {
+      els.svgDownload.addEventListener('click', downloadSelectedSvg);
+    }
   }
 
   if (document.readyState === 'loading') {
