@@ -1523,6 +1523,7 @@ button {
     font-size: 11.5px;
     flex-wrap: wrap;
     justify-content: flex-end;
+    margin-left: auto;
   }
 
   .tabs {
