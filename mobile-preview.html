@@ -9,7 +9,7 @@ iframe{border:0;background:#fff;box-shadow:0 0 0 6px #111}
 <figure><figcaption>390 — recommended</figcaption>
 <iframe data-mode="rec" src="./index.html" width="390" height="844" onload="frameLoaded(this)"></iframe></figure>
 <figure><figcaption>390 — freelance result</figcaption>
-<iframe data-mode="free" src="./index.html" width="390" height="844" onload="frameLoaded(this)"></iframe></figure>
+<iframe data-mode="free" src="./index.html#freelance-rate" width="390" height="844" onload="frameLoaded(this)"></iframe></figure>
 <figure><figcaption>360 — recommended</figcaption>
 <iframe data-mode="rec" src="./index.html" width="360" height="780" onload="frameLoaded(this)"></iframe></figure>
 <script>
@@ -17,12 +17,12 @@ function frameLoaded(f) {
   setTimeout(function () {
     var d = f.contentDocument, w = f.contentWindow, mode = f.getAttribute('data-mode');
     try {
-      if (mode === 'free') d.getElementById('tab-free').click();
+      d.documentElement.style.scrollBehavior = 'auto';
       var sel = mode === 'rec' ? '#recommended' : (mode === 'free' ? '#panel-free .result' : '#panel-subs .result');
       var node = d.querySelector(sel);
-      if (node) w.scrollTo(0, node.getBoundingClientRect().top + w.pageYOffset - 12);
+      if (node) d.documentElement.scrollTop = node.getBoundingClientRect().top + w.scrollY - 12;
     } catch (e) {}
-  }, 400);
+  }, 500);
 }
 </script>
 </body></html>
