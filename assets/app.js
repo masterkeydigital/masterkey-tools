@@ -139,6 +139,114 @@
     return result;
   }
 
+  /* Emergency fund & debt payoff. Month one is January 2027. */
+  var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* Months needed to clear `balance` at `payment` a month, with monthly interest
+     `monthlyRate` (APR / 12). Returns null when the payment never covers the
+     interest, and 0 when there is nothing to pay. */
+  function payoffMonths(balance, payment, monthlyRate) {
+    var b = clampNumber(balance, 0, 10000000, 0);
+    var m = clampNumber(payment, 0, 1000000, 0);
+    var i = clampNumber(monthlyRate, 0, 1, 0);
+    if (b <= 0) return 0;
+    if (m <= 0) return null;
+    if (i <= 0) return b / m;
+    if (m <= b * i) return null;
+    return -Math.log(1 - (i * b) / m) / Math.log(1 + i);
+  }
+
+  function monthAfter(startYear, startMonth, offset) {
+    var total = startMonth + offset;
+    var year = startYear + Math.floor(total / 12);
+    var month = ((total % 12) + 12) % 12;
+    return { year: year, month: month, label: MONTH_NAMES[month] + ' ' + year };
+  }
+
+  function emergencyPlan(input) {
+    var expenses = clampNumber(input && input.expenses, 0, 1000000, 0);
+    var cover = clampNumber(input && input.cover, 1, 60, 6);
+    var saved = clampNumber(input && input.saved, 0, 10000000, 0);
+    var monthly = clampNumber(input && input.monthly, 0, 1000000, 0);
+    var debtBalance = clampNumber(input && input.debtBalance, 0, 10000000, 0);
+    var debtApr = clampNumber(input && input.debtApr, 0, 100, 0) / 100;
+
+    var target = expenses * cover;
+    var shortfall = Math.max(0, target - saved);
+    var funded = shortfall <= 1e-9;
+    var plan = {
+      expenses: expenses,
+      cover: cover,
+      saved: saved,
+      monthly: monthly,
+      debtBalance: debtBalance,
+      debtApr: debtApr,
+      target: target,
+      shortfall: shortfall,
+      funded: funded,
+      progress: target > 0 ? Math.min(1, saved / target) : (funded ? 1 : 0),
+      valid: true,
+      reason: '',
+      monthsToGoal: 0,
+      goalYear: 0,
+      goalMonth: 0,
+      goalLabel: '',
+      debt: {
+        hasDebt: debtBalance > 0,
+        viable: false,
+        payoffMonths: 0,
+        payoffMonthsCeil: 0,
+        debtFirstInterest: 0,
+        fundFirstInterest: 0,
+        fundFirstViable: false,
+        interestSaved: 0,
+        totalMonths: 0
+      }
+    };
+
+    if (expenses <= 0) {
+      plan.valid = false;
+      plan.reason = 'expenses';
+      return plan;
+    }
+    if (shortfall > 0 && monthly <= 0) {
+      plan.valid = false;
+      plan.reason = 'monthly';
+      return plan;
+    }
+
+    if (!funded) {
+      plan.monthsToGoal = Math.max(1, Math.ceil(shortfall / monthly - 1e-9));
+      var goal = monthAfter(2027, 0, plan.monthsToGoal - 1);
+      plan.goalYear = goal.year;
+      plan.goalMonth = goal.month;
+      plan.goalLabel = goal.label;
+    }
+
+    var d = plan.debt;
+    if (d.hasDebt && monthly > 0) {
+      var i = debtApr / 12;
+      var nDebtFirst = payoffMonths(debtBalance, monthly, i);
+      if (nDebtFirst !== null) {
+        d.viable = true;
+        d.payoffMonths = nDebtFirst;
+        d.payoffMonthsCeil = Math.ceil(nDebtFirst - 1e-9);
+        d.debtFirstInterest = Math.max(0, monthly * nDebtFirst - debtBalance);
+        d.totalMonths = nDebtFirst + (funded ? 0 : shortfall / monthly);
+
+        var fundMonths = funded ? 0 : shortfall / monthly;
+        var grown = debtBalance * Math.pow(1 + i, fundMonths);
+        var nFundFirst = payoffMonths(grown, monthly, i);
+        if (nFundFirst !== null) {
+          d.fundFirstViable = true;
+          d.fundFirstInterest = Math.max(0, monthly * nFundFirst - debtBalance);
+          d.interestSaved = Math.max(0, d.fundFirstInterest - d.debtFirstInterest);
+        }
+      }
+    }
+    return plan;
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -177,6 +285,9 @@
     subscriptionTotals: subscriptionTotals,
     rankedItems: rankedItems,
     freelancePlan: freelancePlan,
+    payoffMonths: payoffMonths,
+    monthAfter: monthAfter,
+    emergencyPlan: emergencyPlan,
     money: money,
     group: group,
     pct: pct
@@ -211,8 +322,10 @@
   function cacheElements() {
     els.tabSubs = el('tab-subs');
     els.tabFree = el('tab-free');
+    els.tabFund = el('tab-fund');
     els.panelSubs = el('panel-subs');
     els.panelFree = el('panel-free');
+    els.panelFund = el('panel-fund');
 
     els.presets = el('sub-presets');
     els.rows = el('sub-rows');
@@ -254,6 +367,28 @@
     els.per100 = el('per100');
     els.flWarning = el('fl-warning');
     els.flLive = el('fl-live');
+
+    els.efExpenses = el('ef-expenses');
+    els.efCover = el('ef-cover');
+    els.efSaved = el('ef-saved');
+    els.efMonthly = el('ef-monthly');
+    els.efDebtBalance = el('ef-debt-balance');
+    els.efDebtApr = el('ef-debt-apr');
+    els.efReset = el('ef-reset');
+    els.efTarget = el('ef-target');
+    els.efTargetLine = el('ef-target-line');
+    els.efShortfall = el('ef-shortfall');
+    els.efShortfallNote = el('ef-shortfall-note');
+    els.efMonths = el('ef-months');
+    els.efGoalDate = el('ef-goal-date');
+    els.efSavedInterest = el('ef-saved-interest');
+    els.efDebtNote = el('ef-debt-note');
+    els.efDebtMonths = el('ef-debt-months');
+    els.efDebtPayoffNote = el('ef-debt-payoff-note');
+    els.efProgressVal = el('ef-progress-val');
+    els.efProgressFill = el('ef-progress-fill');
+    els.efWarning = el('ef-warning');
+    els.efLive = el('ef-live');
   }
 
   /* ---------- subscriptions ---------- */
@@ -528,23 +663,128 @@
     }
   }
 
+  /* ---------- emergency fund ---------- */
+
+  function readEmergencyInputs() {
+    return {
+      expenses: parseFloat(els.efExpenses.value),
+      cover: parseFloat(els.efCover.value),
+      saved: parseFloat(els.efSaved.value),
+      monthly: parseFloat(els.efMonthly.value),
+      debtBalance: parseFloat(els.efDebtBalance.value),
+      debtApr: parseFloat(els.efDebtApr.value)
+    };
+  }
+
+  function renderEmergency() {
+    if (!els.efTarget) return;
+    var plan = Calc.emergencyPlan(readEmergencyInputs());
+    var d = plan.debt;
+    var debtLabel = d.hasDebt
+      ? money(plan.debtBalance, 0) + ' at ' + pct(plan.debtApr, 1) + ' APR'
+      : 'No high-interest debt entered';
+
+    els.efTarget.textContent = money(plan.target, 0);
+    els.efTargetLine.textContent = plan.cover + ' months of ' + money(plan.expenses, 0) + ' essential costs';
+    els.efShortfall.textContent = money(plan.shortfall, 0);
+    els.efShortfallNote.textContent = plan.funded
+      ? money(plan.saved, 0) + ' already covers the target'
+      : money(plan.saved, 0) + ' of ' + money(plan.target, 0) + ' already set aside';
+    els.efProgressVal.textContent = money(Math.min(plan.saved, plan.target), 0) + ' of ' + money(plan.target, 0);
+    els.efProgressFill.style.width = Math.round(plan.progress * 100) + '%';
+
+    if (plan.reason === 'expenses' || plan.reason === 'monthly') {
+      els.efMonths.textContent = '—';
+      els.efGoalDate.textContent = plan.reason === 'expenses'
+        ? 'Enter your essential monthly expenses to start'
+        : 'Add a monthly amount to see the month';
+      els.efSavedInterest.textContent = '—';
+      els.efDebtNote.textContent = 'Add a monthly amount to compare the debt';
+      els.efDebtMonths.textContent = '—';
+      els.efDebtPayoffNote.textContent = debtLabel;
+      if (els.efWarning) {
+        els.efWarning.hidden = false;
+        els.efWarning.textContent = plan.reason === 'expenses'
+          ? 'Essential monthly expenses must be above zero before a target can be worked out.'
+          : 'Enter how much you can set aside each month. At $0 a month the target is never reached.';
+      }
+      if (els.efLive) {
+        els.efLive.textContent = plan.reason === 'expenses'
+          ? 'Enter your essential monthly expenses.'
+          : 'Enter a monthly amount to reach the target.';
+      }
+      return;
+    }
+
+    if (plan.funded) {
+      els.efMonths.textContent = 'Funded';
+      els.efGoalDate.textContent = 'Your saved fund already covers ' + plan.cover + ' months';
+    } else {
+      els.efMonths.textContent = plan.monthsToGoal + (plan.monthsToGoal === 1 ? ' month' : ' months');
+      els.efGoalDate.textContent = 'Reached in ' + plan.goalLabel + ' starting January 2027';
+    }
+
+    if (d.hasDebt && d.viable) {
+      els.efSavedInterest.textContent = money(d.interestSaved, 0);
+      els.efDebtNote.textContent = 'Paying the debt first vs. filling the fund first';
+      els.efDebtMonths.textContent = d.payoffMonthsCeil + (d.payoffMonthsCeil === 1 ? ' month' : ' months');
+      els.efDebtPayoffNote.textContent = debtLabel;
+      if (els.efWarning) els.efWarning.hidden = true;
+    } else if (d.hasDebt) {
+      els.efSavedInterest.textContent = '—';
+      els.efDebtNote.textContent = 'The monthly amount does not cover the interest';
+      els.efDebtMonths.textContent = '—';
+      els.efDebtPayoffNote.textContent = debtLabel;
+      if (els.efWarning) {
+        els.efWarning.hidden = false;
+        els.efWarning.textContent = 'The monthly amount is smaller than the monthly interest on this debt, so it would never be paid off. Increase the monthly amount or check the rate.';
+      }
+    } else {
+      els.efSavedInterest.textContent = '—';
+      els.efDebtNote.textContent = 'Add a debt balance to compare both orders';
+      els.efDebtMonths.textContent = '—';
+      els.efDebtPayoffNote.textContent = debtLabel;
+      if (els.efWarning) els.efWarning.hidden = true;
+    }
+
+    if (els.efLive) {
+      els.efLive.textContent = 'Target emergency fund ' + money(plan.target, 0) + '. Still to save ' +
+        money(plan.shortfall, 0) +
+        (plan.funded ? '. Already funded.' : '. Reached in ' + plan.monthsToGoal + ' months, ' + plan.goalLabel + '.') +
+        (d.hasDebt && d.viable ? ' Debt interest saved ' + money(d.interestSaved, 0) + '.' : '');
+    }
+  }
+
   /* ---------- tabs ---------- */
 
+  var TAB_NAMES = ['subs', 'free', 'fund'];
+  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund' };
+
+  function tabElements() {
+    return [els.tabSubs, els.tabFree, els.tabFund];
+  }
+
+  function panelElements() {
+    return [els.panelSubs, els.panelFree, els.panelFund];
+  }
+
   function selectTab(name, moveFocus) {
-    var isSubs = name !== 'free';
-    var tab = isSubs ? els.tabSubs : els.tabFree;
-    var panel = isSubs ? els.panelSubs : els.panelFree;
+    var idx = TAB_NAMES.indexOf(name);
+    if (idx === -1) idx = 0;
+    var tabs = tabElements();
+    var panels = panelElements();
+    for (var i = 0; i < TAB_NAMES.length; i++) {
+      var selected = i === idx;
+      if (tabs[i]) {
+        tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
+        tabs[i].tabIndex = selected ? 0 : -1;
+      }
+      if (panels[i]) panels[i].hidden = !selected;
+    }
 
-    els.tabSubs.setAttribute('aria-selected', isSubs ? 'true' : 'false');
-    els.tabFree.setAttribute('aria-selected', isSubs ? 'false' : 'true');
-    els.tabSubs.tabIndex = isSubs ? 0 : -1;
-    els.tabFree.tabIndex = isSubs ? -1 : 0;
-    els.panelSubs.hidden = !isSubs;
-    els.panelFree.hidden = isSubs;
+    if (moveFocus && tabs[idx]) tabs[idx].focus();
 
-    if (moveFocus) tab.focus();
-
-    var hash = isSubs ? '#subscriptions' : '#freelance-rate';
+    var hash = TAB_HASHES[TAB_NAMES[idx]];
     try {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', hash);
@@ -554,37 +794,43 @@
     }
   }
 
-  function initTabs() {
-    els.tabSubs.addEventListener('click', function () {
-      selectTab('subs', false);
-    });
-    els.tabFree.addEventListener('click', function () {
-      selectTab('free', false);
-    });
+  function tabFromHash(hash) {
+    if (hash === '#freelance-rate' || hash === '#freelance') return 'free';
+    if (hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt') return 'fund';
+    return 'subs';
+  }
 
-    [els.tabSubs, els.tabFree].forEach(function (tab) {
+  function initTabs() {
+    var tabs = tabElements();
+    tabs.forEach(function (tab, index) {
+      if (!tab) return;
+      tab.addEventListener('click', function () {
+        selectTab(TAB_NAMES[index], false);
+      });
       tab.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft' || event.key === 'Home' || event.key === 'End') {
+        var next = -1;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next !== -1) {
           event.preventDefault();
-          var toFree = tab === els.tabSubs;
-          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-            selectTab(toFree ? 'free' : 'subs', true);
-          } else if (event.key === 'Home') {
-            selectTab('subs', true);
-          } else {
-            selectTab('free', true);
-          }
+          selectTab(TAB_NAMES[next], true);
         }
       });
     });
 
     var hash = window.location.hash;
-    if (hash === '#freelance-rate' || hash === '#freelance') {
-      selectTab('free', false);
+    if (hash === '#freelance-rate' || hash === '#freelance' ||
+        hash === '#emergency-fund' || hash === '#emergency' || hash === '#emergency-fund-debt') {
+      selectTab(tabFromHash(hash), false);
     }
     window.addEventListener('hashchange', function () {
-      if (window.location.hash === '#freelance-rate') selectTab('free', false);
-      if (window.location.hash === '#subscriptions') selectTab('subs', false);
+      var changed = window.location.hash;
+      if (changed === '#freelance-rate' || changed === '#freelance' || changed === '#subscriptions' ||
+          changed === '#emergency-fund' || changed === '#emergency' || changed === '#emergency-fund-debt') {
+        selectTab(tabFromHash(changed), false);
+      }
     });
   }
 
@@ -598,7 +844,12 @@
     { badge: 'launch-badge', promo: 'launch-promo', base: 'launch-base', strike: 'launch-strike' },
     { badge: 'rec-tracker-badge', promo: 'rec-tracker-promo', base: 'rec-tracker-base', strike: 'rec-tracker-was' },
     { badge: 'rec-notion-badge', promo: 'rec-notion-promo', base: 'rec-notion-base', strike: 'rec-notion-was' },
+    { badge: 'rec-planner-badge', promo: 'rec-planner-promo', base: 'rec-planner-base', strike: 'rec-planner-was' },
+    { badge: 'ledger-badge', promo: 'ledger-promo', base: 'ledger-base', strike: 'ledger-strike' },
+    { badge: 'planner-badge', promo: 'planner-promo', base: 'planner-base', strike: 'planner-strike' },
     { badge: 'recard-tracker-badge', promo: 'recard-tracker-promo', base: 'recard-tracker-base', strike: 'recard-tracker-was' },
+    { badge: 'recard-ledger-badge', promo: 'recard-ledger-promo', base: 'recard-ledger-base', strike: 'recard-ledger-was' },
+    { badge: 'recard-planner-badge', promo: 'recard-planner-promo', base: 'recard-planner-base', strike: 'recard-planner-was' },
     { badge: 'recard-notion-badge', promo: 'recard-notion-promo', base: 'recard-notion-base', strike: 'recard-notion-was' }
   ];
 
@@ -674,8 +925,27 @@
       });
     }
 
+    [els.efExpenses, els.efSaved, els.efMonthly, els.efDebtBalance, els.efDebtApr].forEach(function (input) {
+      if (input) input.addEventListener('input', renderEmergency);
+    });
+    if (els.efCover) {
+      els.efCover.addEventListener('change', renderEmergency);
+    }
+    if (els.efReset) {
+      els.efReset.addEventListener('click', function () {
+        els.efExpenses.value = '3200';
+        els.efCover.value = '6';
+        els.efSaved.value = '4000';
+        els.efMonthly.value = '600';
+        els.efDebtBalance.value = '5000';
+        els.efDebtApr.value = '22';
+        renderEmergency();
+      });
+    }
+
     renderSubs();
     renderFreelance();
+    renderEmergency();
   }
 
   if (document.readyState === 'loading') {
