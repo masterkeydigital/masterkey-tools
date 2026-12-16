@@ -260,10 +260,10 @@ button {
 }
 
 .hero h1 em {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: inherit;
+  font-style: normal;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.03em;
   color: var(--sage-deep);
 }
 
@@ -808,6 +808,10 @@ button {
 
 .compare-col .stats .v {
   white-space: nowrap;
+}
+
+.compare-col .stats .k .note {
+  font-size: 10px;
 }
 
 .compare-note {

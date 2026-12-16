@@ -192,3 +192,17 @@ test('1번 탭 결과가 단위 계산과 일치한다', () => {
 });
 
 module.exports = true;
+
+/* ---------- 프리랜서 화면 정리 ---------- */
+
+test('프리랜서는 반기·연간 부가세 행을 숨기고 적립 안내를 바꾼다', () => {
+  const fresh = createPage('');
+  assert.ok(fresh.document.getElementById('tax-vat-half-row').className.includes('is-off'));
+  assert.ok(fresh.document.getElementById('tax-vat-year-row').className.includes('is-off'));
+  assert.ok(text(fresh, 'tax-setaside-note').includes('3.3%로 충당'));
+
+  setValue(fresh, 'tax-type', 'general', 'change');
+  assert.ok(!fresh.document.getElementById('tax-vat-half-row').className.includes('is-off'));
+  assert.ok(!fresh.document.getElementById('tax-vat-year-row').className.includes('is-off'));
+  assert.equal(text(fresh, 'tax-vat-half'), '2,290,909원');
+});

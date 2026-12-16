@@ -516,6 +516,8 @@
     var type = val('tax-type', 'general') || 'general';
     setClassHidden('tax-business-wrap', 'is-off', type !== 'simple');
     setClassHidden('tax-purchase-wrap', 'is-off', type === 'freelance');
+    setClassHidden('tax-vat-half-row', 'is-off', type === 'freelance');
+    setClassHidden('tax-vat-year-row', 'is-off', type === 'freelance');
 
     var result = KRCalc.taxpayer({
       type: type,
@@ -561,9 +563,12 @@
     setText('tax-tax-note', '소득세 ' + won(result.incomeTax) + ' + 지방소득세 ' + won(result.localTax));
     setText('tax-withheld', won(result.withheld));
     setText('tax-setaside', won(result.monthlySetAside));
+    var incomeReserveText = result.monthlyIncomeReserve > 0
+      ? won(result.monthlyIncomeReserve)
+      : (result.balance > 0 ? '이미 뗀 3.3%로 충당' : '0원');
     setText(
       'tax-setaside-note',
-      '부가세 ' + won(result.monthlyVatReserve) + ' + 종소세 ' + won(result.monthlyIncomeReserve)
+      '부가세 ' + won(result.monthlyVatReserve) + ' + 종소세 ' + incomeReserveText
     );
     setText('tax-effective', pct(result.effectiveRate * 100, 1));
     setText('tax-effective-note', '매출 대비 부가세와 종소세 합계');
