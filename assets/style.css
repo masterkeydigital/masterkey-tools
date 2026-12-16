@@ -214,6 +214,18 @@ p {
   border-bottom-color: var(--sage);
 }
 
+.header-nav .nav-kr {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.header-nav .nav-kr:hover {
+  border-color: var(--sage);
+}
+
 /* ---------- hero ---------- */
 
 .hero {
