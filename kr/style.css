@@ -1197,6 +1197,150 @@ button {
   color: var(--ink-3);
 }
 
+/* ---------- 전용 페이지: 위치 표시 · 계산기 바로가기 ---------- */
+
+.crumbs {
+  padding: 16px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.crumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  color: var(--line);
+}
+
+.crumbs a {
+  color: var(--ink-3);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.crumbs a:hover {
+  color: var(--sage-deep);
+  border-bottom-color: var(--sage-light);
+}
+
+.crumbs [aria-current="page"] {
+  color: var(--ink-2);
+}
+
+.panel-link {
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+
+.panel-link a {
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sage-light);
+}
+
+.panel-link a:hover {
+  color: var(--sage-deep);
+}
+
+.calc-index {
+  margin-top: 46px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.calc-index-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.calc-index-head h2 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.calc-index-head a {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sage-light);
+  white-space: nowrap;
+}
+
+.calc-index-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.calc-index-grid.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.calc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 17px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.calc-card:hover,
+.calc-card:focus-visible {
+  border-color: var(--sage);
+  background: var(--paper-2);
+}
+
+.calc-card .n {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--sage);
+}
+
+.calc-card strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.calc-card .desc {
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--ink-3);
+}
+
+.calc-card .go {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--sage-deep);
+}
+
+.panel-standalone {
+  padding-top: 6px;
+}
+
 /* ---------- 반응형 ---------- */
 
 @media (max-width: 980px) {
@@ -1231,9 +1375,18 @@ button {
   .footer-grid {
     grid-template-columns: 1fr;
   }
+
+  .calc-index-grid,
+  .calc-index-grid.is-two {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {
+  .nav-hub {
+    display: none !important;
+  }
+
   body {
     font-size: 15.5px;
   }

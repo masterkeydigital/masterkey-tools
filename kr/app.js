@@ -840,9 +840,10 @@
       })(resets[r]);
     }
 
-    renderTax();
-    renderSeller();
-    renderRent();
+    /* 전용 페이지(/kr/tax/ 등)에는 한 패널만 있으므로 있는 것만 그린다 */
+    if ($('panel-tax')) renderTax();
+    if ($('panel-seller')) renderSeller();
+    if ($('panel-landlord')) renderRent();
   }
 
   if (document.readyState === 'loading') {

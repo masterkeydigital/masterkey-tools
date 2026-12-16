@@ -161,8 +161,8 @@ function buildDocument(html) {
   return { document, ids: [...registry.keys()] };
 }
 
-function createPage(search) {
-  const { document, ids } = buildDocument(HTML);
+function createFrom(html, search) {
+  const { document, ids } = buildDocument(html);
   const calls = [];
   const window = {
     document,
@@ -180,4 +180,8 @@ function createPage(search) {
   return { document, window, ids, calls, context };
 }
 
-module.exports = { createPage, HTML, APP, ROOT };
+function createPage(search) {
+  return createFrom(HTML, search);
+}
+
+module.exports = { createPage, createFrom, HTML, APP, ROOT };

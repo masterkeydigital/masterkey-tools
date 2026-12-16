@@ -84,6 +84,87 @@ def main():
     img.save(out, "PNG", optimize=True)
     print("saved", out, out.stat().st_size)
 
+    for key in TOOLS:
+        make_tool_og(key)
+
+
+TOOLS = {
+    "tax": {
+        "number": "01",
+        "title": ["부가세와 3.3%,", "5월에 돌려받는지"],
+        "invert": [1],
+        "size": 60,
+        "sub": ["반기 부가세 · 종합소득세 · 원천징수", "환급인지 추가납부인지 한 화면에서"],
+        "chips": ["프리랜서", "일반·간이과세", "3.3% 환급"],
+        "url": "masterkeydigital.github.io/masterkey-tools/kr/tax/",
+    },
+    "seller": {
+        "number": "02",
+        "title": ["한 건 팔면,", "얼마가 남는지"],
+        "invert": [1],
+        "size": 60,
+        "sub": ["수수료 · 원가 · 배송비 · 광고비를 빼고", "광고 한도(손익분기 ROAS)까지"],
+        "chips": ["스마트스토어", "쿠팡", "손익분기 ROAS"],
+        "url": "masterkeydigital.github.io/masterkey-tools/kr/seller/",
+    },
+    "landlord": {
+        "number": "03",
+        "title": ["분리과세와 종합과세,", "어디가 유리한지"],
+        "invert": [1],
+        "size": 52,
+        "sub": ["월세 소득 세액을 같은 조건에서 비교", "등록임대 경비 60% · 기본공제까지"],
+        "chips": ["분리과세 14%", "종합과세 6~45%", "절약액 계산"],
+        "url": "masterkeydigital.github.io/masterkey-tools/kr/landlord/",
+    },
+}
+
+
+def make_tool_og(key):
+    spec = TOOLS[key]
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+
+    d.rectangle([0, 0, W, 6], fill=SAGE_DEEP)
+
+    big = font(SERIF, 300)
+    number_w = int(d.textlength(spec["number"], font=big))
+    d.text((W - 70 - number_w, 168), spec["number"], font=big, fill=(224, 219, 205))
+
+    track_text(d, (80, 62), "MASTERKEY", font(SANS, 20), INK3, 4.2)
+    d.line([80, 96, 100, 96], fill=SAGE, width=2)
+    d.text((112, 88), "무료 계산기 · 한국", font=font(SANS, 19), fill=INK3)
+
+    title_font = font(SERIF, spec["size"])
+    y = 150
+    for index, line in enumerate(spec["title"]):
+        fill = SAGE_DEEP if index in spec["invert"] else INK
+        d.text((80, y), line, font=title_font, fill=fill)
+        y += int(spec["size"] * 1.28)
+
+    sub_font = font(SANS, 24)
+    y = 402
+    for line in spec["sub"]:
+        d.text((80, y), line, font=sub_font, fill=INK2)
+        y += 36
+
+    chip_font = font(SANS, 20)
+    x = 80
+    for chip in spec["chips"]:
+        width = int(d.textlength(chip, font=chip_font)) + 34
+        d.rectangle([x, 496, x + width, 540], fill=CARD, outline=LINE, width=1)
+        d.text((x + 17, 506), chip, font=chip_font, fill=INK)
+        x += width + 12
+
+    d.line([80, 578, W - 80, 578], fill=LINE, width=1)
+    d.text((80, 590), spec["url"], font=font(SANS, 17), fill=INK3)
+    free = "무료 · 회원가입 없음"
+    d.text((W - 80 - int(d.textlength(free, font=font(SANS, 17))), 590), free, font=font(SANS, 17), fill=SAGE)
+
+    out = ROOT / key / "og-image.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out, "PNG", optimize=True)
+    print("saved", out.relative_to(ROOT), out.stat().st_size)
+
 
 if __name__ == "__main__":
     main()

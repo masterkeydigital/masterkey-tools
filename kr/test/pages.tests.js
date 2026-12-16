@@ -1,0 +1,282 @@
+/* 전용 페이지 QA: /kr/tax/ · /kr/seller/ · /kr/landlord/
+   - 허브(kr/index.html)의 패널과 같은 마크업을 쓰는지
+   - 페이지마다 고유한 title·description·canonical·JSON-LD를 가지는지
+   - 실제 계산이 그 페이지에서도 도는지
+   - sitemap.xml 이 세 주소를 담고 ?tool= 쿼리를 싣지 않는지 */
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { test, assert } = require('./harness');
+const { createFrom, HTML: HUB_HTML, ROOT } = require('./dom-stub');
+
+const CSS = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+const SITEMAP = fs.readFileSync(path.join(ROOT, '..', 'sitemap.xml'), 'utf8');
+const ORIGIN = 'https://masterkeydigital.github.io/masterkey-tools';
+
+const PAGES = [
+  {
+    dir: 'tax',
+    key: 'tax',
+    url: ORIGIN + '/kr/tax/',
+    product: 'https://www.latpeed.com/products/73lbv',
+    headline: '환급 643,500원',
+    word: '3.3%'
+  },
+  {
+    dir: 'seller',
+    key: 'seller',
+    url: ORIGIN + '/kr/seller/',
+    product: 'https://www.latpeed.com/products/tf1t2',
+    headline: '10,564원',
+    word: '남는지'
+  },
+  {
+    dir: 'landlord',
+    key: 'landlord',
+    url: ORIGIN + '/kr/landlord/',
+    product: 'https://www.latpeed.com/products/k7WOc',
+    headline: '분리과세',
+    word: '분리과세'
+  }
+];
+
+function read(file) {
+  return fs.readFileSync(file, 'utf8');
+}
+
+function attrAll(html, name) {
+  return [...html.matchAll(new RegExp('\\s' + name + '="([^"]*)"', 'g'))].map((m) => m[1]);
+}
+
+function decode(text) {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ');
+}
+
+function jsonLd(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((block) => JSON.parse(block[1]));
+}
+
+/* build/make_pages.py 와 같은 방식으로 허브 패널의 안쪽만 뽑는다.
+   허브에만 있는 panel-link('전용 페이지에서 크게 보기')는 전용 페이지에서 빠진다. */
+function panelInner(html, key) {
+  const open = new RegExp('<section[^>]*class="panel[^"]*"[^>]*id="panel-' + key + '"[^>]*>').exec(html);
+  assert.ok(open, 'panel-' + key + ' 여는 태그');
+  const body = html.slice(open.index + open[0].length);
+  let depth = 1;
+  const token = /<(\/?)section\b/g;
+  let match;
+  while ((match = token.exec(body)) !== null) {
+    depth += match[1] ? -1 : 1;
+    if (depth === 0) {
+      return body
+        .slice(0, match.index)
+        .replace(/[ \t]*<p class="panel-link">[\s\S]*?<\/p>\n?/g, '')
+        .trim();
+    }
+  }
+  return null;
+}
+
+const docs = {};
+
+for (const page of PAGES) {
+  docs[page.key] = read(path.join(ROOT, page.dir, 'index.html'));
+}
+
+test('전용 페이지 세 개가 모두 있다', () => {
+  for (const page of PAGES) {
+    assert.ok(docs[page.key].length > 4000, page.dir);
+  }
+});
+
+test('허브 패널과 전용 페이지 패널이 같은 마크업이다', () => {
+  for (const page of PAGES) {
+    const hub = panelInner(HUB_HTML, page.key);
+    const own = panelInner(docs[page.key], page.key);
+    assert.ok(hub && own, page.key + ' 패널');
+    assert.equal(own, hub, page.key + ' 패널이 허브와 다릅니다 — python3 build/make_pages.py 를 다시 돌리세요');
+  }
+});
+
+test('페이지마다 title·description 이 다르고 검색 결과 길이에 맞는다', () => {
+  const titles = new Set();
+  const descs = new Set();
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    const title = html.match(/<title>([\s\S]*?)<\/title>/)[1];
+    const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+    assert.ok(title.length <= 70, page.key + ' title ' + title.length);
+    assert.ok(desc.length >= 80 && desc.length <= 200, page.key + ' description ' + desc.length);
+    titles.add(title);
+    descs.add(desc);
+  }
+  assert.equal(titles.size, PAGES.length, 'title 중복');
+  assert.equal(descs.size, PAGES.length, 'description 중복');
+});
+
+test('canonical·og:url 이 자기 주소를 가리킨다', () => {
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    assert.ok(html.includes('<link rel="canonical" href="' + page.url + '">'), page.key + ' canonical');
+    assert.ok(html.includes('<meta property="og:url" content="' + page.url + '">'), page.key + ' og:url');
+    assert.ok(html.includes('hreflang="ko" href="' + page.url + '"'), page.key + ' hreflang ko');
+  }
+});
+
+test('구글 서치콘솔 인증 태그가 네 페이지 모두에 있다', () => {
+  const tag = '<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />';
+  assert.ok(HUB_HTML.includes(tag), 'kr/index.html');
+  for (const page of PAGES) assert.ok(docs[page.key].includes(tag), page.key);
+});
+
+test('h1 이 페이지마다 하나이고 서로 다르다', () => {
+  const seen = new Set();
+  for (const page of PAGES) {
+    const found = [...docs[page.key].matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => decode(m[1]));
+    assert.equal(found.length, 1, page.key + ' h1 개수');
+    assert.ok(found[0].includes(page.word), page.key + ' h1 에 ' + page.word);
+    seen.add(found[0]);
+  }
+  assert.equal(seen.size, PAGES.length, 'h1 중복');
+});
+
+test('JSON-LD 가 모두 유효하고 WebApplication 이 자기 주소·한국어·무료를 표시한다', () => {
+  for (const page of PAGES) {
+    const blocks = jsonLd(docs[page.key]);
+    assert.ok(blocks.length >= 3, page.key + ' JSON-LD 개수');
+    for (const block of blocks) {
+      assert.equal(block['@context'], 'https://schema.org');
+      assert.ok(block['@type']);
+    }
+    const app = blocks.find((b) => b['@type'] === 'WebApplication');
+    assert.ok(app, page.key + ' WebApplication');
+    assert.equal(app.url, page.url);
+    assert.equal(app.inLanguage, 'ko');
+    assert.equal(app.offers.price, '0');
+    assert.equal(app.offers.priceCurrency, 'KRW');
+    assert.ok(app.featureList.length >= 5, page.key + ' featureList');
+    const crumbs = blocks.find((b) => b['@type'] === 'BreadcrumbList');
+    assert.ok(crumbs, page.key + ' BreadcrumbList');
+    assert.equal(crumbs.itemListElement.length, 3);
+    assert.equal(crumbs.itemListElement[2].item, page.url);
+    assert.equal(crumbs.itemListElement[1].item, ORIGIN + '/kr/');
+  }
+});
+
+test('화면 FAQ 와 FAQPage 스키마가 글자까지 같다', () => {
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    const faq = jsonLd(html).find((b) => b['@type'] === 'FAQPage');
+    assert.ok(faq, page.key + ' FAQPage');
+    const visible = [...html.matchAll(/<div class="faq-item">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => ({
+      q: decode(m[1].trim()),
+      a: decode(m[2].trim())
+    }));
+    assert.ok(visible.length >= 5, page.key + ' FAQ 개수');
+    assert.equal(visible.length, faq.mainEntity.length);
+    visible.forEach((item, index) => {
+      assert.equal(faq.mainEntity[index].name, item.q, page.key + ' Q' + index);
+      assert.equal(faq.mainEntity[index].acceptedAnswer.text, item.a, page.key + ' A' + index);
+    });
+  }
+});
+
+test('자기 계산기와 이웃 계산기, 상품 링크가 들어 있다', () => {
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    const hrefs = attrAll(html, 'href');
+    assert.ok(hrefs.includes('../'), page.key + ' 허브 링크');
+    assert.ok(hrefs.includes(page.product), page.key + ' 상품 링크');
+    assert.ok(hrefs.includes('https://www.latpeed.com/stores/1vTgD'), page.key + ' 스토어 링크');
+    for (const other of PAGES.filter((p) => p.key !== page.key)) {
+      assert.ok(hrefs.includes('../' + other.dir + '/'), page.key + ' → ' + other.dir);
+    }
+  }
+});
+
+test('외부 스크립트·추적기가 없다', () => {
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    assert.ok(!/<script[^>]+src="https?:/.test(html), page.key + ' 외부 스크립트');
+    assert.ok(!/fonts\.googleapis|googletagmanager|google-analytics|cdn\./.test(html), page.key + ' 추적기');
+  }
+});
+
+test('id 가 중복되지 않고 label 이 모든 입력에 연결된다', () => {
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    const seen = new Set();
+    const dups = [];
+    for (const id of attrAll(html, 'id')) {
+      if (seen.has(id)) dups.push(id);
+      seen.add(id);
+    }
+    assert.deepEqual(dups, [], page.key + ' 중복 id');
+    const labelled = new Set(attrAll(html, 'for'));
+    const fields = [...html.matchAll(/<(input|select)\b([^>]*)>/g)]
+      .map((m) => attrAll('<x ' + m[2] + '>', 'id')[0])
+      .filter(Boolean);
+    assert.deepEqual(fields.filter((id) => !labelled.has(id)), [], page.key + ' label 누락');
+  }
+});
+
+test('CSS 가 전용 페이지의 클래스를 모두 정의한다', () => {
+  for (const page of PAGES) {
+    const classes = new Set();
+    for (const match of docs[page.key].matchAll(/\sclass="([^"]+)"/g)) {
+      match[1].split(/\s+/).filter(Boolean).forEach((c) => classes.add(c));
+    }
+    const missing = [...classes].filter((c) => !new RegExp('\\.' + c + '(?![a-zA-Z0-9_-])').test(CSS));
+    assert.deepEqual(missing, [], page.key + ' CSS 누락');
+  }
+});
+
+test('전용 페이지에서도 기본 예시 결과가 계산된다', () => {
+  for (const page of PAGES) {
+    const dom = createFrom(docs[page.key], '');
+    const headlineId = page.key === 'tax' ? 'tax-headline' : page.key === 'seller' ? 'seller-headline' : 'rent-headline';
+    assert.equal(dom.document.getElementById(headlineId).textContent, page.headline, page.key + ' 결과');
+  }
+});
+
+test('전용 페이지에는 탭이 없고 자기 패널만 보인다', () => {
+  for (const page of PAGES) {
+    const html = docs[page.key];
+    assert.ok(!/id="tabs"/.test(html), page.key + ' 탭 목록');
+    assert.ok(!/role="tabpanel"/.test(html), page.key + ' tabpanel 역할');
+    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord)"/g)].map((m) => m[1]);
+    assert.deepEqual(panels, [page.key], page.key + ' 패널');
+    assert.ok(!/class="panel panel-standalone" id="panel-[a-z]+"[^>]*\shidden/.test(html), page.key + ' hidden 패널');
+  }
+});
+
+test('sitemap.xml 이 세 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
+  const locs = attrAll(SITEMAP, 'loc').concat([...SITEMAP.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+  const unique = [...new Set(locs)];
+  for (const page of PAGES) {
+    assert.ok(unique.includes(page.url), page.url);
+    const block = SITEMAP.match(new RegExp('<url>\\s*<loc>' + page.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc>[\\s\\S]*?</url>'));
+    assert.ok(block, page.url + ' url 블록');
+    assert.ok(block[0].includes('<lastmod>2026-12-17</lastmod>'), page.url + ' lastmod');
+  }
+  assert.ok(!unique.some((loc) => loc.includes('?tool=')), 'sitemap 에 ?tool= 이 남아 있습니다');
+  assert.ok(unique.includes(ORIGIN + '/kr/'), '허브 /kr/');
+  assert.ok(SITEMAP.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
+});
+
+test('허브가 세 전용 페이지로 가는 링크를 제공한다', () => {
+  const hrefs = attrAll(HUB_HTML, 'href');
+  for (const page of PAGES) {
+    assert.ok(hrefs.includes(page.dir + '/'), '허브 → ' + page.dir);
+  }
+  assert.ok(/class="calc-card" href="tax\/"/.test(HUB_HTML));
+});
+
+module.exports = true;

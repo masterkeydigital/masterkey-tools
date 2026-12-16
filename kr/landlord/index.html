@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>월세 임대소득세 계산기 — 분리과세 vs 종합과세 | MasterKey</title>
+<meta name="description" content="월세와 월 경비, 다른 종합소득을 넣으면 분리과세 14%와 종합과세 6~45% 세액을 나란히 계산해 유리한 쪽과 절약액을 보여 줍니다. 등록임대주택 경비율 60%까지 반영한 무료 계산기.">
+<meta name="keywords" content="임대소득세 계산기, 분리과세 종합과세 비교, 주택임대소득 분리과세, 월세 세금 계산, 임대소득 2000만원, 등록임대주택 필요경비, 1인 임대인 세금">
+<meta name="author" content="MasterKey">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />
+<meta name="theme-color" content="#f5f1e6">
+
+<link rel="canonical" href="https://masterkeydigital.github.io/masterkey-tools/kr/landlord/">
+<link rel="alternate" hreflang="ko" href="https://masterkeydigital.github.io/masterkey-tools/kr/landlord/">
+<link rel="alternate" hreflang="en" href="https://masterkeydigital.github.io/masterkey-tools/">
+<link rel="alternate" hreflang="x-default" href="https://masterkeydigital.github.io/masterkey-tools/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasterKey">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/kr/landlord/">
+<meta property="og:title" content="월세 임대소득세 계산기 — 분리과세 vs 종합과세">
+<meta property="og:description" content="같은 월세라도 다른 소득에 따라 유리한 쪽이 달라집니다. 두 방법의 세액과 절약액을 나란히 계산합니다.">
+<meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/kr/landlord/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasterKey 월세 임대소득세 분리과세·종합과세 비교 계산기.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="월세 임대소득세 계산기 — 분리과세 vs 종합과세">
+<meta name="twitter:description" content="월세 소득은 분리과세 14%와 종합과세 6~45% 중 어디가 유리한지 계산합니다. 무료, 회원가입 없음.">
+<meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/kr/landlord/og-image.png">
+
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+
+<link rel="preload" href="../../assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=20261221">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "월세 임대소득세 분리과세·종합과세 비교 계산기",
+  "url": "https://masterkeydigital.github.io/masterkey-tools/kr/landlord/",
+  "description": "주택임대 월세 소득의 분리과세 14%와 종합과세 6~45% 세액을 같은 조건에서 계산해 유리한 쪽과 절약액을 보여 주는 무료 웹 계산기.",
+  "applicationCategory": "FinanceApplication",
+  "applicationSubCategory": "Calculator",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "inLanguage": "ko",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "featureList": [
+    "분리과세 14%와 종합과세 6~45% 세액 비교",
+    "필요경비율 50%·등록임대 60% 적용",
+    "기본공제 200만원·400만원 적용 여부 판정",
+    "다른 종합소득을 합산한 증분 세액 계산",
+    "연간 절약액과 매달 적립액",
+    "분리과세 선택 가능 여부 경고",
+    "간주임대료·1주택 비과세 안내"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "MasterKey",
+    "url": "https://www.latpeed.com/stores/1vTgD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "분리과세는 누가 고를 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "주택임대수입이 연 2,000만원 이하이면 종합과세와 분리과세 중 유리한 쪽을 고를 수 있습니다. 임대수입이 2,000만원을 넘으면 종합과세로만 신고합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "2주택인데 월세 수입이 2,000만원을 넘으면 어떻게 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "분리과세를 고를 수 없어 전액 종합과세됩니다. 다른 소득과 합산해 6~45% 누진세율로 계산하므로, 계산기에서도 종합과세 쪽 값만 유효하게 나옵니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "기본공제 200만원이 왜 0원으로 나오나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "분리과세 기본공제는 다른 종합소득이 2,000만원 이하일 때만 적용됩니다. 다른 소득이 그보다 크면 공제 없이 14%를 매깁니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "등록임대주택이면 무엇이 달라지나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "민간임대주택으로 등록하고 사업자등록을 마치면 필요경비율이 60%로, 기본공제가 400만원으로 늘어납니다. 계산기에서 ‘등록’을 고르면 두 값이 함께 바뀝니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "간주임대료는 계산에 들어가나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "들어가지 않습니다. 3주택 이상이면서 보증금 합계가 3억원을 넘으면 간주임대료가 수입에 더해질 수 있어 경고만 띄웁니다. 해당되면 실제 세액은 계산보다 커집니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "상가 임대도 같은 계산인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아닙니다. 상가와 사무실 임대는 사업소득으로 종합과세되며 분리과세를 고를 수 없습니다. 이 계산기는 주택임대소득 기준입니다."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "MasterKey 무료 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "한국형 무료 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/kr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "월세 임대소득세 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/kr/landlord/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#tool">계산기로 바로 가기</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../" aria-label="MasterKey 한국형 계산기">
+      <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+      <span class="brand-name">MasterKey</span>
+      <span class="brand-sub">무료 계산기</span>
+    </a>
+    <nav class="header-nav" aria-label="페이지">
+      <a class="nav-hub" href="../">계산기 3종</a>
+      <a href="../tax/">부가세·3.3%</a>
+      <a href="../seller/">셀러 마진</a>
+      <a class="nav-lang" href="../../" hreflang="en" lang="en">EN Tools</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="현재 위치">
+  <div class="container">
+    <ol>
+      <li><a href="../../">MasterKey</a></li>
+      <li><a href="../">한국형 계산기</a></li>
+      <li><span aria-current="page">월세 임대소득세</span></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">주택임대소득 · 분리과세 · 종합과세</p>
+        <h1>월세 소득, <em>분리과세가 나은지</em> 종합과세가 나은지.</h1>
+        <p class="lede">같은 월세라도 근로소득이 얼마인지에 따라 유리한 쪽이 뒤집힙니다. 분리과세는 필요경비와 기본공제를 뺀 금액에 14%를 매기고, 종합과세는 다른 소득 위에 얹어 6~45% 누진세율로 계산합니다. 두 숫자를 같은 조건에서 나란히 놓고 비교합니다.</p>
+      </div>
+      <div class="hero-side">
+        <ol class="hero-steps">
+          <li><span class="n">01</span><span><strong>임대 현황.</strong> 월세 합계와 내가 부담한 월 경비를 넣으세요. 호실이 여러 개면 다 더한 금액입니다.</span></li>
+          <li><span class="n">02</span><span><strong>다른 종합소득.</strong> 근로·사업소득의 소득금액입니다. 이 숫자가 우열을 가릅니다.</span></li>
+          <li><span class="n">03</span><span><strong>적립액으로.</strong> 유리한 쪽 세액을 12로 나눈 금액을 매달 떼어 두면 5월이 가벼워집니다.</span></li>
+        </ol>
+        <p class="privacy-note">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" aria-hidden="true"><path d="M6.5 1 11 2.6v4.1c0 2.9-1.9 5.3-4.5 6.3-2.6-1-4.5-3.4-4.5-6.3V2.6L6.5 1Z" stroke="#5f7259" stroke-width="1.1"/></svg>
+          <span>월세와 보증금은 서버로 보내지 않습니다. 쿠키도 분석 스크립트도 없고, 탭을 닫으면 입력값도 사라집니다.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="tool">
+    <div class="container">
+      <section class="panel panel-standalone" id="panel-landlord" aria-label="월세·관리비·임대소득세 비교 계산기">
+        <div class="panel-head">
+          <h2>1인 임대인 월세·관리비·임대소득세 비교 계산기</h2>
+          <p class="panel-sub">분리과세(14%)와 종합과세(6~45%)를 같은 조건에서 나란히 계산합니다. 다른 소득이 얼마인지에 따라 유리한 쪽이 달라집니다.</p>
+        </div>
+
+        <div class="workbench">
+          <div>
+            <div class="block">
+              <h3 class="block-title">임대 현황</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="rent-deposit">보증금 합계</label>
+                  <div class="input-wrap">
+                    <input id="rent-deposit" type="number" min="0" max="10000000000" step="1000000" inputmode="numeric" value="100000000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">보증금 운용수익은 수입에 넣지 않습니다.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-monthly">월세 합계 <span class="unit">월</span></label>
+                  <div class="input-wrap">
+                    <input id="rent-monthly" type="number" min="0" max="100000000" step="10000" inputmode="numeric" value="1200000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">여러 호실이면 다 더한 금액을 넣으세요.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-expense">월 경비 <span class="unit">내 부담</span></label>
+                  <div class="input-wrap">
+                    <input id="rent-expense" type="number" min="0" max="100000000" step="10000" inputmode="numeric" value="250000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">수선비·관리비·보험료처럼 내가 낸 지출입니다.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-units">임대 건수 <span class="unit">호실·주택</span></label>
+                  <div class="input-wrap">
+                    <input id="rent-units" type="number" min="1" max="100" step="1" inputmode="numeric" value="2">
+                    <span class="suffix">건</span>
+                  </div>
+                  <span class="hint">1주택은 기준시가 12억원 이하면 비과세입니다.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-other">다른 종합소득 <span class="unit">연 소득금액</span></label>
+                  <div class="input-wrap">
+                    <input id="rent-other" type="number" min="0" max="10000000000" step="1000000" inputmode="numeric" value="20000000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">근로·사업소득의 소득금액. 없으면 0으로 두세요.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-registered">임대주택 등록</label>
+                  <div class="input-wrap">
+                    <select id="rent-registered">
+                      <option value="no" selected>미등록 (경비 50%)</option>
+                      <option value="yes">등록 (경비 60%)</option>
+                    </select>
+                  </div>
+                  <span class="hint">미등록은 공제 200만원, 등록(민간임대+사업자)은 400만원이 적용됩니다.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-expense-mode">종합과세 경비</label>
+                  <div class="input-wrap">
+                    <select id="rent-expense-mode">
+                      <option value="actual" selected>실제 경비 (위 월 경비)</option>
+                      <option value="rate">경비율 추계</option>
+                    </select>
+                  </div>
+                  <span class="hint">분리과세는 법정 경비율(50·60%)로만 계산합니다.</span>
+                </div>
+                <div class="field">
+                  <label for="rent-deduction">연 소득공제 <span class="unit">합계</span></label>
+                  <div class="input-wrap">
+                    <input id="rent-deduction" type="number" min="0" max="100000000" step="100000" inputmode="numeric" value="1500000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">종합과세 계산에만 씁니다(본인 기본공제 150만원).</span>
+                </div>
+                <div class="field" style="justify-content:flex-end">
+                  <button class="btn btn-quiet" type="button" id="rent-reset">예시로 되돌리기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside aria-label="임대소득세 비교 결과">
+            <div class="result">
+              <p class="result-label" id="rent-headline-label">유리한 방법</p>
+              <p class="result-big" id="rent-headline">–</p>
+              <p class="result-sub" id="rent-headline-sub">값을 넣으면 두 방법을 비교합니다.</p>
+
+              <div class="compare">
+                <div class="compare-col">
+                  <h3>분리과세 <span>14%</span></h3>
+                  <ul class="stats">
+                    <li><span class="k">필요경비</span><span class="v" id="rent-split-exp">–</span></li>
+                    <li><span class="k">기본공제</span><span class="v" id="rent-split-allow">–</span></li>
+                    <li><span class="k">과세표준</span><span class="v" id="rent-split-base">–</span></li>
+                    <li><span class="k">소득세</span><span class="v" id="rent-split-tax">–</span></li>
+                    <li><span class="k">지방소득세</span><span class="v" id="rent-split-local">–</span></li>
+                    <li class="row-strong"><span class="k">합계</span><span class="v" id="rent-split-total">–</span></li>
+                  </ul>
+                  <p class="compare-note" id="rent-split-note">필요경비율과 기본공제</p>
+                </div>
+                <div class="compare-col">
+                  <h3>종합과세 <span>6~45%</span></h3>
+                  <ul class="stats">
+                    <li><span class="k">임대소득금액 <span class="note" id="rent-comb-income-note">매출 − 경비</span></span><span class="v" id="rent-comb-income">–</span></li>
+                    <li><span class="k">합산 과세표준 <span class="note" id="rent-comb-base-note">다른 소득 포함</span></span><span class="v" id="rent-comb-base">–</span></li>
+                    <li><span class="k">늘어나는 소득세</span><span class="v" id="rent-comb-tax">–</span></li>
+                    <li><span class="k">지방소득세</span><span class="v" id="rent-comb-local">–</span></li>
+                    <li class="row-strong"><span class="k">합계</span><span class="v" id="rent-comb-total">–</span></li>
+                  </ul>
+                  <p class="compare-note">다른 소득에 붙는 세금은 빼고 임대소득 몫만 계산</p>
+                </div>
+              </div>
+
+              <ul class="stats" style="margin-top:14px">
+                <li>
+                  <span class="k">연 임대수입 <span class="note" id="rent-income-note">월세 × 12</span></span>
+                  <span class="v" id="rent-income">–</span>
+                </li>
+                <li class="row-strong">
+                  <span class="k">절약액 <span class="note">연간</span></span>
+                  <span class="v" id="rent-saving">–</span>
+                </li>
+                <li>
+                  <span class="k">5월 대비 적립 <span class="note" id="rent-reserve-note">월</span></span>
+                  <span class="v" id="rent-reserve">–</span>
+                </li>
+              </ul>
+
+              <ul class="notes notes-list" id="rent-notes" hidden></ul>
+
+              <div class="result-rec">
+                <p class="result-rec-kicker">이 계산을 파일로 남기려면</p>
+                <a class="result-rec-title" href="https://www.latpeed.com/products/k7WOc" target="_blank" rel="noopener">2027 1인 임대인·다가구/상가 월세·관리비·임대소득세 자동 관리 장부</a>
+                <p class="result-rec-note">시트 8장. 호실별 수납·연체이자·관리비 배분에 분리과세·종합과세 비교까지. 임대인 특약·내용증명 체크리스트 PDF가 함께 들어 있습니다.</p>
+                <p class="offer-line"><span class="offer-now">16,900원</span><span class="offer-meta">엑셀 · 체크리스트 PDF 포함</span></p>
+                <a class="btn" href="https://www.latpeed.com/products/k7WOc" target="_blank" rel="noopener">임대인 장부 보기</a>
+              </div>
+
+              <p class="visually-hidden" role="status" aria-live="polite" id="rent-live"></p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="cta">
+          <div>
+            <p class="eyebrow">다음 단계</p>
+            <h3>세금보다 먼저 정리할 것은 수납입니다.</h3>
+            <p>분리과세가 유리한지는 계산기로 알 수 있지만, 5월에 신고하려면 12개월치 월세 수납 기록이 있어야 합니다. 임대인 장부는 호실별 입금일과 금액만 적으면 완납·부분납·미납을 판정하고, 연체일수와 연체이자, 2기(주택)·3기(상가) 해지 요건까지 알려 줍니다.</p>
+            <p class="cta-meta">
+              <span class="cta-price">16,900원</span>
+              <span>시트 8장 + 체크리스트 PDF</span>
+              <span>결제 후 바로 다운로드</span>
+            </p>
+            <p class="cta-links">
+              <a href="https://www.latpeed.com/products/73lbv" target="_blank" rel="noopener">세무 장부</a>
+              <a href="https://www.latpeed.com/products/tf1t2" target="_blank" rel="noopener">셀러 마진 장부</a>
+              <a href="https://www.latpeed.com/stores/1vTgD" target="_blank" rel="noopener">스토어 전체</a>
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="https://www.latpeed.com/products/k7WOc" target="_blank" rel="noopener">임대인 장부 받기</a>
+            <p class="cta-fine">디지털 파일 · 한 사람 라이선스</p>
+          </div>
+        </div>
+      
+      </section>
+
+      <section class="calc-index" aria-labelledby="other-tools">
+        <div class="calc-index-head">
+          <h2 id="other-tools">다른 계산기</h2>
+          <a href="../">세 계산기 한 화면에서 보기</a>
+        </div>
+        <div class="calc-index-grid is-two">
+          <a class="calc-card" href="../tax/">
+            <span class="n">01</span>
+            <strong>부가세·3.3% 환급</strong>
+            <span class="desc">반기 부가세와 5월 종합소득세, 떼인 3.3%가 환급인지 추가납부인지 계산합니다.</span>
+            <span class="go">부가세 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../seller/">
+            <span class="n">02</span>
+            <strong>셀러 마진·손익분기 ROAS</strong>
+            <span class="desc">스마트스토어·쿠팡 수수료와 배송비, 광고비를 빼고 건당 남는 돈을 계산합니다.</span>
+            <span class="go">마진 계산기 →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="guides" id="guides" aria-labelledby="guides-title">
+    <div class="container">
+      <p class="eyebrow">이렇게 쓰세요</p>
+      <h2 id="guides-title">다른 소득 한 칸이 결론을 바꿉니다.</h2>
+      <p class="section-lede">월세와 경비는 정확히, 다른 소득은 소득금액 기준으로 넣으세요.</p>
+
+      <div class="guides-grid">
+        <article class="guide-card">
+          <p class="guide-n">01</p>
+          <h3>월세와 경비</h3>
+          <ol class="guide-steps">
+            <li><strong>월세 합계</strong>는 관리비를 뺀 순수 임대료입니다. 호실이 여러 개면 다 더하세요.</li>
+            <li><strong>월 경비</strong>는 수선비·보험료·청소비처럼 내가 실제로 낸 돈입니다. 대출 이자는 종합과세에서만 경비로 인정됩니다.</li>
+            <li>보증금은 <strong>간주임대료 경고</strong>를 띄우는 데만 씁니다. 수입에는 넣지 않습니다.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 1주택이고 기준시가 12억원 이하면 주택임대소득이 비과세입니다. 계산기는 과세된다고 가정한 값입니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <p class="guide-n">02</p>
+          <h3>다른 종합소득</h3>
+          <ol class="guide-steps">
+            <li>근로소득이면 <strong>총급여가 아니라 소득금액</strong>입니다. 근로소득공제를 뺀 금액을 넣으세요.</li>
+            <li>사업소득도 경비를 뺀 금액입니다. 홈택스의 소득금액증명원에서 확인할 수 있습니다.</li>
+            <li>다른 소득이 <strong>2,000만원을 넘으면</strong> 분리과세 기본공제가 0이 됩니다.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 다른 소득이 거의 없으면 종합과세가, 다른 소득이 크면 분리과세가 유리한 경우가 많습니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <p class="guide-n">03</p>
+          <h3>등록 여부와 신고</h3>
+          <ol class="guide-steps">
+            <li><strong>민간임대주택 등록</strong>과 사업자등록을 마쳤으면 ‘등록’을 고르세요. 경비 60%, 기본공제 400만원이 적용됩니다.</li>
+            <li>분리과세를 고르면 <strong>5월 종합소득세 신고</strong> 때 임대소득을 분리해 신고합니다.</li>
+            <li>유리한 쪽 세액을 12로 나눠 <strong>매달 적립</strong>하세요. 5월에 한 번에 내면 부담이 큽니다.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 상가·사무실 임대는 사업소득이라 분리과세를 고를 수 없습니다. 이 계산기는 주택임대 기준입니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="container">
+      <h2>계산식과 가정</h2>
+      <p class="section-lede">두 방법이 어떻게 계산되는지 그대로 적었습니다.</p>
+
+      <div class="cols">
+        <div>
+          <h3>분리과세</h3>
+          <p>필요경비를 법정 비율로 보고, 기본공제를 뺀 금액에 14%를 매깁니다. 지방소득세 10%를 더합니다.</p>
+          <p class="formula">필요경비 = 임대수입 × 50% (등록 60%)<br>과세표준 = 임대수입 − 필요경비 − 기본공제<br>세액 = 과세표준 × 14% × 1.1</p>
+          <p>기본공제는 미등록 200만원, 등록 400만원이고, 다른 종합소득이 2,000만원 이하일 때만 적용됩니다. 임대수입이 연 2,000만원을 넘으면 분리과세를 고를 수 없습니다.</p>
+        </div>
+        <div>
+          <h3>종합과세</h3>
+          <p>임대소득을 다른 소득에 합쳐 누진세율을 적용한 뒤, 다른 소득만으로 계산한 세액을 빼서 임대소득 몫만 구합니다.</p>
+          <p class="formula">임대소득금액 = 임대수입 − 실제 경비(또는 경비율 추계)<br>합산 과세표준 = 다른 소득 + 임대소득금액 − 소득공제<br>임대 몫 세액 = 세액(합산) − 세액(다른 소득)</p>
+          <p>다른 소득에 이미 붙는 세금은 빼고 임대소득이 더한 몫만 셉니다. 그래서 다른 소득의 크기에 따라 유리한 쪽이 달라집니다.</p>
+        </div>
+      </div>
+
+      <div class="assume">
+        <h3>계산에 넣지 않은 것</h3>
+        <ul class="notes notes-split">
+          <li><strong>간주임대료.</strong> 3주택 이상이면서 보증금 합계가 3억원을 넘으면 수입에 더해집니다. 계산기는 경고만 띄웁니다.</li>
+          <li><strong>세액공제·감면.</strong> 소형주택 임대 감면, 고가주택 관련 규정은 반영하지 않았습니다.</li>
+          <li><strong>대출 이자.</strong> 종합과세의 실제 경비에는 넣을 수 있지만, 분리과세는 법정 경비율로만 계산합니다.</li>
+          <li><strong>건강보험료.</strong> 임대소득이 늘면 건강보험료가 함께 오릅니다. 세금 계산에는 들어 있지 않습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq-section">
+    <div class="container">
+      <div class="faq">
+        <h2>자주 묻는 질문</h2>
+        <div class="faq-item">
+          <h3>분리과세는 누가 고를 수 있나요?</h3>
+          <p>주택임대수입이 연 2,000만원 이하이면 종합과세와 분리과세 중 유리한 쪽을 고를 수 있습니다. 임대수입이 2,000만원을 넘으면 종합과세로만 신고합니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>2주택인데 월세 수입이 2,000만원을 넘으면 어떻게 되나요?</h3>
+          <p>분리과세를 고를 수 없어 전액 종합과세됩니다. 다른 소득과 합산해 6~45% 누진세율로 계산하므로, 계산기에서도 종합과세 쪽 값만 유효하게 나옵니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>기본공제 200만원이 왜 0원으로 나오나요?</h3>
+          <p>분리과세 기본공제는 다른 종합소득이 2,000만원 이하일 때만 적용됩니다. 다른 소득이 그보다 크면 공제 없이 14%를 매깁니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>등록임대주택이면 무엇이 달라지나요?</h3>
+          <p>민간임대주택으로 등록하고 사업자등록을 마치면 필요경비율이 60%로, 기본공제가 400만원으로 늘어납니다. 계산기에서 ‘등록’을 고르면 두 값이 함께 바뀝니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>간주임대료는 계산에 들어가나요?</h3>
+          <p>들어가지 않습니다. 3주택 이상이면서 보증금 합계가 3억원을 넘으면 간주임대료가 수입에 더해질 수 있어 경고만 띄웁니다. 해당되면 실제 세액은 계산보다 커집니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>상가 임대도 같은 계산인가요?</h3>
+          <p>아닙니다. 상가와 사무실 임대는 사업소득으로 종합과세되며 분리과세를 고를 수 없습니다. 이 계산기는 주택임대소득 기준입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../" style="margin-bottom:14px">
+          <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+          <span class="brand-name">MasterKey</span>
+        </a>
+        <p class="footer-note">돈이 어디로 가는지 계산하는 도구와 장부. 서울에서 만들고 래피드에서 팝니다.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="../">한국형 계산기 3종</a></li>
+        <li><a href="../tax/">부가세·3.3% 환급 계산기</a></li>
+        <li><a href="../seller/">셀러 마진·ROAS 계산기</a></li>
+        <li><a href="https://www.latpeed.com/stores/1vTgD" target="_blank" rel="noopener">래피드 스토어 전체</a></li>
+        <li><a href="https://www.latpeed.com/products/k7WOc" target="_blank" rel="noopener">1인 임대인 월세·세금 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/73lbv" target="_blank" rel="noopener">1인 사업자·프리랜서 세무 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/tf1t2" target="_blank" rel="noopener">스마트스토어·쿠팡 셀러 마진 장부</a></li>
+        <li><a href="../../" hreflang="en" lang="en">English tools</a></li>
+      </ul>
+    </div>
+    <p class="legal">계산 결과는 참고용 추정이며 세무·회계·법률 조언이 아닙니다. 실제 세액은 공제·감면·가산세와 개별 사정에 따라 달라집니다. 세율은 2026년 12월 공개 자료 기준입니다. MasterKey는 독립 판매자이고, 결제와 파일 전송은 래피드가 처리합니다. © 2026 MasterKey. 최종 수정 2026년 12월 17일.</p>
+  </div>
+</footer>
+
+<script src="../app.js?v=20261221" defer></script>
+</body>
+</html>

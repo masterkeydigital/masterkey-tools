@@ -10,6 +10,7 @@ const suites = [
   ['단위 (계산)', './calc.tests.js'],
   ['DOM (화면)', './dom.tests.js'],
   ['딥링크 (?tool=)', './deeplink.tests.js'],
+  ['전용 페이지 (/kr/tax/ 등)', './pages.tests.js'],
   ['구조 QA', './qa.tests.js']
 ];
 
