@@ -590,17 +590,42 @@
 
   /* ---------- offer badge ---------- */
 
+  /* Each launch offer pairs a badge (carrying data-expires) with the discounted
+     price line, the struck original price and the plain full price. Once the
+     Gumroad code expires, the badge and discount disappear and the plain price
+     stays on the page. */
+  var OFFERS = [
+    { badge: 'launch-badge', promo: 'launch-promo', base: 'launch-base', strike: 'launch-strike' },
+    { badge: 'rec-tracker-badge', promo: 'rec-tracker-promo', base: 'rec-tracker-base', strike: 'rec-tracker-was' },
+    { badge: 'rec-notion-badge', promo: 'rec-notion-promo', base: 'rec-notion-base', strike: 'rec-notion-was' },
+    { badge: 'recard-tracker-badge', promo: 'recard-tracker-promo', base: 'recard-tracker-base', strike: 'recard-tracker-was' },
+    { badge: 'recard-notion-badge', promo: 'recard-notion-promo', base: 'recard-notion-base', strike: 'recard-notion-was' }
+  ];
+
   function expireLaunchOffer() {
-    var badge = el('launch-badge');
-    var strike = el('launch-strike');
-    if (!badge) return;
-    var raw = badge.getAttribute('data-expires');
-    if (!raw) return;
-    var expires = Date.parse(raw);
-    if (isFinite(expires) && Date.now() >= expires) {
-      badge.hidden = true;
-      if (strike) strike.hidden = true;
-    }
+    var now = Date.now();
+    OFFERS.forEach(function (ids) {
+      var badge = el(ids.badge);
+      if (!badge) return;
+      var raw = badge.getAttribute('data-expires');
+      var expires = raw ? Date.parse(raw) : NaN;
+      var expired = isFinite(expires) && now >= expires;
+      var promo = el(ids.promo);
+      var base = el(ids.base);
+      var strike = el(ids.strike);
+
+      if (expired) {
+        badge.hidden = true;
+        if (promo) promo.hidden = true;
+        if (strike) strike.hidden = true;
+        if (base) base.hidden = false;
+      } else {
+        badge.hidden = false;
+        if (promo) promo.hidden = false;
+        if (strike) strike.hidden = false;
+        if (base) base.hidden = true;
+      }
+    });
   }
 
   /* ---------- init ---------- */
