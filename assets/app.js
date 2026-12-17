@@ -1420,12 +1420,18 @@
       : 'No nights booked · ' + money(plan.fixedCosts, 0) + ' of fixed costs with nothing coming in';
 
     els.airGross.textContent = money(plan.gross, 0);
-    els.airGrossNote.textContent = nights(plan.bookedNights) + ' nights at ' + money(plan.adr, 0) +
-      ' plus ' + nights(plan.stays) + ' cleaning fees at ' + money(plan.cleaningFee, 0);
+    els.airGrossNote.textContent = plan.bookedNights > 0
+      ? nights(plan.bookedNights) + ' nights at ' + money(plan.adr, 0) +
+        ' plus ' + nights(plan.stays) + ' cleaning fees at ' + money(plan.cleaningFee, 0)
+      : 'No nights booked, so the guest payment is $0';
     els.airFeeValue.textContent = money(plan.platformFee, 0);
-    els.airFeeNote.textContent = pct(plan.feeRate, 1) + ' of the ' + money(plan.gross, 0) + ' guest payment';
+    els.airFeeNote.textContent = plan.gross > 0
+      ? pct(plan.feeRate, 1) + ' of the ' + money(plan.gross, 0) + ' guest payment'
+      : 'Nothing for the platform to take a share of';
     els.airCleaning.textContent = money(plan.cleaningExpense, 0);
-    els.airCleaningNote.textContent = nights(plan.stays) + ' stays at ' + money(plan.cleaningCost, 0) + ' each';
+    els.airCleaningNote.textContent = plan.stays > 0
+      ? nights(plan.stays) + ' stays at ' + money(plan.cleaningCost, 0) + ' each'
+      : 'No turnovers to pay for';
     els.airFixed.textContent = money(plan.fixedCosts, 0);
     els.airFixedNote.textContent = money(plan.rent, 0) + ' rent, ' + money(plan.utilities, 0) +
       ' utilities, ' + money(plan.other, 0) + ' everything else';
@@ -1914,7 +1920,7 @@
   /* ---------- 리드 마그넷 링크 ----------
      무료 1장 체크시트의 $0 상품이 Gumroad에 올라오면 아래 한 줄만 그 상품 URL로 바꾸면
      페이지의 모든 [data-lead-url] 배너가 함께 바뀐다. */
-  var LEAD_MAGNET_URL = 'https://hennak6.gumroad.com';
+  var LEAD_MAGNET_URL = 'https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet';
 
   function wireLeadMagnets() {
     var banners = document.querySelectorAll('[data-lead-url]');

@@ -364,6 +364,22 @@ test('dom: the launch offer hides once its code has expired', () => {
   assert.equal(live.document.getElementById('airbnb-base').hidden, true, 'plain price hidden while the code runs');
 });
 
+/* ---------- page wiring: offers, lead magnets, bundle ---------- */
+
+test('page: every lead magnet points straight at the free cheat sheet', () => {
+  const anchors = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
+  assert.equal(anchors.length, 7, 'one banner per calculator plus the footer');
+  anchors.forEach((anchor) => {
+    assert.ok(anchor.indexOf('https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet') !== -1, anchor.slice(0, 140));
+  });
+  assert.ok(APP.indexOf("LEAD_MAGNET_URL = 'https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet'") !== -1, 'app.js constant');
+});
+
+test('page: the four-ledger bundle is linked on Gumroad and Payhip', () => {
+  assert.ok(HTML.indexOf('https://hennak6.gumroad.com/l/2027-masterkey-business-bundle') !== -1, 'Gumroad bundle');
+  assert.ok(HTML.indexOf('https://payhip.com/b/GXZtz') !== -1, 'Payhip bundle');
+});
+
 /* ---------- summary ---------- */
 
 for (const failure of failures) {
