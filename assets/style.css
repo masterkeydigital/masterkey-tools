@@ -1250,6 +1250,70 @@ h2 {
   color: var(--sage-deep);
 }
 
+/* ---------- 무료 1장 체크리스트 리드 마그넷 ---------- */
+/* 유료 CTA(result-rec)보다 한 단계 낮은 보조 배너. 링크는 app.js 의 LEAD_MAGNET_URL 이 덮어쓴다. */
+
+.lead-magnet {
+  display: block;
+  margin: 14px 0 0;
+  padding: 11px 13px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sage-light);
+  border-radius: 3px;
+  background: var(--card);
+  text-decoration: none;
+}
+
+.lead-magnet:hover {
+  border-color: var(--sage-light);
+  border-left-color: var(--sage);
+  background: var(--paper-2);
+}
+
+.lead-magnet-kicker {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.lead-magnet-title {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.lead-magnet-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.lead-magnet-go {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sage-deep);
+}
+
+.lead-magnet-go::after {
+  content: " →";
+}
+
+.lead-magnet-footer {
+  margin-top: 16px;
+  max-width: 42ch;
+}
+
 /* ---------- Payhip alternative checkout ---------- */
 
 .also-payhip {
@@ -2228,6 +2292,7 @@ h2 {
   .recs,
   .result-rec,
   .result-free,
+  .lead-magnet,
   .site-footer,
   .add-form,
   .remove,

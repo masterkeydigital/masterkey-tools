@@ -1610,10 +1610,23 @@
 
   /* ---------- init ---------- */
 
+  /* ---------- 리드 마그넷 링크 ----------
+     무료 1장 체크시트의 $0 상품이 Gumroad에 올라오면 아래 한 줄만 그 상품 URL로 바꾸면
+     페이지의 모든 [data-lead-url] 배너가 함께 바뀐다. */
+  var LEAD_MAGNET_URL = 'https://hennak6.gumroad.com';
+
+  function wireLeadMagnets() {
+    var banners = document.querySelectorAll('[data-lead-url]');
+    for (var i = 0; i < banners.length; i++) {
+      banners[i].setAttribute('href', LEAD_MAGNET_URL);
+    }
+  }
+
   function init() {
     cacheElements();
     initTabs();
     expireLaunchOffer();
+    wireLeadMagnets();
 
     renderPresets();
     renderRows();
