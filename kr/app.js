@@ -714,7 +714,7 @@
   /* ---------- 리드 마그넷 링크 ----------
      래피드에 0원 무료 자료가 올라오면 아래 한 줄만 그 상품 URL로 바꾸면
      페이지의 모든 [data-lead-url] 배너가 함께 바뀐다. */
-  var LEAD_MAGNET_URL = 'https://www.latpeed.com/stores/1vTgD';
+  var LEAD_MAGNET_URL = 'https://www.latpeed.com/products/TeXQn';
 
   function wireLeadMagnets() {
     var banners = document.querySelectorAll('[data-lead-url]');
