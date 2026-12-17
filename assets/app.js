@@ -414,6 +414,112 @@
     return plan;
   }
 
+  /* ---------- airbnb & short-term rental profit ----------
+     A month of a short-term rental, in the order a host experiences it:
+       booked nights = nights open x occupancy
+       stays         = booked nights / average stay
+       gross         = booked nights x ADR + stays x cleaning fee charged
+       platform fee  = gross x platform %
+       costs         = stays x cleaning cost + monthly fixed costs
+       net profit    = gross - platform fee - costs
+     Break-even occupancy solves net profit = 0 for occupancy. Every booked
+     night adds ADR x (1 - fee) and its share of the cleaning margin, so with
+       c = ADR x (1 - fee) + (cleaning fee x (1 - fee) - cleaning cost) / stay
+     the break-even point is fixed costs / (nights open x c). When c is zero or
+     negative no occupancy ever covers the fixed costs. */
+  function airbnbPlan(input) {
+    var data = input || {};
+    var adr = clampNumber(data.adr, 0, 100000, 0);
+    var occupancyRate = clampNumber(data.occupancyPct, 0, 100, 0) / 100;
+    var nightsOpen = clampNumber(data.nightsOpen, 0, 31, 0);
+    var feeRate = clampNumber(data.platformFeePct, 0, 100, 0) / 100;
+    var cleaningFee = clampNumber(data.cleaningFee, 0, 100000, 0);
+    var cleaningCost = clampNumber(data.cleaningCost, 0, 100000, 0);
+    var stayNights = clampNumber(data.stayNights, 0, 31, 0);
+    var rent = clampNumber(data.rent, 0, 1000000, 0);
+    var utilities = clampNumber(data.utilities, 0, 1000000, 0);
+    var other = clampNumber(data.other, 0, 1000000, 0);
+
+    var plan = {
+      adr: adr,
+      occupancyRate: occupancyRate,
+      nightsOpen: nightsOpen,
+      feeRate: feeRate,
+      cleaningFee: cleaningFee,
+      cleaningCost: cleaningCost,
+      stayNights: stayNights,
+      rent: rent,
+      utilities: utilities,
+      other: other,
+      fixedCosts: rent + utilities + other,
+      valid: true,
+      reason: '',
+      bookedNights: 0,
+      stays: 0,
+      roomRevenue: 0,
+      cleaningRevenue: 0,
+      gross: 0,
+      platformFee: 0,
+      cleaningExpense: 0,
+      operatingCosts: 0,
+      netProfit: 0,
+      netMargin: 0,
+      profitPerNight: 0,
+      annualNet: 0,
+      contributionPerNight: 0,
+      breakEvenOccupancy: 0,
+      breakEvenNights: 0,
+      breakEvenValid: false,
+      breakEvenReason: '',
+      shares: { fee: 0, cleaning: 0, fixed: 0, profit: 0 }
+    };
+
+    if (nightsOpen <= 0) {
+      plan.valid = false;
+      plan.reason = 'nights';
+      return plan;
+    }
+    if (stayNights <= 0) {
+      plan.valid = false;
+      plan.reason = 'stay';
+      return plan;
+    }
+
+    plan.bookedNights = nightsOpen * occupancyRate;
+    plan.stays = plan.bookedNights / stayNights;
+    plan.roomRevenue = plan.bookedNights * adr;
+    plan.cleaningRevenue = plan.stays * cleaningFee;
+    plan.gross = plan.roomRevenue + plan.cleaningRevenue;
+    plan.platformFee = plan.gross * feeRate;
+    plan.cleaningExpense = plan.stays * cleaningCost;
+    plan.operatingCosts = plan.cleaningExpense + plan.fixedCosts;
+    plan.netProfit = plan.gross - plan.platformFee - plan.operatingCosts;
+    plan.netMargin = plan.gross > 0 ? plan.netProfit / plan.gross : 0;
+    plan.profitPerNight = plan.bookedNights > 0 ? plan.netProfit / plan.bookedNights : 0;
+    plan.annualNet = plan.netProfit * 12;
+
+    var keep = 1 - feeRate;
+    plan.contributionPerNight = adr * keep + (cleaningFee * keep - cleaningCost) / stayNights;
+    var capacity = nightsOpen * plan.contributionPerNight;
+    if (capacity > 1e-9) {
+      plan.breakEvenValid = true;
+      plan.breakEvenOccupancy = plan.fixedCosts / capacity;
+      plan.breakEvenNights = plan.breakEvenOccupancy * nightsOpen;
+    } else {
+      plan.breakEvenReason = 'contribution';
+    }
+
+    if (plan.gross > 0) {
+      plan.shares = {
+        fee: plan.platformFee / plan.gross,
+        cleaning: plan.cleaningExpense / plan.gross,
+        fixed: plan.fixedCosts / plan.gross,
+        profit: plan.netProfit / plan.gross
+      };
+    }
+    return plan;
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -505,6 +611,7 @@
     platforms: PLATFORMS,
     platformById: platformById,
     sellerPlan: sellerPlan,
+    airbnbPlan: airbnbPlan,
     money: money,
     group: group,
     pct: pct
@@ -543,11 +650,13 @@
     els.tabFund = el('tab-fund');
     els.tabSeller = el('tab-seller');
     els.tabSvg = el('tab-svg');
+    els.tabAirbnb = el('tab-airbnb');
     els.panelSubs = el('panel-subs');
     els.panelFree = el('panel-free');
     els.panelFund = el('panel-fund');
     els.panelSeller = el('panel-seller');
     els.panelSvg = el('panel-svg');
+    els.panelAirbnb = el('panel-airbnb');
 
     els.presets = el('sub-presets');
     els.rows = el('sub-rows');
@@ -651,6 +760,46 @@
     els.smPer100 = el('sm-per100');
     els.smWarning = el('sm-warning');
     els.smLive = el('sm-live');
+
+    els.airAdr = el('air-adr');
+    els.airOccupancy = el('air-occupancy');
+    els.airNightsOpen = el('air-nights');
+    els.airStayNights = el('air-stay');
+    els.airCleaningFee = el('air-cleaning-fee');
+    els.airCleaningCost = el('air-cleaning-cost');
+    els.airFee = el('air-fee');
+    els.airRent = el('air-rent');
+    els.airUtilities = el('air-utilities');
+    els.airOther = el('air-other');
+    els.airReset = el('air-reset');
+    els.airHeadlineLabel = el('air-headline-label');
+    els.airHeadline = el('air-headline');
+    els.airHeadlineLine = el('air-headline-line');
+    els.airGross = el('air-gross');
+    els.airGrossNote = el('air-gross-note');
+    els.airFeeValue = el('air-fee-value');
+    els.airFeeNote = el('air-fee-note');
+    els.airCleaning = el('air-cleaning');
+    els.airCleaningNote = el('air-cleaning-note');
+    els.airFixed = el('air-fixed');
+    els.airFixedNote = el('air-fixed-note');
+    els.airPerNight = el('air-per-night');
+    els.airPerNightNote = el('air-per-night-note');
+    els.airBreakEven = el('air-break-even');
+    els.airBreakEvenNote = el('air-break-even-note');
+    els.airAnnual = el('air-annual');
+    els.airAnnualNote = el('air-annual-note');
+    els.segAirFee = el('seg-air-fee');
+    els.segAirCleaning = el('seg-air-cleaning');
+    els.segAirFixed = el('seg-air-fixed');
+    els.segAirProfit = el('seg-air-profit');
+    els.legendAirFee = el('legend-air-fee');
+    els.legendAirCleaning = el('legend-air-cleaning');
+    els.legendAirFixed = el('legend-air-fixed');
+    els.legendAirProfit = el('legend-air-profit');
+    els.airPer100 = el('air-per100');
+    els.airWarning = el('air-warning');
+    els.airLive = el('air-live');
 
     els.svgColor = el('svg-color');
     els.svgColorHex = el('svg-color-hex');
@@ -1193,6 +1342,150 @@
     }
   }
 
+  /* ---------- airbnb & short-term rental profit ---------- */
+
+  function readAirbnbInputs() {
+    return {
+      adr: els.airAdr ? parseFloat(els.airAdr.value) : 0,
+      occupancyPct: els.airOccupancy ? parseFloat(els.airOccupancy.value) : 0,
+      nightsOpen: els.airNightsOpen ? parseFloat(els.airNightsOpen.value) : 0,
+      stayNights: els.airStayNights ? parseFloat(els.airStayNights.value) : 0,
+      cleaningFee: els.airCleaningFee ? parseFloat(els.airCleaningFee.value) : 0,
+      cleaningCost: els.airCleaningCost ? parseFloat(els.airCleaningCost.value) : 0,
+      platformFeePct: els.airFee ? parseFloat(els.airFee.value) : 0,
+      rent: els.airRent ? parseFloat(els.airRent.value) : 0,
+      utilities: els.airUtilities ? parseFloat(els.airUtilities.value) : 0,
+      other: els.airOther ? parseFloat(els.airOther.value) : 0
+    };
+  }
+
+  function nights(value) {
+    var rounded = Math.round(value * 10) / 10;
+    return String(rounded);
+  }
+
+  function zeroAirbnbResult() {
+    els.airGross.textContent = '$0';
+    els.airGrossNote.textContent = 'No nights booked yet';
+    els.airFeeValue.textContent = '$0';
+    els.airFeeNote.textContent = 'Nothing for the platform to take a share of';
+    els.airCleaning.textContent = '$0';
+    els.airCleaningNote.textContent = 'No turnovers to pay for';
+    els.airFixed.textContent = '$0';
+    els.airFixedNote.textContent = 'Rent, utilities and everything else';
+    els.airPerNight.textContent = '—';
+    els.airPerNightNote.textContent = 'Net profit divided by the nights sold';
+    els.airBreakEven.textContent = '—';
+    els.airBreakEvenNote.textContent = 'Enter your numbers to see the occupancy you need';
+    els.airAnnual.textContent = '$0';
+    els.airAnnualNote.textContent = 'Twelve months at this pace';
+    [els.segAirFee, els.segAirCleaning, els.segAirFixed, els.segAirProfit].forEach(function (seg) {
+      if (seg) seg.style.width = '0%';
+    });
+    els.legendAirFee.textContent = '0%';
+    els.legendAirCleaning.textContent = '0%';
+    els.legendAirFixed.textContent = '0%';
+    els.legendAirProfit.textContent = '0%';
+    els.airPer100.textContent = 'Nothing booked, so there is no booking dollar to split.';
+  }
+
+  function renderAirbnb() {
+    if (!els.airHeadline) return;
+    var plan = Calc.airbnbPlan(readAirbnbInputs());
+
+    if (!plan.valid) {
+      els.airHeadlineLabel.textContent = 'Net profit a month';
+      els.airHeadline.textContent = '$0';
+      els.airHeadlineLine.textContent = plan.reason === 'nights'
+        ? 'Enter the nights the listing is open in a month.'
+        : 'An average stay has to be at least one night.';
+      zeroAirbnbResult();
+      if (els.airWarning) {
+        els.airWarning.hidden = false;
+        els.airWarning.textContent = plan.reason === 'nights'
+          ? 'The listing needs at least one night open in the month before a profit can be worked out.'
+          : 'An average stay of zero nights would mean no clean between guests. Set it to one night or more.';
+      }
+      if (els.airLive) els.airLive.textContent = 'Check the rental inputs.';
+      return;
+    }
+
+    if (els.airWarning) els.airWarning.hidden = true;
+
+    els.airHeadlineLabel.textContent = 'Net profit a month';
+    els.airHeadline.textContent = money(plan.netProfit, 0);
+    els.airHeadlineLine.textContent = plan.gross > 0
+      ? nights(plan.bookedNights) + ' nights booked · ' + money(plan.gross, 0) + ' gross · ' +
+        pct(plan.netMargin, 1) + ' margin'
+      : 'No nights booked · ' + money(plan.fixedCosts, 0) + ' of fixed costs with nothing coming in';
+
+    els.airGross.textContent = money(plan.gross, 0);
+    els.airGrossNote.textContent = nights(plan.bookedNights) + ' nights at ' + money(plan.adr, 0) +
+      ' plus ' + nights(plan.stays) + ' cleaning fees at ' + money(plan.cleaningFee, 0);
+    els.airFeeValue.textContent = money(plan.platformFee, 0);
+    els.airFeeNote.textContent = pct(plan.feeRate, 1) + ' of the ' + money(plan.gross, 0) + ' guest payment';
+    els.airCleaning.textContent = money(plan.cleaningExpense, 0);
+    els.airCleaningNote.textContent = nights(plan.stays) + ' stays at ' + money(plan.cleaningCost, 0) + ' each';
+    els.airFixed.textContent = money(plan.fixedCosts, 0);
+    els.airFixedNote.textContent = money(plan.rent, 0) + ' rent, ' + money(plan.utilities, 0) +
+      ' utilities, ' + money(plan.other, 0) + ' everything else';
+
+    if (plan.bookedNights > 0) {
+      els.airPerNight.textContent = money(plan.profitPerNight, 0);
+      els.airPerNightNote.textContent = 'Net profit divided by the ' + nights(plan.bookedNights) + ' nights sold';
+    } else {
+      els.airPerNight.textContent = '—';
+      els.airPerNightNote.textContent = 'No nights sold yet';
+    }
+
+    if (!plan.breakEvenValid) {
+      els.airBreakEven.textContent = '—';
+      els.airBreakEvenNote.textContent = plan.feeRate >= 1
+        ? 'The platform keeps the whole booking, so no occupancy covers the fixed costs.'
+        : 'Each booked night earns less than the cleaning it triggers, so no occupancy covers the fixed costs.';
+    } else if (plan.breakEvenOccupancy > 1) {
+      els.airBreakEven.textContent = 'Over 100%';
+      els.airBreakEvenNote.textContent = 'Even every open night falls short of the ' +
+        money(plan.fixedCosts, 0) + ' of fixed costs. Raise the nightly rate or cut the fixed costs.';
+    } else {
+      els.airBreakEven.textContent = pct(plan.breakEvenOccupancy, 1);
+      els.airBreakEvenNote.textContent = 'About ' + nights(plan.breakEvenNights) + ' nights a month at ' +
+        money(plan.adr, 0) + ' just covers the fixed costs';
+    }
+
+    els.airAnnual.textContent = money(plan.annualNet, 0);
+    els.airAnnualNote.textContent = 'Twelve months at this pace, before seasonality';
+
+    var shares = plan.shares;
+    var widths = {
+      fee: shares.fee,
+      cleaning: shares.cleaning,
+      fixed: shares.fixed,
+      profit: Math.max(0, shares.profit)
+    };
+    var used = widths.fee + widths.cleaning + widths.fixed + widths.profit;
+    var scale = used > 1 ? 1 / used : 1;
+    if (els.segAirFee) els.segAirFee.style.width = (Math.max(0, widths.fee) * scale * 100).toFixed(1) + '%';
+    if (els.segAirCleaning) els.segAirCleaning.style.width = (Math.max(0, widths.cleaning) * scale * 100).toFixed(1) + '%';
+    if (els.segAirFixed) els.segAirFixed.style.width = (Math.max(0, widths.fixed) * scale * 100).toFixed(1) + '%';
+    if (els.segAirProfit) els.segAirProfit.style.width = (widths.profit * scale * 100).toFixed(1) + '%';
+    els.legendAirFee.textContent = pct(shares.fee, 1);
+    els.legendAirCleaning.textContent = pct(shares.cleaning, 1);
+    els.legendAirFixed.textContent = pct(shares.fixed, 1);
+    els.legendAirProfit.textContent = pct(shares.profit, 1);
+    els.airPer100.textContent = plan.gross > 0
+      ? 'Every $100 booked: ' + money(shares.fee * 100, 2) + ' platform, ' +
+        money(shares.cleaning * 100, 2) + ' cleaning, ' + money(shares.fixed * 100, 2) + ' fixed costs, ' +
+        money(shares.profit * 100, 2) + ' yours.'
+      : 'Nothing booked, so there is no booking dollar to split.';
+
+    if (els.airLive) {
+      els.airLive.textContent = 'Net profit ' + money(plan.netProfit, 0) + ' a month. Gross ' +
+        money(plan.gross, 0) + '. ' + nights(plan.bookedNights) + ' nights booked. Break-even occupancy ' +
+        (plan.breakEvenValid ? pct(plan.breakEvenOccupancy, 1) : 'not reachable') + '.';
+    }
+  }
+
   /* ---------- SVG icon colorizer ---------- */
 
   var svgState = { color: '#1f2933', stroke: 1.75, size: 32, selected: 'home' };
@@ -1419,9 +1712,9 @@
 
   /* ---------- tabs ---------- */
 
-  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg'];
-  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons' };
-  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer' };
+  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb'];
+  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit' };
+  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit' };
   /* Every spelling a shared link might use for a tool, mapped to its tab.
      Used for both the ?tool= query parameter and the #hash deep links. */
   var TOOL_ALIASES = {
@@ -1435,7 +1728,12 @@
     'seller-fee-calculator': 'seller', 'seller-fee': 'seller', 'seller-fee-reverse-calculator': 'seller',
     'margin-calculator': 'seller', 'margin': 'seller',
     'svg-colorizer': 'svg', 'svg-icon-colorizer': 'svg', 'svg-icons': 'svg', 'svg': 'svg',
-    'svg-icon': 'svg', 'icon-colorizer': 'svg', 'svg-color': 'svg'
+    'svg-icon': 'svg', 'icon-colorizer': 'svg', 'svg-color': 'svg',
+    'airbnb': 'airbnb', 'airbnb-profit': 'airbnb', 'airbnb-profit-calculator': 'airbnb',
+    'airbnb-calculator': 'airbnb', 'airbnb-revenue': 'airbnb', 'short-term-rental': 'airbnb',
+    'short-term-rental-calculator': 'airbnb', 'str': 'airbnb', 'str-profit': 'airbnb',
+    'rental-profit': 'airbnb', 'rental-profit-calculator': 'airbnb', 'occupancy': 'airbnb',
+    'break-even-occupancy': 'airbnb'
   };
 
   function tabFromValue(value) {
@@ -1475,11 +1773,11 @@
   }
 
   function tabElements() {
-    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg];
+    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb];
   }
 
   function panelElements() {
-    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg];
+    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb];
   }
 
   function selectTab(name, moveFocus) {
@@ -1578,6 +1876,9 @@
     { badge: 'seller-badge', promo: 'seller-promo', base: 'seller-base', strike: 'seller-strike' },
     { badge: 'rec-svg-badge', promo: 'rec-svg-promo', base: 'rec-svg-base', strike: 'rec-svg-was' },
     { badge: 'svg-badge', promo: 'svg-promo', base: 'svg-base', strike: 'svg-strike' },
+    { badge: 'rec-airbnb-badge', promo: 'rec-airbnb-promo', base: 'rec-airbnb-base', strike: 'rec-airbnb-was' },
+    { badge: 'airbnb-badge', promo: 'airbnb-promo', base: 'airbnb-base', strike: 'airbnb-strike' },
+    { badge: 'recard-airbnb-badge', promo: 'recard-airbnb-promo', base: 'recard-airbnb-base', strike: 'recard-airbnb-was' },
     { badge: 'recard-seller-badge', promo: 'recard-seller-promo', base: 'recard-seller-base', strike: 'recard-seller-was' },
     { badge: 'recard-svg-badge', promo: 'recard-svg-promo', base: 'recard-svg-base', strike: 'recard-svg-was' }
   ];
@@ -1713,6 +2014,27 @@
       });
     }
     renderSeller();
+
+    [els.airAdr, els.airOccupancy, els.airNightsOpen, els.airStayNights, els.airCleaningFee,
+      els.airCleaningCost, els.airFee, els.airRent, els.airUtilities, els.airOther].forEach(function (input) {
+      if (input) input.addEventListener('input', renderAirbnb);
+    });
+    if (els.airReset) {
+      els.airReset.addEventListener('click', function () {
+        els.airAdr.value = '180';
+        els.airOccupancy.value = '65';
+        els.airNightsOpen.value = '30';
+        els.airStayNights.value = '3';
+        els.airCleaningFee.value = '60';
+        els.airCleaningCost.value = '45';
+        els.airFee.value = '3';
+        els.airRent.value = '1650';
+        els.airUtilities.value = '210';
+        els.airOther.value = '140';
+        renderAirbnb();
+      });
+    }
+    renderAirbnb();
 
     if (els.svgColor) {
       els.svgColor.addEventListener('input', function () {

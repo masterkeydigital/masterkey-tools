@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Free Money Calculators &amp; SVG Icon Colorizer | MasterKey</title>
-<meta name="description" content="Five free browser tools: subscription, freelance rate, emergency fund and seller fee &amp; margin calculators, plus an SVG icon colorizer. Nothing stored.">
+<title>Free Money Calculators, Rental Profit &amp; SVG Icons | MasterKey</title>
+<meta name="description" content="Six free browser calculators: subscriptions, freelance rate, emergency fund, seller margin, Airbnb rental profit and break-even occupancy, plus SVG icons.">
 <meta name="author" content="MasterKey">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#f5f1e6">
@@ -20,16 +20,16 @@
 <meta property="og:site_name" content="MasterKey">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/">
-<meta property="og:title" content="Free Money Calculators &amp; SVG Icon Colorizer">
-<meta property="og:description" content="What your subscriptions cost, the hourly rate your freelance income needs, the month your emergency fund is full, the profit a marketplace leaves you and 24 recolourable SVG icons. Five free tools, no signup.">
+<meta property="og:title" content="Free Money Calculators, Airbnb Rental Profit &amp; SVG Icons">
+<meta property="og:description" content="What your subscriptions cost, the hourly rate your freelance income needs, the month your emergency fund is full, the profit a marketplace or an Airbnb leaves you, and 24 recolourable SVG icons. Six free tools, no signup.">
 <meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasterKey free tools — five calculators and an SVG icon colorizer.">
+<meta property="og:image:alt" content="MasterKey free tools — six calculators and an SVG icon colorizer.">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Money Calculators &amp; SVG Icon Colorizer">
-<meta name="twitter:description" content="Subscription cost, freelance rate, emergency fund, seller margin &amp; fees, and a free SVG icon colorizer. Five tools, nothing stored.">
+<meta name="twitter:title" content="Free Money Calculators, Airbnb Rental Profit &amp; SVG Icons">
+<meta name="twitter:description" content="Subscription cost, freelance rate, emergency fund, seller margin, Airbnb rental profit &amp; break-even occupancy, and a free SVG icon colorizer. Six tools, nothing stored.">
 <meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/assets/og-image.png">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -43,9 +43,9 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "MasterKey Free Tools: Subscription, Freelance Rate, Emergency Fund, Seller Margin & SVG Icon Colorizer",
+  "name": "MasterKey Free Tools: Subscription, Freelance Rate, Emergency Fund, Seller Margin, Airbnb Rental Profit & SVG Icon Colorizer",
   "url": "https://masterkeydigital.github.io/masterkey-tools/",
-  "description": "Five free browser tools: an annual and five-year subscription cost calculator with a 20% trim estimate, a freelance hourly rate calculator that reserves money for expenses and tax, a 2027 emergency fund and debt payoff calculator, a seller margin and marketplace fee reverse calculator for Etsy, Gumroad, Payhip and Shopify, and an SVG icon colorizer with 24 sample icons and copy or download.",
+  "description": "Six free browser tools: an annual and five-year subscription cost calculator with a 20% trim estimate, a freelance hourly rate calculator that reserves money for expenses and tax, a 2027 emergency fund and debt payoff calculator, a seller margin and marketplace fee reverse calculator for Etsy, Gumroad, Payhip and Shopify, an Airbnb and short-term rental profit calculator with break-even occupancy, and an SVG icon colorizer with 24 sample icons and copy or download.",
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "Calculator",
   "operatingSystem": "Any modern web browser",
@@ -69,6 +69,8 @@
     "Marketplace fee presets for Etsy, Gumroad, Payhip, Shopify and a custom fee",
     "Platform fees, net payout, net profit and effective fee rate per sale",
     "Recommended list price to reach a target profit or target net margin after discount",
+    "Monthly gross revenue, net profit, net margin and annual net profit for a short-term rental",
+    "Break-even occupancy and profit per booked night from ADR, occupancy, cleaning and fixed costs",
     "24 sample SVG icons from ten categories with a live colour, stroke width and size preview",
     "Eight preset colour themes, one-click SVG code copy and .svg file download"
   ],
@@ -89,7 +91,7 @@
       "name": "Is it really free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "All five tools are free, with no account, email or paywall. The spreadsheets, the planner, the icon pack and the Notion pack linked below them are paid, because a page can add up one month and a file has to remember twelve. The 4K wallpaper sampler is free."
+        "text": "All six tools are free, with no account, email or paywall. The spreadsheets, the planner, the icon pack and the Notion pack linked below them are paid, because a page can add up one month and a file has to remember twelve. The 4K wallpaper sampler is free."
       }
     },
     {
@@ -158,6 +160,22 @@
     },
     {
       "@type": "Question",
+      "name": "How does the rental calculator work out break-even occupancy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Each booked night brings in the nightly rate minus the platform fee, plus its share of the cleaning fee minus the cleaning cost. Fixed costs are divided by what one open night can earn, which gives the occupancy at which profit is zero. At the sample numbers the fixed costs are $2,000 a month and one open night is worth about $179, so the break-even point is roughly 37% — about 11 nights."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the rental calculator count the mortgage principal, property tax and depreciation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It takes the monthly rent or mortgage payment as you enter it, so principal is counted as money leaving the account, which is what a cash view needs. Property tax, insurance and income tax are not broken out unless you fold them into the fixed cost fields, and depreciation is left out entirely. The ledger linked under the result keeps those lines separate for a tax return."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Do the sample SVG icons work in Figma, Notion or a website?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -200,8 +218,8 @@
     <div class="container hero-grid">
       <div>
         <p class="eyebrow">Free tools · No account · Nothing stored</p>
-        <h1>The money you <em>don’t see</em>, in five tools.</h1>
-        <p class="lede">One calculator adds up every subscription you are quietly paying for. One works out what your hour has to cost before tax takes its share. The third sizes your emergency fund and shows what paying high-interest debt first saves. Two more check what a marketplace really leaves you per sale and let you recolour 24 SVG icons without a design app. All five run in the browser, so you can type real numbers without signing up for anything.</p>
+        <h1>The money you <em>don’t see</em>, in six tools.</h1>
+        <p class="lede">One calculator adds up every subscription you are quietly paying for. One works out what your hour has to cost before tax takes its share. The third sizes your emergency fund and shows what paying high-interest debt first saves. Two more check what a marketplace really leaves you per sale and let you recolour 24 SVG icons without a design app. The sixth turns a nightly rate and an occupancy figure into what a short-term rental actually earns. All six run in the browser, so you can type real numbers without signing up for anything.</p>
       </div>
       <div class="hero-side">
         <ol class="hero-steps">
@@ -210,6 +228,7 @@
           <li><span class="n">03</span><span><strong>Emergency fund &amp; debt.</strong> Size the safety net in months of essential costs and see the month it is full, starting January 2027.</span></li>
           <li><span class="n">04</span><span><strong>Seller margin.</strong> Pick Etsy, Gumroad, Payhip, Shopify or your own fee, and see fees, payout, net profit and the list price that hits your target margin.</span></li>
           <li><span class="n">05</span><span><strong>SVG icons.</strong> Recolour 24 sample icons, change stroke width and size, then copy the SVG code or download the .svg file.</span></li>
+          <li><span class="n">06</span><span><strong>Rental profit.</strong> Turn a nightly rate and an occupancy figure into a monthly net profit, a profit per booked night and the occupancy below which the place loses money.</span></li>
         </ol>
         <p class="privacy-note">
           <svg width="13" height="14" viewBox="0 0 13 14" fill="none" aria-hidden="true"><path d="M6.5 1 11 2.6v4.1c0 2.9-1.9 5.3-4.5 6.3-2.6-1-4.5-3.4-4.5-6.3V2.6L6.5 1Z" stroke="#5f7259" stroke-width="1.1"/></svg>
@@ -236,6 +255,9 @@
         </button>
         <button class="tab" id="tab-svg" type="button" role="tab" aria-selected="false" aria-controls="panel-svg" tabindex="-1">
           <span class="tab-n">05</span> SVG icons
+        </button>
+        <button class="tab" id="tab-airbnb" type="button" role="tab" aria-selected="false" aria-controls="panel-airbnb" tabindex="-1">
+          <span class="tab-n">06</span> Rental profit
         </button>
       </div>
 
@@ -977,6 +999,217 @@
           </div>
         </div>
       </section>
+
+      <!-- ============ PANEL 6 ============ -->
+      <section class="panel" id="panel-airbnb" role="tabpanel" aria-labelledby="tab-airbnb" tabindex="0" hidden>
+        <div class="panel-head">
+          <h2>Airbnb &amp; Short-Term Rental Profit Calculator</h2>
+          <p class="panel-sub">A booked calendar is not the same as a profitable month. Put in the nightly rate, how often the place actually sells and what it costs to run, and see what is left after the platform, the cleaning and the mortgage — plus the occupancy you need just to break even.</p>
+        </div>
+
+        <div class="workbench">
+          <div>
+            <noscript><p class="empty">This calculator needs JavaScript. The formulas are written out further down the page if you would rather do the maths yourself.</p></noscript>
+
+            <div class="block">
+              <h3 class="block-title">The bookings</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="air-adr">Average nightly rate <span class="unit">ADR</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="air-adr" type="number" min="0" max="100000" step="1" inputmode="decimal" value="180">
+                  </div>
+                  <span class="hint">What one night sells for, before platform fees.</span>
+                </div>
+                <div class="field">
+                  <label for="air-occupancy">Occupancy <span class="unit">of nights open</span></label>
+                  <div class="input-wrap">
+                    <input id="air-occupancy" type="number" min="0" max="100" step="1" inputmode="decimal" value="65">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">Booked nights divided by the nights the listing is open.</span>
+                </div>
+                <div class="field">
+                  <label for="air-nights">Nights open <span class="unit">per month</span></label>
+                  <div class="input-wrap">
+                    <input id="air-nights" type="number" min="1" max="31" step="1" inputmode="numeric" value="30">
+                  </div>
+                  <span class="hint">30 for a full month. Block dates for yourself and this drops.</span>
+                </div>
+                <div class="field">
+                  <label for="air-stay">Average stay <span class="unit">nights</span></label>
+                  <div class="input-wrap">
+                    <input id="air-stay" type="number" min="1" max="31" step="1" inputmode="numeric" value="3">
+                  </div>
+                  <span class="hint">Sets how many times the cleaner turns the place over.</span>
+                </div>
+                <div class="field">
+                  <label for="air-cleaning-fee">Cleaning fee <span class="unit">per stay</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="air-cleaning-fee" type="number" min="0" max="100000" step="1" inputmode="decimal" value="60">
+                  </div>
+                  <span class="hint">Charged to the guest and paid out again to the cleaner.</span>
+                </div>
+                <div class="field">
+                  <label for="air-cleaning-cost">Cleaning &amp; turnover cost <span class="unit">per stay</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="air-cleaning-cost" type="number" min="0" max="100000" step="1" inputmode="decimal" value="45">
+                  </div>
+                  <span class="hint">Cleaner, laundry and restock — what a turnover costs you.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="block">
+              <h3 class="block-title">Fees and fixed costs</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="air-fee">Platform fee <span class="unit">of the guest payment</span></label>
+                  <div class="input-wrap">
+                    <input id="air-fee" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="3">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">Airbnb's host-only fee is 3%. With split fees the guest pays about 15.5% instead — enter that if it comes out of your side.</span>
+                </div>
+                <div class="field">
+                  <label for="air-rent">Rent or mortgage <span class="unit">per month</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="air-rent" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="1650">
+                  </div>
+                  <span class="hint">The payment still leaves the account in an empty month.</span>
+                </div>
+                <div class="field">
+                  <label for="air-utilities">Utilities &amp; internet <span class="unit">per month</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="air-utilities" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="210">
+                  </div>
+                  <span class="hint">Heat, power, water and wifi — usually higher in a rental than at home.</span>
+                </div>
+                <div class="field">
+                  <label for="air-other">Everything else <span class="unit">per month</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="air-other" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="140">
+                  </div>
+                  <span class="hint">Supplies, insurance, software, the odd replacement.</span>
+                </div>
+                <div class="field" style="justify-content:flex-end">
+                  <button class="btn btn-quiet" type="button" id="air-reset">Reset to the example</button>
+                </div>
+              </div>
+              <p class="warning" id="air-warning" hidden></p>
+            </div>
+          </div>
+
+          <aside aria-label="Short-term rental profit results">
+            <div class="result">
+              <p class="result-label" id="air-headline-label">Net profit a month</p>
+              <p class="result-big" id="air-headline">$1,491</p>
+              <p class="result-sub" id="air-headline-line">19.5 nights booked · $3,900 gross · 38.2% margin</p>
+
+              <ul class="stats" style="margin-top:16px">
+                <li>
+                  <span class="k">Gross booking revenue<span class="note" id="air-gross-note">19.5 nights at $180 plus 6.5 cleaning fees at $60</span></span>
+                  <span class="v" id="air-gross">$3,900</span>
+                </li>
+                <li>
+                  <span class="k">Platform fee<span class="note" id="air-fee-note">3% of the $3,900 guest payment</span></span>
+                  <span class="v" id="air-fee-value">$117</span>
+                </li>
+                <li>
+                  <span class="k">Cleaning &amp; turnover<span class="note" id="air-cleaning-note">6.5 stays at $45 each</span></span>
+                  <span class="v" id="air-cleaning">$293</span>
+                </li>
+                <li>
+                  <span class="k">Fixed costs<span class="note" id="air-fixed-note">$1,650 rent, $210 utilities, $140 everything else</span></span>
+                  <span class="v" id="air-fixed">$2,000</span>
+                </li>
+                <li>
+                  <span class="k">Profit per booked night<span class="note" id="air-per-night-note">Net profit divided by the 19.5 nights sold</span></span>
+                  <span class="v" id="air-per-night">$76</span>
+                </li>
+                <li>
+                  <span class="k">Break-even occupancy<span class="note" id="air-break-even-note">About 11.2 nights a month just covers the fixed costs</span></span>
+                  <span class="v" id="air-break-even">37.2%</span>
+                </li>
+                <li>
+                  <span class="k">Annual net profit<span class="note" id="air-annual-note">Twelve months at this pace, before seasonality</span></span>
+                  <span class="v" id="air-annual">$17,886</span>
+                </li>
+              </ul>
+
+              <div class="breakdown">
+                <h3 class="block-title" style="margin-bottom:8px">Where each booking dollar goes</h3>
+                <div class="stacked" aria-hidden="true">
+                  <span class="seg-fee" id="seg-air-fee"></span>
+                  <span class="seg-ad" id="seg-air-cleaning"></span>
+                  <span class="seg-cost" id="seg-air-fixed"></span>
+                  <span class="seg-profit" id="seg-air-profit"></span>
+                </div>
+                <div class="legend">
+                  <span><i class="seg-fee" style="background:#c3b79c"></i>Platform <span id="legend-air-fee">3%</span></span>
+                  <span><i class="seg-ad" style="background:#93a58b"></i>Cleaning <span id="legend-air-cleaning">7.5%</span></span>
+                  <span><i class="seg-cost" style="background:#3b4a3a"></i>Fixed costs <span id="legend-air-fixed">51.3%</span></span>
+                  <span><i class="seg-profit" style="background:#5f7259"></i>Yours <span id="legend-air-profit">38.2%</span></span>
+                </div>
+                <p class="per100" id="air-per100">Every $100 booked: $3.00 platform, $7.50 cleaning, $51.28 fixed costs, $38.22 yours.</p>
+              </div>
+
+              <div class="result-rec">
+                <p class="result-rec-kicker">Recommended next step</p>
+                <a class="result-rec-title" href="https://hennak6.gumroad.com/l/2027-airbnb-str-profit-ledger" target="_blank" rel="noopener">2027 Airbnb &amp; Short-Term Rental Profit Ledger</a>
+                <p class="result-rec-note">Bookings and payouts on one sheet, then operating expenses, occupancy and ADR, a Schedule E–style tax organizer and a dashboard that updates from the rows you log.</p>
+                <p class="offer-line">
+                  <span class="offer-now" id="rec-airbnb-promo"><s id="rec-airbnb-was">$12.90</s> $10.32 <span class="offer-with">with code</span></span>
+                  <span class="offer-base" id="rec-airbnb-base" hidden>$12.90</span>
+                  <span class="badge badge-light" id="rec-airbnb-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code 2027LAUNCH</span>
+                </p>
+                <a class="btn" href="https://hennak6.gumroad.com/l/2027-airbnb-str-profit-ledger" target="_blank" rel="noopener">Get the rental ledger</a>
+              </div>
+
+              <p class="visually-hidden" role="status" aria-live="polite" id="air-live"></p>
+            </div>
+
+            <a class="lead-magnet" href="https://hennak6.gumroad.com" data-lead-url="en" target="_blank" rel="noopener">
+              <span class="lead-magnet-kicker">Free &middot; one page</span>
+              <span class="lead-magnet-title">The 2027 Freelancer &amp; Seller Profit Cheat Sheet</span>
+              <span class="lead-magnet-note">Five profit leaks to check and the break-even ROAS formula, on one printable page. $0, no signup.</span>
+              <span class="lead-magnet-go">Get the cheat sheet</span>
+            </a>
+          </aside>
+        </div>
+
+        <div class="cta">
+          <div>
+            <p class="eyebrow">The next step</p>
+            <h3>One month is a guess. Twelve months is a business.</h3>
+            <p>This calculator works out one month at today's numbers. The 2027 Airbnb &amp; Short-Term Rental Profit Ledger keeps every stay, channel fee, cleaner invoice and mortgage payment in one file, then rolls them into a monthly P&amp;L, an occupancy and ADR view and a tax-ready summary — so you can see which months carry the year.</p>
+            <p class="cta-meta">
+              <span class="cta-price">
+                <span class="offer-now" id="airbnb-promo"><s id="airbnb-strike">$12.90</s> $10.32 <span class="offer-with">with code</span></span>
+                <span class="offer-base" id="airbnb-base" hidden>$12.90</span>
+              </span>
+              <span class="badge" id="airbnb-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code 2027LAUNCH</span>
+              <span>6 sheets · Excel, Google Sheets, Numbers</span>
+              <span>Instant download</span>
+            </p>
+            <p class="cta-links">
+              <a href="https://hennak6.gumroad.com/l/2027-seller-profit-fee-ledger" target="_blank" rel="noopener">Seller Profit, Fee &amp; Pricing Ledger</a>
+              <a href="https://hennak6.gumroad.com/l/2027-freelancer-business-ledger" target="_blank" rel="noopener">Freelancer &amp; Solo Business Ledger</a>
+              <a href="https://hennak6.gumroad.com/l/2027-subscription-fixed-cost-tracker" target="_blank" rel="noopener">Subscription &amp; Fixed Cost Tracker</a>
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="https://hennak6.gumroad.com/l/2027-airbnb-str-profit-ledger" target="_blank" rel="noopener">Get the rental ledger</a>
+            <p class="cta-fine">Digital download, all sales final</p>
+          </div>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -985,7 +1218,7 @@
       <div class="recs-head">
         <p class="eyebrow">Recommended from MasterKey</p>
         <h2 id="recs-title">The free tools do the maths. These files put it to work.</h2>
-        <p class="recs-lede">The five tools stay free. If the numbers are worth acting on, these are the files from MasterKey worth the next click — a year-long tracker for subscriptions, a ledger for freelance income, a habit planner for the emergency fund, a profit and fee ledger for marketplace sellers, a 300-icon SVG set with 24 UI colour themes, a quieter Notion workspace, and three free 4K wallpapers.</p>
+        <p class="recs-lede">The six tools stay free. If the numbers are worth acting on, these are the files from MasterKey worth the next click — a year-long tracker for subscriptions, a ledger for freelance income, a habit planner for the emergency fund, a profit and fee ledger for marketplace sellers, a profit ledger for short-term rentals, a 300-icon SVG set with 24 UI colour themes, a quieter Notion workspace, and three free 4K wallpapers.</p>
       </div>
 
       <div class="recs-grid">
@@ -1077,6 +1310,20 @@
           </div>
         </article>
 
+        <article class="rec-card">
+          <p class="rec-tag">For the rental profit calculator</p>
+          <h3>2027 Airbnb &amp; Short-Term Rental Profit Ledger</h3>
+          <p class="rec-desc">Six sheets for Airbnb, Vrbo, Booking.com and direct bookings: 120 booking rows, a monthly P&amp;L, occupancy and ADR analysis, operating expenses and a Schedule E–style tax organizer. Formulas only, no macros.</p>
+          <div class="rec-foot">
+            <p class="offer-line">
+              <span class="offer-now" id="recard-airbnb-promo"><s id="recard-airbnb-was">$12.90</s> $10.32 <span class="offer-with">with code</span></span>
+              <span class="offer-base" id="recard-airbnb-base" hidden>$12.90</span>
+              <span class="badge badge-light" id="recard-airbnb-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code 2027LAUNCH</span>
+            </p>
+            <a class="btn" href="https://hennak6.gumroad.com/l/2027-airbnb-str-profit-ledger" target="_blank" rel="noopener">See the rental ledger</a>
+          </div>
+        </article>
+
         <article class="rec-card rec-card-free">
           <p class="rec-tag">Free download</p>
           <h3>Free 4K Minimalist Wallpaper Sampler</h3>
@@ -1095,7 +1342,7 @@
   <section class="guides" id="guides" aria-labelledby="guides-title">
     <div class="container">
       <p class="eyebrow">How to use the calculators</p>
-      <h2 id="guides-title">Five tools, a few numbers, ten minutes.</h2>
+      <h2 id="guides-title">Six tools, a few numbers, ten minutes.</h2>
       <p class="section-lede">Each tool takes one sitting and leaves you with a figure or a file to use. Here is the shortest path through each one, and the habits that make the numbers stick.</p>
 
       <div class="guides-grid">
@@ -1153,6 +1400,17 @@
           </ol>
           <p class="guide-tip"><strong>Tip:</strong> The icons use currentColor, so pasted into a page they follow the text colour automatically when you remove the inline colour.</p>
         </article>
+
+        <article class="guide-card">
+          <p class="guide-n">06</p>
+          <h3>Rental profit &amp; break-even</h3>
+          <ol class="guide-steps">
+            <li><strong>Start from your own last twelve months</strong>: the nights actually booked, the rate you actually got, and the clean you actually paid for.</li>
+            <li><strong>Enter the fixed costs as they leave the account</strong>, mortgage included — it is still paid in an empty month.</li>
+            <li><strong>Read the break-even line first.</strong> If it sits close to your usual occupancy, the place is running on hope rather than margin.</li>
+          </ol>
+          <p class="guide-tip"><strong>Tip:</strong> A cleaning fee that only covers the cleaner is not income. Compare what you charge with what a turnover costs before you count it.</p>
+        </article>
       </div>
 
       <div class="tips">
@@ -1204,7 +1462,7 @@
         </div>
       </div>
 
-      <div class="cols" style="margin-top:44px">
+      <div class="cols cols-3" style="margin-top:44px">
         <div>
           <h3>Seller fees &amp; margin</h3>
           <p>The discount comes off the list price first, so the selling price is what the platform fee and ad spend are charged on. Fees are a share of the selling price plus a fixed amount for each order:</p>
@@ -1212,6 +1470,15 @@
           <p>Working backwards from a target net margin, or from a target profit, rearranges the same line:</p>
           <p class="formula">P = (fixed + cost) ÷ (1 − platform % − ad % − target margin)<br>P = (target profit + fixed + cost) ÷ (1 − platform % − ad %)<br>list price = P ÷ (1 − discount)</p>
           <p>The effective fee rate is the platform fee divided by the selling price, which is why a fixed fee pushes it up faster on cheap items than on expensive ones. Platform presets are standard late-2026 rates: Etsy 6.5% + 3% + $0.25 + $0.20, Gumroad 10% flat, Payhip 5% + 2.9% + $0.30 and Shopify 2.9% + $0.30.</p>
+        </div>
+        <div>
+          <h3>Airbnb &amp; short-term rental</h3>
+          <p>A month starts with the nights open and the share of them that sold. Every stay adds one cleaning fee to the revenue and one turnover to the costs:</p>
+          <p class="formula">booked nights = nights open × occupancy<br>stays = booked nights ÷ average stay<br>gross = booked nights × ADR + stays × cleaning fee</p>
+          <p class="formula">net = gross − gross × platform % − stays × cleaning cost − fixed costs</p>
+          <p>For break-even, one open night is worth the rate after the platform fee plus its share of the cleaning margin. Dividing the fixed costs by that gives the occupancy where profit is zero:</p>
+          <p class="formula">c = ADR × (1 − fee) + (cleaning fee × (1 − fee) − cleaning cost) ÷ stay<br>break-even = fixed costs ÷ (nights open × c)</p>
+          <p>Stays stay fractional on purpose: 19.5 nights at a three-night average is 6.5 turnovers, not six or seven. When c is zero or below, no occupancy covers the fixed costs, and the page says so instead of printing a number.</p>
         </div>
         <div>
           <h3>SVG icon colorizer</h3>
@@ -1236,6 +1503,9 @@
           <li><strong>January 2027 is the starting line.</strong> The target month counts from January 2027 so plans compare on the same calendar. Start later and add those months.</li>
           <li><strong>Marketplace fees change.</strong> The Etsy, Gumroad, Payhip and Shopify presets are standard late-2026 rates and leave out tax, currency conversion, refunds and monthly plan fees. Use Custom to enter your own percentage and fixed fee.</li>
           <li><strong>One sale, one currency.</strong> The seller calculator works in US dollars and prices a single sale. Multiply by your monthly order count for a monthly picture, or let the ledger do it for you.</li>
+          <li><strong>Rental figures are one average month.</strong> The monthly rate, occupancy and costs are a single set of numbers, so a strong August and a dead January come out as one figure. Run the calculator again with a low-season rate and occupancy to see the other half of the year.</li>
+          <li><strong>Mortgage principal is cash, not tax.</strong> The rental calculator counts the payment as money leaving the account. Interest, depreciation and property tax are not split out, which is why the tax sheet in the ledger keeps those lines separate.</li>
+          <li><strong>The cleaning fee is revenue you pass on.</strong> It is counted in the guest payment, and the platform takes its share of it before it reaches you. If your cleaner charges more than the fee you collect, that gap shows up as a cost.</li>
           <li><strong>SVG code is plain text.</strong> Copy or download the code as it is produced here. The 24 samples are for previewing and testing; the full pack carries a personal and commercial licence for one buyer, and the files themselves may not be resold.</li>
         </ul>
       </div>
@@ -1248,8 +1518,8 @@
         </div>
         <div>
           <h3>Where the preset prices come from</h3>
-          <p>Fifteen subscription services at their standard individual plans in late 2026, in US dollars. Family plans, ad-supported tiers and annual prepay all cost less per month, so type your own figure into any row. Platform fee presets are standard late-2026 rates for Etsy, Gumroad, Payhip and Shopify; fee schedules change, so check yours and use Custom when it differs.</p>
-          <p>Nothing here is sponsored. The spreadsheets, the planner, the seller ledger, the icon pack and the Notion pack linked on this page are the only things that cost money, and the free tools do not need them to work. The 4K wallpaper sampler is free.</p>
+          <p>Fifteen subscription services at their standard individual plans in late 2026, in US dollars. Family plans, ad-supported tiers and annual prepay all cost less per month, so type your own figure into any row. Platform fee presets are standard late-2026 rates for Etsy, Gumroad, Payhip and Shopify; fee schedules change, so check yours and use Custom when it differs. The rental calculator opens on one worked example month — $180 a night, 65% occupancy, a two-bedroom's fixed costs — not a market average, so replace every figure with yours.</p>
+          <p>Nothing here is sponsored. The spreadsheets, the planner, the seller ledger, the rental ledger, the icon pack and the Notion pack linked on this page are the only things that cost money, and the free tools do not need them to work. The 4K wallpaper sampler is free.</p>
         </div>
       </div>
 
@@ -1257,7 +1527,7 @@
         <h2 style="margin-top:52px">Questions</h2>
         <div class="faq-item">
           <h3>Is it really free?</h3>
-          <p>All five tools are free, with no account, email or paywall. The spreadsheets, the planner, the icon pack and the Notion pack linked below them are paid, because a page can add up one month and a file has to remember twelve. The 4K wallpaper sampler is free.</p>
+          <p>All six tools are free, with no account, email or paywall. The spreadsheets, the planner, the icon pack and the Notion pack linked below them are paid, because a page can add up one month and a file has to remember twelve. The 4K wallpaper sampler is free.</p>
         </div>
         <div class="faq-item">
           <h3>Do you store or see what I type?</h3>
@@ -1290,6 +1560,14 @@
         <div class="faq-item">
           <h3>How is the recommended seller price worked out?</h3>
           <p>The calculator works backwards from the margin you want. Selling price = (fixed fee + product cost) ÷ (1 − platform fee % − ad % − target margin %). The list price shown is that selling price divided by (1 − discount %), so the discount still leaves you at the target margin.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How does the rental calculator work out break-even occupancy?</h3>
+          <p>Each booked night brings in the nightly rate minus the platform fee, plus its share of the cleaning fee minus the cleaning cost. Fixed costs are divided by what one open night can earn, which gives the occupancy at which profit is zero. At the sample numbers the fixed costs are $2,000 a month and one open night is worth about $179, so the break-even point is roughly 37% — about 11 nights.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does the rental calculator count the mortgage principal, property tax and depreciation?</h3>
+          <p>It takes the monthly rent or mortgage payment as you enter it, so principal is counted as money leaving the account, which is what a cash view needs. Property tax, insurance and income tax are not broken out unless you fold them into the fixed cost fields, and depreciation is left out entirely. The ledger linked under the result keeps those lines separate for a tax return.</p>
         </div>
         <div class="faq-item">
           <h3>Do the sample SVG icons work in Figma, Notion or a website?</h3>
@@ -1329,6 +1607,7 @@
         <li><a href="https://hennak6.gumroad.com/l/2027-minimalist-weekly-habit-planner" target="_blank" rel="noopener">2027 Minimalist Weekly &amp; Habit Planner</a></li>
         <li><a href="https://hennak6.gumroad.com/l/minimalist-notion-cover-icon-pack" target="_blank" rel="noopener">Minimalist Notion Cover &amp; Icon Pack</a></li>
         <li><a href="https://hennak6.gumroad.com/l/2027-seller-profit-fee-ledger" target="_blank" rel="noopener">2027 Seller Profit, Fee &amp; Pricing Ledger</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-airbnb-str-profit-ledger" target="_blank" rel="noopener">2027 Airbnb &amp; Short-Term Rental Profit Ledger</a></li>
         <li><a href="https://hennak6.gumroad.com/l/300-minimalist-svg-icons-tokens" target="_blank" rel="noopener">300 Minimalist Vector SVG Icons + 24 UI Colour Themes</a></li>
         <li><a href="https://hennak6.gumroad.com/l/free-4k-wallpaper-sampler" target="_blank" rel="noopener">Free 4K Minimalist Wallpaper Sampler</a></li>
       </ul>
@@ -1337,6 +1616,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v=20261217d" defer></script>
 </body>
 </html>
