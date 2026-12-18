@@ -380,6 +380,100 @@ test('page: the four-ledger bundle is linked on Gumroad and Payhip', () => {
   assert.ok(HTML.indexOf('https://payhip.com/b/GXZtz') !== -1, 'Payhip bundle');
 });
 
+/* ---------- page: Ko-fi Shop alternative checkout links ---------- */
+
+const KOFI = {
+  shop: 'https://ko-fi.com/masterkeydigital/shop',
+  k0: 'https://ko-fi.com/s/528a2be54e',
+  k1: 'https://ko-fi.com/s/07695e860c',
+  p1: 'https://ko-fi.com/s/2ceeabe06d',
+  p2: 'https://ko-fi.com/s/ec223d41e8',
+  p3: 'https://ko-fi.com/s/d3830fcec7',
+  p4: 'https://ko-fi.com/s/a383894771',
+  p5: 'https://ko-fi.com/s/3c629f5e43',
+  p6: 'https://ko-fi.com/s/b771461e87',
+  p7: 'https://ko-fi.com/s/f501ce0b88'
+};
+
+function koFiAnchors() {
+  return HTML.match(/<a[^>]*href="https:\/\/ko-fi\.com\/[^"]*"[^>]*>/g) || [];
+}
+
+test('page: every live Ko-fi Shop product and the shop home are linked', () => {
+  Object.keys(KOFI).forEach((key) => {
+    assert.ok(HTML.indexOf('href="' + KOFI[key] + '"') !== -1, 'missing ' + key + ' ' + KOFI[key]);
+  });
+});
+
+test('page: Ko-fi links open in a new tab safely', () => {
+  const anchors = koFiAnchors();
+  assert.ok(anchors.length >= 30, 'expected Ko-fi links across result cards, CTAs and footer, got ' + anchors.length);
+  anchors.forEach((a) => {
+    assert.ok(/target="_blank"/.test(a), a);
+    assert.ok(/rel="noopener"/.test(a), a);
+  });
+});
+
+test('page: the Gumroad-only 2027LAUNCH code is never attached to Ko-fi links', () => {
+  const lines = HTML.split('\n').filter((line) => line.indexOf('ko-fi.com') !== -1);
+  assert.ok(lines.length > 0);
+  lines.forEach((line) => {
+    assert.ok(line.indexOf('2027LAUNCH') === -1, 'code on Ko-fi line: ' + line.trim());
+    assert.ok(line.indexOf('promo') === -1, 'promo id on Ko-fi line: ' + line.trim());
+  });
+  const codeAnchors = HTML.match(/<a[^>]*>[^<]*2027LAUNCH[^<]*<\/a>/g) || [];
+  assert.equal(codeAnchors.length, 0, 'the code belongs in Gumroad badges only');
+});
+
+test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
+  const resultCards = HTML.split('<div class="result-rec">').slice(1);
+  assert.equal(resultCards.length, 6, 'six calculator result cards');
+  resultCards.forEach((block, i) => {
+    const card = block.slice(0, block.indexOf('</div>'));
+    assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');
+    assert.ok(card.indexOf('ko-fi.com') !== -1, 'result card ' + (i + 1) + ' has no Ko-fi link');
+  });
+  const ctaBlocks = HTML.split('<div class="cta-actions">').slice(1);
+  assert.equal(ctaBlocks.length, 6, 'six calculator CTAs');
+  ctaBlocks.forEach((block, i) => {
+    const cta = block.slice(0, block.indexOf('</div>'));
+    assert.ok(cta.indexOf('hennak6.gumroad.com/l/') !== -1, 'CTA ' + (i + 1) + ' lost Gumroad');
+    assert.ok(cta.indexOf('ko-fi.com') !== -1, 'CTA ' + (i + 1) + ' has no Ko-fi link');
+  });
+});
+
+test('page: all nine recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+  const cards = HTML.split('<article class="rec-card').slice(1);
+  assert.equal(cards.length, 9, 'nine recommended cards');
+  cards.forEach((block, i) => {
+    const card = block.slice(0, block.indexOf('</article>'));
+    assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
+    assert.ok(card.indexOf('hennak6.gumroad.com') !== -1, 'recommended card ' + (i + 1) + ' lost Gumroad');
+  });
+  const bundleCard = cards[7];
+  assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
+  const samplerCard = cards[8];
+  [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
+});
+
+test('page: all seven lead magnets also offer the free cheat sheet on Ko-fi', () => {
+  const leadBlocks = HTML.split('<p class="lead-kofi">').slice(1);
+  assert.equal(leadBlocks.length, 7, 'one Ko-fi cheat sheet line under each of the six asides and the footer');
+  leadBlocks.forEach((block) => {
+    const line = block.slice(0, block.indexOf('</p>'));
+    assert.ok(line.indexOf('href="' + KOFI.k0 + '"') !== -1, 'lead magnet Ko-fi line must point at K0');
+    assert.ok(line.indexOf('target="_blank"') !== -1 && line.indexOf('rel="noopener"') !== -1, 'safe new tab');
+  });
+  const banners = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
+  assert.equal(banners.length, 7, 'Gumroad lead magnet banners unchanged');
+});
+
+test('page: the footer names Ko-fi as a shop and checkout', () => {
+  assert.ok(HTML.indexOf('All products on Ko-fi Shop') !== -1, 'footer Ko-fi Shop link');
+  assert.ok(HTML.indexOf('sold through Gumroad, Payhip and Ko-fi') !== -1, 'footer note');
+  assert.ok(HTML.indexOf('Gumroad, Payhip and Ko-fi handle checkout') !== -1, 'legal note');
+});
+
 /* ---------- summary ---------- */
 
 for (const failure of failures) {
