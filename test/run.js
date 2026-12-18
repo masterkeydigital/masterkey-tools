@@ -345,6 +345,116 @@ test('estate: missing input returns a zeroed but valid plan', () => {
   assert.equal(p.inputWarning, 'noshares');
 });
 
+/* ---------- unit: contractor bid & job margin ---------- */
+
+const CONTRACTOR = {
+  hours: 40,
+  laborRate: 32,
+  materials: 900,
+  subcontractor: 500,
+  other: 150,
+  overheadPct: 12,
+  contingencyPct: 5,
+  targetMarginPct: 25,
+  bid: 4500
+};
+
+function contractor(overrides) {
+  return Calc.contractorPlan(Object.assign({}, CONTRACTOR, overrides || {}));
+}
+
+test('contractor: the sample job costs $3,328 and recommends a $4,440 bid', () => {
+  const p = contractor();
+  near(p.laborCost, 1280, 'labor cost');
+  near(p.baseCost, 2830, 'base cost');
+  near(p.contingency, 141.5, 'contingency');
+  near(p.directCost, 2971.5, 'direct cost');
+  near(p.overhead, 356.58, 'overhead');
+  near(p.totalCost, 3328.08, 'total cost');
+  assert.equal(p.recommendedBid, 4440);
+  assert.equal(p.verdict, 'ontarget');
+  near(p.profit, 1171.92, 'profit');
+  near(p.margin, 1171.92 / 4500, 'margin');
+  assert.equal(p.warnings.length, 0);
+});
+
+test('contractor: a $4,500 bid at 26.0% is On target against a 25% target', () => {
+  const p = contractor();
+  near(p.margin, 0.260426667, 'margin value', 1e-6);
+  assert.equal(p.verdict, 'ontarget');
+  assert.equal(p.strongAt, 0.33);
+});
+
+test('contractor: a bid 8 points above target or more is Strong', () => {
+  const p = contractor({ bid: 6000 });
+  assert.ok(p.margin >= 0.33, 'margin ' + p.margin);
+  assert.equal(p.verdict, 'strong');
+  const edge = contractor({ bid: 3328.08 / (1 - 0.33) });
+  near(edge.margin, 0.33, 'edge margin');
+  assert.equal(edge.verdict, 'strong');
+});
+
+test('contractor: a profitable bid under target is Below target and warns', () => {
+  const p = contractor({ bid: 4000 });
+  assert.ok(p.profit > 0, 'still profitable');
+  assert.ok(p.margin < 0.25, 'under target');
+  assert.equal(p.verdict, 'below');
+  assert.deepEqual(p.warnings, ['belowtarget']);
+});
+
+test('contractor: a bid under total cost is a Loss', () => {
+  const p = contractor({ bid: 3000 });
+  near(p.profit, -328.08, 'loss');
+  assert.equal(p.verdict, 'loss');
+  assert.deepEqual(p.warnings, ['bidloss']);
+});
+
+test('contractor: no bid asks for a bid instead of showing a verdict', () => {
+  const p = contractor({ bid: 0 });
+  assert.equal(p.verdict, 'nobid');
+  assert.equal(p.margin, 0);
+  assert.deepEqual(p.warnings, ['nobid']);
+});
+
+test('contractor: contingency is charged before overhead', () => {
+  const p = contractor({ hours: 10, laborRate: 20, materials: 100, subcontractor: 0, other: 0, contingencyPct: 10, overheadPct: 20 });
+  near(p.baseCost, 300, 'base');
+  near(p.contingency, 30, 'contingency');
+  near(p.directCost, 330, 'direct');
+  near(p.overhead, 66, 'overhead on direct cost');
+  near(p.totalCost, 396, 'total');
+});
+
+test('contractor: the recommended bid rounds up to the next $5 and clears the target', () => {
+  const p = contractor({ hours: 10, laborRate: 30, materials: 100, subcontractor: 0, other: 0, contingencyPct: 0, overheadPct: 0, targetMarginPct: 25, bid: 500 });
+  near(p.totalCost, 400, 'total');
+  assert.equal(p.recommendedBid, 535);
+  assert.equal(p.recommendedBid % 5, 0);
+  const check = contractor({ hours: 10, laborRate: 30, materials: 100, subcontractor: 0, other: 0, contingencyPct: 0, overheadPct: 0, targetMarginPct: 25, bid: 535 });
+  assert.ok(check.margin >= 0.25, 'margin at the recommended bid ' + check.margin);
+});
+
+test('contractor: inputs are clamped to sensible ranges', () => {
+  const p = Calc.contractorPlan({ hours: -5, laborRate: -2, materials: -10, subcontractor: -1, other: -3, overheadPct: 150, contingencyPct: -4, targetMarginPct: 130, bid: -100 });
+  assert.equal(p.hours, 0);
+  assert.equal(p.laborRate, 0);
+  assert.equal(p.materials, 0);
+  assert.equal(p.subcontractor, 0);
+  assert.equal(p.other, 0);
+  assert.equal(p.overheadPct, 100);
+  assert.equal(p.contingencyPct, 0);
+  assert.equal(p.targetMarginPct, 95);
+  assert.equal(p.bid, 0);
+});
+
+test('contractor: missing input returns a zeroed but valid plan', () => {
+  const p = Calc.contractorPlan();
+  assert.equal(p.valid, true);
+  assert.equal(p.totalCost, 0);
+  assert.equal(p.recommendedBid, 0);
+  assert.equal(p.verdict, 'nobid');
+});
+
 /* ---------- unit: the existing calculators still work ---------- */
 
 test('regression: subscription totals', () => {
@@ -430,9 +540,9 @@ function text(context, id) {
 const dom = buildDom();
 const byId = (id) => dom.document.getElementById(id);
 
-test('dom: the seven tabs include the rental and estate calculators', () => {
+test('dom: the eight tabs include the rental, estate and contractor calculators', () => {
   const ids = htmlIds();
-  ['tab-airbnb', 'panel-airbnb', 'tab-estate', 'panel-estate'].forEach((id) => assert.ok(ids.includes(id), 'missing ' + id));
+  ['tab-airbnb', 'panel-airbnb', 'tab-estate', 'panel-estate', 'tab-contractor', 'panel-contractor'].forEach((id) => assert.ok(ids.includes(id), 'missing ' + id));
 });
 
 test('dom: the sample month renders the profit figures', () => {
@@ -646,11 +756,117 @@ test('dom: the estate launch offers hide once their code has expired', () => {
   assert.equal(live.document.getElementById('estate-base').hidden, true, 'plain price hidden while the code runs');
 });
 
+/* ---------- DOM: the contractor bid panel renders ---------- */
+
+test('dom: the sample bid renders cost, recommended bid and verdict', () => {
+  assert.equal(text(dom, 'cb-headline-label'), 'Verdict at your bid');
+  assert.equal(text(dom, 'cb-headline'), 'On target');
+  assert.equal(text(dom, 'cb-headline-line'), '$4,500 bid leaves $1,172 profit · 26.0% margin against a 25.0% target');
+  assert.equal(text(dom, 'cb-labor'), '$1,280');
+  assert.equal(text(dom, 'cb-labor-note'), '40 hrs × $32 burdened rate');
+  assert.equal(text(dom, 'cb-other-costs'), '$1,550');
+  assert.equal(text(dom, 'cb-other-costs-note'), 'Materials $900 · subs $500 · other $150');
+  assert.equal(text(dom, 'cb-base'), '$2,830');
+  assert.equal(text(dom, 'cb-base-note'), 'Labor $1,280 + materials $900 + subs $500 + other $150');
+  assert.equal(text(dom, 'cb-contingency-val'), '$142');
+  assert.equal(text(dom, 'cb-contingency-note'), '5% of $2,830 base cost');
+  assert.equal(text(dom, 'cb-overhead-val'), '$357');
+  assert.equal(text(dom, 'cb-overhead-note'), '12% of $2,972 direct cost');
+  assert.equal(text(dom, 'cb-total'), '$3,328');
+  assert.equal(text(dom, 'cb-total-note'), 'Direct cost $2,972 + overhead $357');
+  assert.equal(text(dom, 'cb-recommended'), '$4,440');
+  assert.equal(text(dom, 'cb-recommended-note'), 'Total cost ÷ (1 − 25.0% target), rounded up to $5');
+  assert.equal(text(dom, 'cb-profit'), '$1,172');
+  assert.equal(text(dom, 'cb-profit-note'), '$4,500 bid − $3,328 total cost');
+  assert.equal(text(dom, 'cb-margin-val'), '26.0%');
+  assert.equal(text(dom, 'cb-margin-note'), '25.0% target · Strong from 33.0%');
+  assert.equal(text(dom, 'cb-verdict'), 'On target');
+  assert.equal(byId('cb-warning').hidden, true);
+});
+
+test('dom: the four verdicts follow the bid, and a thin bid warns', () => {
+  byId('cb-bid').value = '6000';
+  byId('cb-bid').dispatch('input');
+  assert.equal(text(dom, 'cb-headline'), 'Strong');
+  assert.equal(text(dom, 'cb-margin-val'), '44.5%');
+  assert.equal(byId('cb-warning').hidden, true);
+
+  byId('cb-bid').value = '4000';
+  byId('cb-bid').dispatch('input');
+  assert.equal(text(dom, 'cb-headline'), 'Below target');
+  assert.equal(byId('cb-warning').hidden, false);
+  assert.ok(text(dom, 'cb-warning').indexOf('This bid leaves $672 (16.8%)') !== -1, text(dom, 'cb-warning'));
+  assert.ok(text(dom, 'cb-warning').indexOf('$4,440') !== -1, text(dom, 'cb-warning'));
+
+  byId('cb-bid').value = '3000';
+  byId('cb-bid').dispatch('input');
+  assert.equal(text(dom, 'cb-headline'), 'Loss');
+  assert.equal(text(dom, 'cb-profit'), '-$328');
+  assert.ok(text(dom, 'cb-warning').indexOf('This bid loses $328') !== -1, text(dom, 'cb-warning'));
+
+  byId('cb-bid').value = '0';
+  byId('cb-bid').dispatch('input');
+  assert.equal(text(dom, 'cb-headline'), 'Enter a bid');
+  assert.equal(text(dom, 'cb-margin-val'), '—');
+  byId('cb-reset').dispatch('click');
+  assert.equal(text(dom, 'cb-headline'), 'On target');
+  assert.equal(byId('cb-bid').value, '4500');
+});
+
+test('dom: changing the job cost inputs recalculates the build-up', () => {
+  byId('cb-hours').value = '80';
+  byId('cb-hours').dispatch('input');
+  assert.equal(text(dom, 'cb-labor'), '$2,560');
+  assert.equal(text(dom, 'cb-total'), '$4,833');
+  assert.equal(text(dom, 'cb-headline'), 'Loss');
+  byId('cb-reset').dispatch('click');
+  assert.equal(text(dom, 'cb-labor'), '$1,280');
+  assert.equal(text(dom, 'cb-total'), '$3,328');
+
+  byId('cb-margin').value = '35';
+  byId('cb-margin').dispatch('input');
+  assert.equal(text(dom, 'cb-recommended'), '$5,125');
+  assert.equal(text(dom, 'cb-headline'), 'Below target');
+  byId('cb-reset').dispatch('click');
+  assert.equal(text(dom, 'cb-recommended'), '$4,440');
+});
+
+test('dom: ?tool=contractor-bid opens the contractor panel', () => {
+  const linked = buildDom('?tool=contractor-bid');
+  assert.equal(linked.document.getElementById('panel-contractor').hidden, false);
+  assert.equal(linked.document.getElementById('panel-subs').hidden, true);
+  assert.equal(linked.document.getElementById('tab-contractor').getAttribute('aria-selected'), 'true');
+});
+
+test('dom: the contractor tab is reachable by hash and by short aliases', () => {
+  const linked = buildDom('#contractor-bid');
+  assert.equal(linked.document.getElementById('panel-contractor').hidden, false);
+  assert.equal(linked.document.getElementById('panel-svg').hidden, true);
+  const job = buildDom('?tool=job-costing');
+  assert.equal(job.document.getElementById('panel-contractor').hidden, false);
+  const handyman = buildDom('?tool=handyman-bid-calculator');
+  assert.equal(handyman.document.getElementById('panel-contractor').hidden, false);
+});
+
+test('dom: the contractor launch offers hide once their code has expired', () => {
+  const expired = buildDom(null, { expireBadges: ['contractor-badge', 'rec-contractor-badge', 'recard-contractor-badge'] });
+  ['contractor-badge', 'rec-contractor-badge', 'recard-contractor-badge'].forEach((id) => {
+    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+  });
+  assert.equal(expired.document.getElementById('contractor-base').hidden, false, 'plain price stays');
+  assert.equal(expired.document.getElementById('contractor-promo').hidden, true, 'discount line hidden');
+  assert.equal(expired.document.getElementById('rec-contractor-base').hidden, false, 'result card plain price stays');
+  assert.equal(expired.document.getElementById('recard-contractor-base').hidden, false, 'rec card plain price stays');
+  const live = buildDom();
+  assert.equal(live.document.getElementById('contractor-badge').hidden, false, 'the code runs until 24 December');
+  assert.equal(live.document.getElementById('contractor-base').hidden, true, 'plain price hidden while the code runs');
+});
+
 /* ---------- page wiring: offers, lead magnets, bundle ---------- */
 
 test('page: every lead magnet points straight at the free cheat sheet', () => {
   const anchors = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
-  assert.equal(anchors.length, 8, 'one banner per calculator plus the footer');
+  assert.equal(anchors.length, 9, 'one banner per calculator plus the footer');
   anchors.forEach((anchor) => {
     assert.ok(anchor.indexOf('https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet') !== -1, anchor.slice(0, 140));
   });
@@ -675,7 +891,8 @@ const KOFI = {
   p4: 'https://ko-fi.com/s/a383894771',
   p5: 'https://ko-fi.com/s/3c629f5e43',
   p6: 'https://ko-fi.com/s/b771461e87',
-  p7: 'https://ko-fi.com/s/f501ce0b88'
+  p7: 'https://ko-fi.com/s/f501ce0b88',
+  e1: 'https://ko-fi.com/s/e7588d442d'
 };
 
 function koFiAnchors() {
@@ -710,14 +927,14 @@ test('page: the Gumroad-only 2027LAUNCH code is never attached to Ko-fi links', 
 
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 7, 'seven calculator result cards');
+  assert.equal(resultCards.length, 8, 'eight calculator result cards');
   resultCards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</div>'));
     assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'result card ' + (i + 1) + ' has no Ko-fi link');
   });
   const ctaBlocks = HTML.split('<div class="cta-actions">').slice(1);
-  assert.equal(ctaBlocks.length, 7, 'seven calculator CTAs');
+  assert.equal(ctaBlocks.length, 8, 'eight calculator CTAs');
   ctaBlocks.forEach((block, i) => {
     const cta = block.slice(0, block.indexOf('</div>'));
     assert.ok(cta.indexOf('hennak6.gumroad.com/l/') !== -1, 'CTA ' + (i + 1) + ' lost Gumroad');
@@ -737,34 +954,56 @@ test('page: the estate workbook is linked on Gumroad, Payhip and Ko-fi at $19.90
   assert.ok(HTML.indexOf('<span class="offer-base" id="rec-estate-base" hidden>$19.90</span>') !== -1, 'result card plain price');
 });
 
-test('page: all ten recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+test('page: the contractor workbook is linked on Gumroad, Payhip and Ko-fi at $22.90', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/2027-contractor-job-costing-workbook';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad contractor workbook');
+  assert.ok(HTML.indexOf('https://payhip.com/b/DmQLf') !== -1, 'Payhip contractor workbook');
+  assert.ok(HTML.indexOf('https://ko-fi.com/s/e7588d442d') !== -1, 'Ko-fi contractor workbook');
+  assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
+  assert.ok(HTML.indexOf('<s id="rec-contractor-was">$22.90</s> $18.32') !== -1, 'result card launch price');
+  assert.ok(HTML.indexOf('<s id="contractor-strike">$22.90</s> $18.32') !== -1, 'CTA launch price');
+  assert.ok(HTML.indexOf('<s id="recard-contractor-was">$22.90</s> $18.32') !== -1, 'rec card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-contractor-base" hidden>$22.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="contractor-base" hidden>$22.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-contractor-base" hidden>$22.90</span>') !== -1, 'rec card plain price');
+  ['rec-contractor-badge', 'contractor-badge', 'recard-contractor-badge'].forEach((id) => {
+    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
+  });
+});
+
+test('page: all eleven recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
   const cards = HTML.split('<article class="rec-card').slice(1);
-  assert.equal(cards.length, 10, 'ten recommended cards');
+  assert.equal(cards.length, 11, 'eleven recommended cards');
   cards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</article>'));
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
     assert.ok(card.indexOf('hennak6.gumroad.com') !== -1, 'recommended card ' + (i + 1) + ' lost Gumroad');
   });
-  const bundleCard = cards[8];
+  const bundleCard = cards[9];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
-  const samplerCard = cards[9];
+  const samplerCard = cards[10];
   [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
   const estateCard = cards[7];
   assert.ok(estateCard.indexOf('2027 Estate Settlement &amp; Probate Workbook') !== -1, 'estate rec card');
   assert.ok(estateCard.indexOf('https://payhip.com/b/vpZRE') !== -1, 'estate card Payhip link');
   assert.ok(estateCard.indexOf(KOFI.e0) !== -1, 'estate card Ko-fi link');
+  const contractorCard = cards[8];
+  assert.ok(contractorCard.indexOf('2027 Contractor Job Costing &amp; Progress Billing Workbook') !== -1, 'contractor rec card');
+  assert.ok(contractorCard.indexOf('https://hennak6.gumroad.com/l/2027-contractor-job-costing-workbook') !== -1, 'contractor card Gumroad link');
+  assert.ok(contractorCard.indexOf('https://payhip.com/b/DmQLf') !== -1, 'contractor card Payhip link');
+  assert.ok(contractorCard.indexOf(KOFI.e1) !== -1, 'contractor card Ko-fi link');
 });
 
-test('page: all eight lead magnets also offer the free cheat sheet on Ko-fi', () => {
+test('page: all nine lead magnets also offer the free cheat sheet on Ko-fi', () => {
   const leadBlocks = HTML.split('<p class="lead-kofi">').slice(1);
-  assert.equal(leadBlocks.length, 8, 'one Ko-fi cheat sheet line under each of the seven asides and the footer');
+  assert.equal(leadBlocks.length, 9, 'one Ko-fi cheat sheet line under each of the eight asides and the footer');
   leadBlocks.forEach((block) => {
     const line = block.slice(0, block.indexOf('</p>'));
     assert.ok(line.indexOf('href="' + KOFI.k0 + '"') !== -1, 'lead magnet Ko-fi line must point at K0');
     assert.ok(line.indexOf('target="_blank"') !== -1 && line.indexOf('rel="noopener"') !== -1, 'safe new tab');
   });
   const banners = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
-  assert.equal(banners.length, 8, 'Gumroad lead magnet banners unchanged');
+  assert.equal(banners.length, 9, 'Gumroad lead magnet banners unchanged');
 });
 
 test('page: the footer names Ko-fi as a shop and checkout', () => {

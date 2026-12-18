@@ -589,6 +589,92 @@
     return plan;
   }
 
+  /* ---------- contractor bid & job margin ----------
+     The bid as a small contractor builds it, matching the workbook's
+     Estimate Calculator sheet:
+       labor cost   = estimated hours x burdened labor cost rate
+       base cost    = labor + materials + subcontractor + other
+       contingency  = base cost x contingency %
+       direct cost  = base cost + contingency
+       overhead     = direct cost x overhead %
+       total cost   = direct cost + overhead
+       recommended  = total cost / (1 - target margin), rounded up to $5
+       margin       = (bid - total cost) / bid
+     Verdict: margin < 0 Loss; below target Below target; target + 8
+     points or more Strong; otherwise On target. */
+  function contractorPlan(input) {
+    var data = input || {};
+    var hours = clampNumber(data.hours, 0, 10000, 0);
+    var laborRate = clampNumber(data.laborRate, 0, 10000, 0);
+    var materials = clampNumber(data.materials, 0, 1000000000, 0);
+    var subcontractor = clampNumber(data.subcontractor, 0, 1000000000, 0);
+    var other = clampNumber(data.other, 0, 1000000000, 0);
+    var overheadPct = clampNumber(data.overheadPct, 0, 100, 0);
+    var contingencyPct = clampNumber(data.contingencyPct, 0, 100, 0);
+    var targetMarginPct = clampNumber(data.targetMarginPct, 0, 95, 0);
+    var bid = clampNumber(data.bid, 0, 1000000000, 0);
+
+    var laborCost = hours * laborRate;
+    var baseCost = laborCost + materials + subcontractor + other;
+    var contingency = baseCost * contingencyPct / 100;
+    var directCost = baseCost + contingency;
+    var overhead = directCost * overheadPct / 100;
+    var totalCost = directCost + overhead;
+
+    var targetMargin = targetMarginPct / 100;
+    var recommendedBid = null;
+    if (targetMargin < 1) {
+      recommendedBid = Math.ceil(totalCost / (1 - targetMargin) / 5) * 5;
+    }
+    if (recommendedBid === 0) recommendedBid = 0;
+
+    var profit = bid - totalCost;
+    var margin = bid > 0 ? profit / bid : 0;
+    var strongAt = targetMargin + 0.08;
+    var verdict;
+    if (bid <= 0) verdict = 'nobid';
+    else if (margin < 0) verdict = 'loss';
+    else if (margin < targetMargin) verdict = 'below';
+    else if (margin >= strongAt) verdict = 'strong';
+    else verdict = 'ontarget';
+
+    var warnings = [];
+    if (bid > 0 && totalCost > 0 && verdict === 'loss') {
+      warnings.push('bidloss');
+    } else if (bid > 0 && totalCost > 0 && verdict === 'below') {
+      warnings.push('belowtarget');
+    }
+    if (bid <= 0) {
+      warnings.push('nobid');
+    }
+
+    return {
+      valid: true,
+      hours: hours,
+      laborRate: laborRate,
+      materials: materials,
+      subcontractor: subcontractor,
+      other: other,
+      overheadPct: overheadPct,
+      contingencyPct: contingencyPct,
+      targetMarginPct: targetMarginPct,
+      targetMargin: targetMargin,
+      bid: bid,
+      laborCost: laborCost,
+      baseCost: baseCost,
+      contingency: contingency,
+      directCost: directCost,
+      overhead: overhead,
+      totalCost: totalCost,
+      recommendedBid: recommendedBid,
+      profit: profit,
+      margin: margin,
+      strongAt: strongAt,
+      verdict: verdict,
+      warnings: warnings
+    };
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -682,6 +768,7 @@
     sellerPlan: sellerPlan,
     airbnbPlan: airbnbPlan,
     estatePlan: estatePlan,
+    contractorPlan: contractorPlan,
     money: money,
     group: group,
     pct: pct
@@ -722,6 +809,7 @@
     els.tabSvg = el('tab-svg');
     els.tabAirbnb = el('tab-airbnb');
     els.tabEstate = el('tab-estate');
+    els.tabContractor = el('tab-contractor');
     els.panelSubs = el('panel-subs');
     els.panelFree = el('panel-free');
     els.panelFund = el('panel-fund');
@@ -729,6 +817,7 @@
     els.panelSvg = el('panel-svg');
     els.panelAirbnb = el('panel-airbnb');
     els.panelEstate = el('panel-estate');
+    els.panelContractor = el('panel-contractor');
 
     els.presets = el('sub-presets');
     els.rows = el('sub-rows');
@@ -899,6 +988,42 @@
     els.estBeneAmounts = [el('est-b1-out-amount'), el('est-b2-out-amount'), el('est-b3-out-amount'), el('est-b4-out-amount')];
     els.estWarning = el('est-warning');
     els.estLive = el('est-live');
+
+    els.cbHours = el('cb-hours');
+    els.cbRate = el('cb-rate');
+    els.cbMaterials = el('cb-materials');
+    els.cbSub = el('cb-sub');
+    els.cbOther = el('cb-other');
+    els.cbOverhead = el('cb-overhead');
+    els.cbContingency = el('cb-contingency');
+    els.cbMargin = el('cb-margin');
+    els.cbBid = el('cb-bid');
+    els.cbReset = el('cb-reset');
+    els.cbHeadlineLabel = el('cb-headline-label');
+    els.cbHeadline = el('cb-headline');
+    els.cbHeadlineLine = el('cb-headline-line');
+    els.cbLabor = el('cb-labor');
+    els.cbLaborNote = el('cb-labor-note');
+    els.cbBase = el('cb-base');
+    els.cbBaseNote = el('cb-base-note');
+    els.cbOtherCosts = el('cb-other-costs');
+    els.cbOtherCostsNote = el('cb-other-costs-note');
+    els.cbContingencyVal = el('cb-contingency-val');
+    els.cbContingencyNote = el('cb-contingency-note');
+    els.cbOverheadVal = el('cb-overhead-val');
+    els.cbOverheadNote = el('cb-overhead-note');
+    els.cbTotal = el('cb-total');
+    els.cbTotalNote = el('cb-total-note');
+    els.cbRecommended = el('cb-recommended');
+    els.cbRecommendedNote = el('cb-recommended-note');
+    els.cbProfit = el('cb-profit');
+    els.cbProfitNote = el('cb-profit-note');
+    els.cbMarginVal = el('cb-margin-val');
+    els.cbMarginNote = el('cb-margin-note');
+    els.cbVerdict = el('cb-verdict');
+    els.cbVerdictNote = el('cb-verdict-note');
+    els.cbWarning = el('cb-warning');
+    els.cbLive = el('cb-live');
 
     els.svgColor = el('svg-color');
     els.svgColorHex = el('svg-color-hex');
@@ -1710,6 +1835,96 @@
     }
   }
 
+  /* ---------- contractor bid & job margin ---------- */
+
+  function readContractorInputs() {
+    return {
+      hours: els.cbHours ? parseFloat(els.cbHours.value) : 0,
+      laborRate: els.cbRate ? parseFloat(els.cbRate.value) : 0,
+      materials: els.cbMaterials ? parseFloat(els.cbMaterials.value) : 0,
+      subcontractor: els.cbSub ? parseFloat(els.cbSub.value) : 0,
+      other: els.cbOther ? parseFloat(els.cbOther.value) : 0,
+      overheadPct: els.cbOverhead ? parseFloat(els.cbOverhead.value) : 0,
+      contingencyPct: els.cbContingency ? parseFloat(els.cbContingency.value) : 0,
+      targetMarginPct: els.cbMargin ? parseFloat(els.cbMargin.value) : 0,
+      bid: els.cbBid ? parseFloat(els.cbBid.value) : 0
+    };
+  }
+
+  var CONTRACTOR_VERDICT_LABEL = {
+    strong: 'Strong',
+    ontarget: 'On target',
+    below: 'Below target',
+    loss: 'Loss',
+    nobid: 'Enter a bid'
+  };
+
+  /* one decimal is kept even when it is .0, so 26.0% and 25.0% line up */
+  function contractorPct(fraction) {
+    return (fraction * 100).toFixed(1) + '%';
+  }
+
+  function renderContractor() {
+    if (!els.cbHeadline) return;
+    var plan = Calc.contractorPlan(readContractorInputs());
+    var label = CONTRACTOR_VERDICT_LABEL[plan.verdict] || 'On target';
+
+    els.cbHeadlineLabel.textContent = 'Verdict at your bid';
+    els.cbHeadline.textContent = label;
+    if (plan.verdict === 'nobid') {
+      els.cbHeadlineLine.textContent = 'Enter the bid you plan to send — the total cost is ' + money(plan.totalCost, 0) + '.';
+    } else {
+      els.cbHeadlineLine.textContent = money(plan.bid, 0) + ' bid leaves ' + money(plan.profit, 0) +
+        ' profit · ' + contractorPct(plan.margin) + ' margin against a ' + contractorPct(plan.targetMargin) + ' target';
+    }
+
+    els.cbLabor.textContent = money(plan.laborCost, 0);
+    els.cbLaborNote.textContent = group(plan.hours) + ' hrs × ' + money(plan.laborRate, 2).replace('.00', '') + ' burdened rate';
+    els.cbBase.textContent = money(plan.baseCost, 0);
+    els.cbBaseNote.textContent = 'Labor ' + money(plan.laborCost, 0) + ' + materials ' + money(plan.materials, 0) +
+      ' + subs ' + money(plan.subcontractor, 0) + ' + other ' + money(plan.other, 0);
+    els.cbOtherCosts.textContent = money(plan.materials + plan.subcontractor + plan.other, 0);
+    els.cbOtherCostsNote.textContent = 'Materials ' + money(plan.materials, 0) + ' · subs ' + money(plan.subcontractor, 0) +
+      ' · other ' + money(plan.other, 0);
+    els.cbContingencyVal.textContent = money(plan.contingency, 0);
+    els.cbContingencyNote.textContent = pct(plan.contingencyPct / 100, 1) + ' of ' + money(plan.baseCost, 0) + ' base cost';
+    els.cbOverheadVal.textContent = money(plan.overhead, 0);
+    els.cbOverheadNote.textContent = pct(plan.overheadPct / 100, 1) + ' of ' + money(plan.directCost, 0) + ' direct cost';
+    els.cbTotal.textContent = money(plan.totalCost, 0);
+    els.cbTotalNote.textContent = 'Direct cost ' + money(plan.directCost, 0) + ' + overhead ' + money(plan.overhead, 0);
+    els.cbRecommended.textContent = plan.recommendedBid === null ? '—' : money(plan.recommendedBid, 0);
+    els.cbRecommendedNote.textContent = 'Total cost ÷ (1 − ' + contractorPct(plan.targetMargin) + ' target), rounded up to $5';
+    els.cbProfit.textContent = money(plan.profit, 0);
+    els.cbProfitNote.textContent = plan.bid > 0
+      ? money(plan.bid, 0) + ' bid − ' + money(plan.totalCost, 0) + ' total cost'
+      : 'Enter a bid to see the profit';
+    els.cbMarginVal.textContent = plan.bid > 0 ? contractorPct(plan.margin) : '—';
+    els.cbMarginNote.textContent = contractorPct(plan.targetMargin) + ' target · Strong from ' + contractorPct(plan.strongAt);
+    els.cbVerdict.textContent = label;
+    els.cbVerdictNote.textContent = 'Strong ≥ target + 8 · On target ≥ target · Below target ≥ 0 · Loss < 0';
+
+    if (els.cbWarning) {
+      if (plan.verdict === 'loss') {
+        els.cbWarning.hidden = false;
+        els.cbWarning.textContent = 'This bid loses ' + money(-plan.profit, 0) + '. Total cost is ' + money(plan.totalCost, 0) +
+          ' — the recommended bid at a ' + contractorPct(plan.targetMargin) + ' margin is ' + money(plan.recommendedBid, 0) + '.';
+      } else if (plan.verdict === 'below') {
+        els.cbWarning.hidden = false;
+        els.cbWarning.textContent = 'This bid leaves ' + money(plan.profit, 0) + ' (' + contractorPct(plan.margin) + '), ' +
+          contractorPct(plan.targetMargin - plan.margin) + ' short of your ' + contractorPct(plan.targetMargin) + ' target. The recommended bid is ' +
+          money(plan.recommendedBid, 0) + '.';
+      } else {
+        els.cbWarning.hidden = true;
+        els.cbWarning.textContent = '';
+      }
+    }
+
+    if (els.cbLive) {
+      els.cbLive.textContent = label + '. Total cost ' + money(plan.totalCost, 0) + ', recommended bid ' +
+        (plan.recommendedBid === null ? '—' : money(plan.recommendedBid, 0)) + ', profit at your bid ' + money(plan.profit, 0) + '.';
+    }
+  }
+
   /* ---------- SVG icon colorizer ---------- */
 
   var svgState = { color: '#1f2933', stroke: 1.75, size: 32, selected: 'home' };
@@ -1936,9 +2151,9 @@
 
   /* ---------- tabs ---------- */
 
-  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb', 'estate'];
-  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit', estate: '#estate-distribution' };
-  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit', estate: 'estate-distribution' };
+  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb', 'estate', 'contractor'];
+  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit', estate: '#estate-distribution', contractor: '#contractor-bid' };
+  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit', estate: 'estate-distribution', contractor: 'contractor-bid' };
   /* Every spelling a shared link might use for a tool, mapped to its tab.
      Used for both the ?tool= query parameter and the #hash deep links. */
   var TOOL_ALIASES = {
@@ -1962,7 +2177,13 @@
     'estate-probate': 'estate', 'estate-settlement': 'estate', 'estate-split': 'estate',
     'estate-calculator': 'estate', 'probate': 'estate', 'probate-calculator': 'estate',
     'probate-distribution': 'estate', 'inheritance': 'estate', 'inheritance-calculator': 'estate',
-    'inheritance-distribution': 'estate', 'distribution': 'estate'
+    'inheritance-distribution': 'estate', 'distribution': 'estate',
+    'contractor': 'contractor', 'contractor-bid': 'contractor', 'contractor-bid-calculator': 'contractor',
+    'contractor-calculator': 'contractor', 'contractor-margin': 'contractor', 'contractor-margin-calculator': 'contractor',
+    'job-costing': 'contractor', 'job-costing-calculator': 'contractor', 'job-margin': 'contractor',
+    'job-margin-calculator': 'contractor', 'bid': 'contractor', 'bid-calculator': 'contractor',
+    'handyman': 'contractor', 'handyman-bid': 'contractor', 'handyman-bid-calculator': 'contractor',
+    'construction-bid': 'contractor', 'estimate-calculator': 'contractor'
   };
 
   function tabFromValue(value) {
@@ -2002,11 +2223,11 @@
   }
 
   function tabElements() {
-    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb, els.tabEstate];
+    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb, els.tabEstate, els.tabContractor];
   }
 
   function panelElements() {
-    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb, els.panelEstate];
+    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb, els.panelEstate, els.panelContractor];
   }
 
   function selectTab(name, moveFocus) {
@@ -2112,7 +2333,10 @@
     { badge: 'recard-svg-badge', promo: 'recard-svg-promo', base: 'recard-svg-base', strike: 'recard-svg-was' },
     { badge: 'rec-estate-badge', promo: 'rec-estate-promo', base: 'rec-estate-base', strike: 'rec-estate-was' },
     { badge: 'estate-badge', promo: 'estate-promo', base: 'estate-base', strike: 'estate-strike' },
-    { badge: 'recard-estate-badge', promo: 'recard-estate-promo', base: 'recard-estate-base', strike: 'recard-estate-was' }
+    { badge: 'recard-estate-badge', promo: 'recard-estate-promo', base: 'recard-estate-base', strike: 'recard-estate-was' },
+    { badge: 'rec-contractor-badge', promo: 'rec-contractor-promo', base: 'rec-contractor-base', strike: 'rec-contractor-was' },
+    { badge: 'contractor-badge', promo: 'contractor-promo', base: 'contractor-base', strike: 'contractor-strike' },
+    { badge: 'recard-contractor-badge', promo: 'recard-contractor-promo', base: 'recard-contractor-base', strike: 'recard-contractor-was' }
   ];
 
   function expireLaunchOffer() {
@@ -2288,6 +2512,26 @@
       });
     }
     renderEstate();
+
+    [els.cbHours, els.cbRate, els.cbMaterials, els.cbSub, els.cbOther,
+      els.cbOverhead, els.cbContingency, els.cbMargin, els.cbBid].forEach(function (input) {
+      if (input) input.addEventListener('input', renderContractor);
+    });
+    if (els.cbReset) {
+      els.cbReset.addEventListener('click', function () {
+        els.cbHours.value = '40';
+        els.cbRate.value = '32';
+        els.cbMaterials.value = '900';
+        els.cbSub.value = '500';
+        els.cbOther.value = '150';
+        els.cbOverhead.value = '12';
+        els.cbContingency.value = '5';
+        els.cbMargin.value = '25';
+        els.cbBid.value = '4500';
+        renderContractor();
+      });
+    }
+    renderContractor();
 
     if (els.svgColor) {
       els.svgColor.addEventListener('input', function () {
