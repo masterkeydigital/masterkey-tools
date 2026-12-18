@@ -399,6 +399,115 @@ test('경비율 추계로 바꾸면 실제 경비 대신 법정 경비율', () =
   near(rate.combined.rentIncome, 6000000);
 });
 
+/* ---------- 1인샵 시술 원가·시간당 공헌이익 ---------- */
+
+function beauty(overrides) {
+  return KRCalc.beauty(Object.assign({
+    price: 45000,
+    minutes: 60,
+    material: 4700,
+    cardRate: 2.2,
+    incentiveRate: 10,
+    hourlyTarget: 25000,
+    targetMargin: 25,
+    priceIncludesVat: true
+  }, overrides || {}));
+}
+
+test('뷰티 기본 예시: 순매출 40,909원, 변동비 9,781원, 공헌이익 31,128원', () => {
+  const r = beauty();
+  assert.equal(r.supply, 40909);
+  assert.equal(r.payment, 45000);
+  assert.equal(r.cardFee, 990);
+  assert.equal(r.incentive, 4091);
+  assert.equal(r.variableCost, 9781);
+  assert.equal(r.contribution, 31128);
+  approx(r.contributionRate, 31128 / 40909, 1e-9, 'contributionRate');
+  assert.equal(r.hourly, 31128);
+  assert.equal(r.verdict, '양호');
+  assert.equal(r.recommendedPrice, 52300);
+  assert.equal(r.gap, 7300);
+  assert.deepEqual(r.warnings, []);
+});
+
+test('뷰티: 원장 직접 시술(인센티브 0%)이면 권장 정가가 45,100원', () => {
+  const r = beauty({ incentiveRate: 0 });
+  assert.equal(r.incentive, 0);
+  assert.equal(r.variableCost, 5690);
+  assert.equal(r.contribution, 35219);
+  assert.equal(r.hourly, 35219);
+  assert.equal(r.verdict, '양호');
+  assert.equal(r.recommendedPrice, 45100);
+  assert.equal(r.gap, 100);
+});
+
+test('뷰티: 판정은 시간당 공헌이익 4.5만·3만·2만원 기준', () => {
+  assert.equal(beauty({ price: 90000 }).verdict, '추천');
+  assert.equal(beauty({ price: 60000 }).verdict, '양호');
+  assert.equal(beauty({ price: 35000 }).verdict, '주의');
+  assert.equal(beauty({ price: 8000, minutes: 20, material: 1000, incentiveRate: 0 }).verdict, '적자');
+});
+
+test('뷰티: 90분 시술은 시간당으로 나눠 계산한다', () => {
+  const r = beauty({ minutes: 90 });
+  assert.equal(r.hourly, Math.round(31128 / 1.5));
+  assert.equal(r.verdict, '주의');
+  assert.equal(r.hours, 1.5);
+});
+
+test('뷰티: 재료비가 순매출을 넘으면 손해 경고', () => {
+  const r = beauty({ price: 10000, material: 9000 });
+  assert.ok(r.contribution < 0, 'contribution=' + r.contribution);
+  assert.equal(r.verdict, '적자');
+  assert.ok(r.warnings.some((w) => w.includes('손해')));
+});
+
+test('뷰티: 시간당 2만원 미만이면 적자 안내', () => {
+  const r = beauty({ price: 8000, minutes: 20, material: 1000, incentiveRate: 0 });
+  assert.ok(r.hourly < 20000);
+  assert.ok(r.warnings.some((w) => w.includes('2만원 미만')));
+});
+
+test('뷰티: 부가세 별도면 정가가 곧 순매출이고 카드수수료는 결제액(×1.1) 기준', () => {
+  const r = beauty({ price: 45000, priceIncludesVat: false });
+  assert.equal(r.supply, 45000);
+  assert.equal(r.payment, 49500);
+  assert.equal(r.cardFee, Math.round(49500 * 0.022));
+  assert.ok(r.contribution > beauty().contribution);
+});
+
+test('뷰티: 목표 마진이 너무 높으면 권장 정가가 없다', () => {
+  const r = beauty({ targetMargin: 95 });
+  assert.equal(r.recommendedPrice, null);
+  assert.equal(r.gap, null);
+  assert.ok(r.warnings.some((w) => w.includes('만들 수 없습니다')));
+});
+
+test('뷰티: 정가 0이면 입력 안내', () => {
+  const r = beauty({ price: 0 });
+  assert.equal(r.supply, 0);
+  assert.equal(r.verdict, '적자');
+  assert.ok(r.warnings.some((w) => w.includes('정가를 입력하세요')));
+});
+
+test('뷰티: 권장 정가는 100원 단위로 올림', () => {
+  const r = beauty({ price: 40000 });
+  assert.equal(r.recommendedPrice % 100, 0);
+  const check = beauty({ price: r.recommendedPrice });
+  assert.ok(check.contribution / check.hours >= 25000, '시간당 ' + check.hourly);
+});
+
+test('뷰티: 입력값은 범위로 막는다', () => {
+  const r = KRCalc.beauty({ price: -100, minutes: 0, material: -5, cardRate: 99, incentiveRate: 200, hourlyTarget: -1, targetMargin: 150 });
+  assert.equal(r.price, 0);
+  assert.equal(r.minutes, 1);
+  assert.equal(r.material, 0);
+  assert.equal(r.cardRate, 0.3);
+  assert.equal(r.incentiveRate, 1);
+  assert.equal(r.hourlyTarget, 0);
+  assert.equal(r.targetMargin, 0.95);
+});
+
 /* ---------- 표시 도우미 ---------- */
 
 test('won: 천 단위 쉼표와 원', () => {
@@ -518,6 +627,47 @@ test('임의 입력 200건: 분리과세·종합과세 합계가 구성 요소�
     } else {
       assert.equal(r.better, 'combined');
       assert.equal(r.saving, 0);
+    }
+  }
+});
+
+test('임의 입력 200건: 뷰티 공헌이익과 시간당 공헌이익이 구성 요소와 맞는다', () => {
+  for (let i = 0; i < 200; i++) {
+    const price = Math.round(rand() * 200000);
+    const minutes = 10 + Math.floor(rand() * 180);
+    const material = Math.round(rand() * price);
+    const r = KRCalc.beauty({
+      price,
+      minutes,
+      material,
+      cardRate: Math.round(rand() * 500) / 100,
+      incentiveRate: Math.round(rand() * 40),
+      hourlyTarget: Math.round(rand() * 60000),
+      targetMargin: Math.round(rand() * 80),
+      priceIncludesVat: rand() > 0.3
+    });
+    assert.ok(Math.abs(r.supply - (r.priceIncludesVat ? Math.round(r.price / 1.1) : r.price)) < 1e-9, 'supply');
+    assert.ok(Math.abs(r.variableCost - (r.material + r.cardFee + r.incentive)) < 1e-9, 'variable');
+    assert.ok(Math.abs(r.contribution - (r.supply - r.variableCost)) < 1e-9, 'contribution');
+    assert.ok(Math.abs(r.hourly - Math.round(r.contribution / (r.minutes / 60))) < 1e-9, 'hourly');
+    assert.ok(['추천', '양호', '주의', '적자'].indexOf(r.verdict) !== -1, 'verdict');
+    if (r.recommendedPrice !== null) {
+      assert.equal(r.recommendedPrice % 100, 0, '100원 단위');
+      const check = KRCalc.beauty({
+        price: r.recommendedPrice,
+        minutes,
+        material,
+        cardRate: r.cardRate * 100,
+        incentiveRate: r.incentiveRate * 100,
+        hourlyTarget: r.hourlyTarget,
+        targetMargin: r.targetMargin * 100,
+        priceIncludesVat: r.priceIncludesVat
+      });
+      const marginAfterTime = check.supply > 0
+        ? (check.supply - check.material - check.cardFee - check.incentive - check.hours * check.hourlyTarget) / check.supply
+        : 0;
+      /* 원 단위 반올림 때문에 목표 마진에 0.01%포인트 안쪽으로 못 미칠 수 있다 */
+      if (check.supply > 0) assert.ok(marginAfterTime >= check.targetMargin - 1e-4, '권장 정가 마진 ' + marginAfterTime);
     }
   }
 });

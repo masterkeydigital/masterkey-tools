@@ -54,7 +54,7 @@ test('모든 입력 칸에 label이 연결되어 있다', () => {
 });
 
 test('탭과 패널의 aria 연결이 맞는다', () => {
-  for (const key of ['tax', 'seller', 'landlord']) {
+  for (const key of ['tax', 'seller', 'landlord', 'beauty']) {
     const tab = new RegExp('<button[^>]*id="tab-' + key + '"[^>]*aria-controls="panel-' + key + '"');
     assert.ok(tab.test(HTML), 'tab-' + key);
     const panel = new RegExp('<section[^>]*id="panel-' + key + '"[^>]*aria-labelledby="tab-' + key + '"');
@@ -121,7 +121,7 @@ test('FAQ 화면 문구와 FAQPage 스키마가 글자까지 같다', () => {
   });
 });
 
-test('다섯 상품과 스토어 링크가 모두 들어 있다', () => {
+test('여섯 상품과 스토어 링크가 모두 들어 있다', () => {
   const links = attrAll(HTML, 'href');
   const products = [
     'https://www.latpeed.com/products/73lbv',
@@ -129,6 +129,7 @@ test('다섯 상품과 스토어 링크가 모두 들어 있다', () => {
     'https://www.latpeed.com/products/k7WOc',
     'https://www.latpeed.com/products/r5sx-',
     'https://www.latpeed.com/products/VGqp_',
+    'https://www.latpeed.com/products/oaNQj',
     'https://www.latpeed.com/stores/1vTgD'
   ];
   for (const link of products) {
@@ -142,6 +143,8 @@ test('가격 표기가 실제 판매가와 같다', () => {
   assert.ok(body.includes('16,900원'));
   assert.ok(body.includes('9,900원'));
   assert.ok(body.includes('19,900원'));
+  assert.ok(body.includes('21,900원'));
+  assert.ok(body.includes('27,900원'));
   assert.ok(!body.includes('11,900원') || body.includes('원가 11,900원'));
 });
 
@@ -178,7 +181,7 @@ test('모바일 뷰포트와 테마 색이 있다', () => {
 });
 
 test('결과 영역은 스크린리더 알림을 가진다', () => {
-  for (const id of ['tax-live', 'seller-live', 'rent-live']) {
+  for (const id of ['tax-live', 'seller-live', 'rent-live', 'beauty-live']) {
     const pattern = new RegExp('aria-live="polite" id="' + id + '"');
     assert.ok(pattern.test(HTML), id);
   }
@@ -190,6 +193,10 @@ test('기본 예시 값이 HTML과 app.js 리셋에서 같다', () => {
   assert.ok(HTML.includes('id="tax-expense-rate" type="number" min="0" max="100" step="1" inputmode="decimal" value="70"'));
   assert.equal(APP.match(/'rent-other': '(\d+)'/)[1], '20000000');
   assert.ok(HTML.includes('id="rent-other" type="number" min="0" max="10000000000" step="1000000" inputmode="numeric" value="20000000"'));
+  assert.equal(APP.match(/'beauty-price': '(\d+)'/)[1], '45000');
+  assert.equal(APP.match(/'beauty-minutes': '(\d+)'/)[1], '60');
+  assert.ok(HTML.includes('id="beauty-price" type="number" min="0" max="100000000" step="1000" inputmode="numeric" value="45000"'));
+  assert.ok(HTML.includes('id="beauty-minutes" type="number" min="1" max="600" step="5" inputmode="numeric" value="60"'));
 });
 
 module.exports = true;

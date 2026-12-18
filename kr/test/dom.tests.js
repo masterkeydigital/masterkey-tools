@@ -26,6 +26,7 @@ test('첫 탭은 부가세·3.3%이고 결과가 바로 계산된다', () => {
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
   assert.equal(page.document.getElementById('panel-seller').hidden, true);
   assert.equal(page.document.getElementById('panel-landlord').hidden, true);
+  assert.equal(page.document.getElementById('panel-beauty').hidden, true);
   assert.equal(text(page, 'tax-headline'), '환급 643,500원');
   assert.ok(text(page, 'tax-headline-sub').includes('기납부 1,980,000원'));
   assert.ok(text(page, 'tax-headline-sub').includes('예상 종소세 1,336,500원'));
@@ -93,8 +94,13 @@ test('키보드 화살표로 탭을 옮긴다', () => {
   assert.equal(page.document.getElementById('panel-landlord').hidden, false);
   assert.equal(page.document.getElementById('tab-landlord').getAttribute('aria-selected'), 'true');
   page.document.getElementById('tab-landlord').dispatchKey('ArrowRight');
+  assert.equal(page.document.getElementById('panel-beauty').hidden, false);
+  assert.equal(page.document.getElementById('tab-beauty').getAttribute('aria-selected'), 'true');
+  page.document.getElementById('tab-beauty').dispatchKey('ArrowRight');
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
-  page.document.getElementById('tab-landlord').dispatchKey('Home');
+  page.document.getElementById('tab-beauty').dispatchKey('End');
+  assert.equal(page.document.getElementById('panel-beauty').hidden, false);
+  page.document.getElementById('tab-beauty').dispatchKey('Home');
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
 });
 
@@ -169,6 +175,98 @@ test('등록 주택으로 바꾸면 경비율과 공제가 바뀐다', () => {
   assert.equal(text(page, 'rent-split-exp'), '8,640,000원');
   assert.equal(text(page, 'rent-split-allow'), '4,000,000원');
   page.document.getElementById('rent-reset').dispatch('click');
+});
+
+/* ---------- 1인샵 뷰티 ---------- */
+
+test('뷰티 기본 예시: 시간당 공헌이익 31,128원, 판정 양호, 권장 정가 52,300원', () => {
+  page.document.getElementById('tab-beauty').dispatch('click');
+  assert.equal(text(page, 'beauty-hourly'), '31,128원');
+  assert.equal(text(page, 'beauty-hourly-sub'), '60분 시술 · 1회 공헌이익 31,128원 · 공헌이익률 76.1%');
+  assert.equal(text(page, 'beauty-verdict'), '양호');
+  assert.ok(page.document.getElementById('beauty-verdict').className.includes('is-ok'));
+  assert.equal(text(page, 'beauty-price-val'), '45,000원');
+  assert.equal(text(page, 'beauty-price-note'), '부가세 포함 · 고객 결제액');
+  assert.equal(text(page, 'beauty-supply'), '40,909원');
+  assert.equal(text(page, 'beauty-supply-note'), '45,000원 ÷ 1.1');
+  assert.equal(text(page, 'beauty-material-val'), '4,700원');
+  assert.equal(text(page, 'beauty-card-val'), '990원');
+  assert.equal(text(page, 'beauty-card-note'), '결제액의 2.2%');
+  assert.equal(text(page, 'beauty-incentive'), '4,091원');
+  assert.equal(text(page, 'beauty-incentive-note'), '순매출의 10% · 원장 1인샵이면 0%');
+  assert.equal(text(page, 'beauty-variable'), '9,781원');
+  assert.equal(text(page, 'beauty-variable-note'), '재료 4,700원 + 카드 990원 + 인센티브 4,091원');
+  assert.equal(text(page, 'beauty-contribution'), '31,128원');
+  assert.equal(text(page, 'beauty-contribution-note'), '공헌이익률 76.1%');
+  assert.equal(text(page, 'beauty-recommended'), '52,300원');
+  assert.equal(text(page, 'beauty-recommended-note'), '목표 마진 25% 기준 · 지금보다 7,300원 높음');
+  assert.equal(page.document.getElementById('beauty-notes').hidden, true);
+});
+
+test('뷰티: 인센티브를 0%로 두면 원장 기준으로 다시 계산한다', () => {
+  setValue(page, 'beauty-incentive-rate', 0);
+  assert.equal(text(page, 'beauty-incentive'), '0원');
+  assert.equal(text(page, 'beauty-variable'), '5,690원');
+  assert.equal(text(page, 'beauty-contribution'), '35,219원');
+  assert.equal(text(page, 'beauty-hourly'), '35,219원');
+  assert.equal(text(page, 'beauty-verdict'), '양호');
+  assert.equal(text(page, 'beauty-recommended'), '45,100원');
+  assert.equal(text(page, 'beauty-recommended-note'), '목표 마진 25% 기준 · 지금보다 100원 높음');
+});
+
+test('뷰티: 시간과 가격을 바꾸면 판정과 배지 색이 따라온다', () => {
+  page.document.getElementById('beauty-reset').dispatch('click');
+  setValue(page, 'beauty-minutes', 90);
+  assert.equal(text(page, 'beauty-hourly'), '20,752원');
+  assert.equal(text(page, 'beauty-verdict'), '주의');
+  assert.ok(page.document.getElementById('beauty-verdict').className.includes('is-warn'));
+  setValue(page, 'beauty-price', 90000);
+  setValue(page, 'beauty-minutes', 60);
+  assert.equal(text(page, 'beauty-verdict'), '추천');
+  assert.ok(page.document.getElementById('beauty-verdict').className.includes('is-good'));
+  setValue(page, 'beauty-price', 45000);
+  setValue(page, 'beauty-incentive-rate', 10);
+  assert.equal(text(page, 'beauty-verdict'), '양호');
+});
+
+test('뷰티: 재료비가 순매출을 넘으면 경고를 띄운다', () => {
+  setValue(page, 'beauty-price', 10000);
+  setValue(page, 'beauty-material', 9000);
+  assert.equal(text(page, 'beauty-verdict'), '적자');
+  assert.ok(page.document.getElementById('beauty-verdict').className.includes('is-bad'));
+  assert.equal(page.document.getElementById('beauty-notes').hidden, false);
+  assert.ok(text(page, 'beauty-notes').includes('손해'), text(page, 'beauty-notes'));
+  page.document.getElementById('beauty-reset').dispatch('click');
+  assert.equal(page.document.getElementById('beauty-price').value, '45000');
+  assert.equal(page.document.getElementById('beauty-material').value, '4700');
+  assert.equal(page.document.getElementById('beauty-notes').hidden, true);
+  assert.equal(text(page, 'beauty-hourly'), '31,128원');
+});
+
+test('뷰티: 부가세 별도로 바꾸면 순매출이 정가가 된다', () => {
+  setValue(page, 'beauty-vat', 'exclude', 'change');
+  assert.equal(text(page, 'beauty-supply'), '45,000원');
+  assert.equal(text(page, 'beauty-supply-note'), '부가세 별도라 정가가 곧 순매출');
+  assert.equal(text(page, 'beauty-card-val'), '1,089원');
+  page.document.getElementById('beauty-reset').dispatch('click');
+  assert.equal(text(page, 'beauty-supply'), '40,909원');
+});
+
+test('뷰티: 정가를 비우면 입력 안내가 뜬다', () => {
+  setValue(page, 'beauty-price', 0);
+  assert.equal(text(page, 'beauty-hourly'), '정가를 입력하세요');
+  assert.equal(text(page, 'beauty-verdict'), '–');
+  page.document.getElementById('beauty-reset').dispatch('click');
+  assert.equal(text(page, 'beauty-hourly'), '31,128원');
+});
+
+test('뷰티: 목표 마진이 너무 높으면 권장 정가 대신 경고', () => {
+  setValue(page, 'beauty-margin', 95);
+  assert.equal(text(page, 'beauty-recommended'), '–');
+  assert.equal(text(page, 'beauty-recommended-note'), '목표 마진을 만들 수 없는 구조');
+  assert.ok(text(page, 'beauty-notes').includes('만들 수 없습니다'));
+  page.document.getElementById('beauty-reset').dispatch('click');
+  assert.equal(text(page, 'beauty-recommended'), '52,300원');
 });
 
 /* ---------- 계산 노출 ---------- */

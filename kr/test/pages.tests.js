@@ -1,4 +1,4 @@
-/* 전용 페이지 QA: /kr/tax/ · /kr/seller/ · /kr/landlord/
+/* 전용 페이지 QA: /kr/tax/ · /kr/seller/ · /kr/landlord/ · /kr/beauty/
    - 허브(kr/index.html)의 패널과 같은 마크업을 쓰는지
    - 페이지마다 고유한 title·description·canonical·JSON-LD를 가지는지
    - 실제 계산이 그 페이지에서도 도는지
@@ -39,6 +39,14 @@ const PAGES = [
     product: 'https://www.latpeed.com/products/k7WOc',
     headline: '분리과세',
     word: '분리과세'
+  },
+  {
+    dir: 'beauty',
+    key: 'beauty',
+    url: ORIGIN + '/kr/beauty/',
+    product: 'https://www.latpeed.com/products/oaNQj',
+    headline: '31,128원',
+    word: '시간당'
   }
 ];
 
@@ -91,7 +99,7 @@ for (const page of PAGES) {
   docs[page.key] = read(path.join(ROOT, page.dir, 'index.html'));
 }
 
-test('전용 페이지 세 개가 모두 있다', () => {
+test('전용 페이지 네 개가 모두 있다', () => {
   for (const page of PAGES) {
     assert.ok(docs[page.key].length > 4000, page.dir);
   }
@@ -117,6 +125,27 @@ test('셀러 페이지와 허브 셀러 탭에 구매대행·위탁판매 장부
   assert.ok(/<p class="cta-links">[\s\S]*?VGqp_[\s\S]*?<\/p>/.test(page), 'cta links include the new ledger');
   const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
   assert.ok(count >= 4, 'seller page VGqp_ links: ' + count);
+});
+
+test('/kr/beauty/ 페이지와 허브 4번 탭에 1인샵 장부 카드와 래피드 링크가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'beauty.html'));
+  const page = docs.beauty;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/oaNQj';
+  assert.ok(page.includes('href="' + link + '"'), 'beauty page link');
+  assert.ok(template.includes('href="' + link + '"'), 'beauty template footer link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub beauty panel link');
+  assert.ok(page.includes('2027 1인샵 예약·원가·인센티브·부가세 통합 장부 (엑셀 12시트)'), 'beauty card title');
+  assert.ok(hub.includes('2027 1인샵 예약·원가·인센티브·부가세 통합 장부 (엑셀 12시트)'), 'hub beauty card title');
+  assert.ok(page.includes('21,900원'), 'open price');
+  assert.ok(page.includes('27,900원'), 'list price');
+  assert.ok(/<p class="cta-links">[\s\S]*?oaNQj|[\s\S]*?oaNQj[\s\S]*?<\/p>/.test(page), 'beauty cta');
+  assert.ok(/class="result-rec"[\s\S]*?oaNQj/.test(page), 'result card link');
+  const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+  assert.ok(count >= 4, 'beauty page oaNQj links: ' + count);
+  assert.ok(hub.includes('id="panel-beauty"'), 'hub beauty panel');
+  assert.ok(hub.includes('id="tab-beauty"'), 'hub beauty tab');
+  assert.ok(hub.includes('href="beauty/"'), 'hub beauty card link');
 });
 
 test('허브 패널과 전용 페이지 패널이 같은 마크업이다', () => {
@@ -264,7 +293,8 @@ test('CSS 가 전용 페이지의 클래스를 모두 정의한다', () => {
 test('전용 페이지에서도 기본 예시 결과가 계산된다', () => {
   for (const page of PAGES) {
     const dom = createFrom(docs[page.key], '');
-    const headlineId = page.key === 'tax' ? 'tax-headline' : page.key === 'seller' ? 'seller-headline' : 'rent-headline';
+    const headlineIds = { tax: 'tax-headline', seller: 'seller-headline', landlord: 'rent-headline', beauty: 'beauty-hourly' };
+    const headlineId = headlineIds[page.key];
     assert.equal(dom.document.getElementById(headlineId).textContent, page.headline, page.key + ' 결과');
   }
 });
@@ -274,13 +304,13 @@ test('전용 페이지에는 탭이 없고 자기 패널만 보인다', () => {
     const html = docs[page.key];
     assert.ok(!/id="tabs"/.test(html), page.key + ' 탭 목록');
     assert.ok(!/role="tabpanel"/.test(html), page.key + ' tabpanel 역할');
-    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord)"/g)].map((m) => m[1]);
+    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord|beauty)"/g)].map((m) => m[1]);
     assert.deepEqual(panels, [page.key], page.key + ' 패널');
     assert.ok(!/class="panel panel-standalone" id="panel-[a-z]+"[^>]*\shidden/.test(html), page.key + ' hidden 패널');
   }
 });
 
-test('sitemap.xml 이 세 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
+test('sitemap.xml 이 네 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
   const locs = attrAll(SITEMAP, 'loc').concat([...SITEMAP.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
   const unique = [...new Set(locs)];
   for (const page of PAGES) {
@@ -295,7 +325,7 @@ test('sitemap.xml 이 세 전용 주소를 담고 ?tool= 쿼리는 싣지 않는
   assert.ok(SITEMAP.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
 });
 
-test('허브가 세 전용 페이지로 가는 링크를 제공한다', () => {
+test('허브가 네 전용 페이지로 가는 링크를 제공한다', () => {
   const hrefs = attrAll(HUB_HTML, 'href');
   for (const page of PAGES) {
     assert.ok(hrefs.includes(page.dir + '/'), '허브 → ' + page.dir);

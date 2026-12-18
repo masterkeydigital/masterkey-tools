@@ -299,6 +299,61 @@ def main():
         if seller_text.count('class="result-rec"') != 2:
             errors.append("the /kr/seller/ page should carry two result-rec cards")
 
+    # contractor bid & job margin calculator (tab 8)
+    contractor_ids = [
+        "tab-contractor", "panel-contractor",
+        "cb-hours", "cb-rate", "cb-materials", "cb-sub", "cb-other",
+        "cb-overhead", "cb-contingency", "cb-margin", "cb-bid", "cb-reset",
+        "cb-headline-label", "cb-headline", "cb-headline-line",
+        "cb-labor", "cb-labor-note", "cb-other-costs", "cb-other-costs-note",
+        "cb-base", "cb-base-note", "cb-contingency-val", "cb-contingency-note",
+        "cb-overhead-val", "cb-overhead-note", "cb-total", "cb-total-note",
+        "cb-recommended", "cb-recommended-note", "cb-profit", "cb-profit-note",
+        "cb-margin-val", "cb-margin-note", "cb-verdict", "cb-verdict-note",
+        "cb-warning", "cb-live",
+    ]
+    for target in contractor_ids:
+        if target not in ids:
+            errors.append(f"contractor calculator missing id: {target}")
+
+    # the contractor workbook is linked on Gumroad, Payhip and Ko-fi
+    for url in (
+        "https://hennak6.gumroad.com/l/2027-contractor-job-costing-workbook",
+        "https://payhip.com/b/DmQLf",
+        "https://ko-fi.com/s/e7588d442d",
+    ):
+        if url not in raw:
+            errors.append(f"contractor workbook link missing: {url}")
+
+    # Korean beauty calculator: hub panel, dedicated /kr/beauty/ page and the Latpeed product
+    kr_beauty = ROOT / "kr" / "beauty" / "index.html"
+    kr_beauty_template = ROOT / "kr" / "build" / "pages" / "beauty.html"
+    if not kr_beauty.exists():
+        errors.append("missing Korean page: kr/beauty/index.html")
+    else:
+        beauty_text = kr_beauty.read_text(encoding="utf-8")
+        if beauty_text.count("https://www.latpeed.com/products/oaNQj") < 4:
+            errors.append("the /kr/beauty/ page should link oaNQj in the result card, CTA and footer")
+        if "1인샵 시술 원가·시간당 이익 계산기" not in beauty_text:
+            errors.append("the /kr/beauty/ page is missing its title")
+    if not kr_beauty_template.exists():
+        errors.append("missing Korean template: kr/build/pages/beauty.html")
+    for path in (kr_hub, kr_seller):
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "https://www.latpeed.com/products/oaNQj" not in text:
+            errors.append(f"missing oaNQj product link in {path.relative_to(ROOT)}")
+    if kr_hub.exists():
+        hub_text = kr_hub.read_text(encoding="utf-8")
+        for marker in ('id="panel-beauty"', 'id="tab-beauty"', 'href="beauty/"', "1인샵 시술 원가·시간당 이익 계산기"):
+            if marker not in hub_text:
+                errors.append(f"Korean hub missing beauty marker: {marker}")
+    for key in ("tax", "seller", "landlord"):
+        page_path = ROOT / "kr" / key / "index.html"
+        if page_path.exists() and 'href="../beauty/"' not in page_path.read_text(encoding="utf-8"):
+            errors.append(f"/kr/{key}/ should link the beauty calculator")
+
     print(f"ids: {len(ids)}, classes in HTML: {len(html_classes)}, CSS selectors: {len(css)}")
     print(f"headings: {len(parser.headings)}, images: {len(parser.imgs)}, links: {len(parser.links)}, inputs: {len(parser.inputs)}")
     print(f"title: {title} ({len(title)} chars)")

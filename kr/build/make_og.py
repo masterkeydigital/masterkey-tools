@@ -41,11 +41,11 @@ def main():
     # 위쪽 세이지 띠
     d.rectangle([0, 0, W, 6], fill=SAGE_DEEP)
 
-    # 오른쪽 위 큰 숫자 3 (장식)
+    # 오른쪽 위 큰 숫자 4 (장식)
     big = font(SERIF, 420)
-    d.text((905, 70), "3", font=big, fill=(255, 253, 248))
-    d.text((905, 70), "3", font=big, fill=None, stroke_width=0)
-    d.text((905, 70), "3", font=big, fill=(224, 219, 205))
+    d.text((905, 70), "4", font=big, fill=(255, 253, 248))
+    d.text((905, 70), "4", font=big, fill=None, stroke_width=0)
+    d.text((905, 70), "4", font=big, fill=(224, 219, 205))
 
     # 브랜드
     track_text(d, (80, 62), "MASTERKEY", font(SANS, 20), INK3, 4.2)
@@ -61,10 +61,10 @@ def main():
 
     # 부제
     d.text((80, 402), "떼인 3.3%의 5월 환급액, 한 건 팔 때 남는 돈,", font=font(SANS, 24), fill=INK2)
-    d.text((80, 438), "분리과세와 종합과세 중 유리한 쪽.", font=font(SANS, 24), fill=INK2)
+    d.text((80, 438), "분리과세 vs 종합과세, 시술 한 번의 시간당 이익.", font=font(SANS, 24), fill=INK2)
 
-    # 세 칩
-    chips = ["부가세·3.3% 환급", "셀러 마진·ROAS", "임대소득세 비교"]
+    # 네 칩
+    chips = ["부가세·3.3% 환급", "셀러 마진·ROAS", "임대소득세 비교", "1인샵 시술 원가"]
     chip_font = font(SANS, 20)
     x = 80
     y = 496
@@ -115,6 +115,15 @@ TOOLS = {
         "sub": ["월세 소득 세액을 같은 조건에서 비교", "등록임대 경비 60% · 기본공제까지"],
         "chips": ["분리과세 14%", "종합과세 6~45%", "절약액 계산"],
         "url": "masterkeydigital.github.io/masterkey-tools/kr/landlord/",
+    },
+    "beauty": {
+        "number": "04",
+        "title": ["한 시술이 한 시간에", "얼마를 남기는지"],
+        "invert": [1],
+        "size": 52,
+        "sub": ["정가 · 재료비 · 카드수수료 · 인센티브를 빼고", "시간당 공헌이익과 목표 마진 권장 정가"],
+        "chips": ["1인샵", "시간당 공헌이익", "추천·양호·주의·적자"],
+        "url": "masterkeydigital.github.io/masterkey-tools/kr/beauty/",
     },
 }
 

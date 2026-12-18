@@ -24,6 +24,7 @@ PAGES = {
     "tax": "부가세·3.3%",
     "seller": "셀러 마진·ROAS",
     "landlord": "임대소득세",
+    "beauty": "1인샵 원가",
 }
 
 PLACEHOLDER = "{{PANEL}}"

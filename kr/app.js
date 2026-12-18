@@ -377,6 +377,95 @@
     };
   }
 
+  /* ---------- 4. 1인샵 시술 원가·시간당 공헌이익 ----------
+     장부의 '3. 시술 메뉴·원가 기준표'와 같은 순서로 계산한다.
+       순매출      = 정가 ÷ 1.1 (부가세 포함) 또는 정가 (별도)
+       카드수수료  = 고객 결제액 × 카드수수료율
+       인센티브    = 순매출 × 인센티브율 (원장 직접 시술이면 0%)
+       변동비 합계 = 재료·소모품비 + 카드수수료 + 인센티브
+       1회 공헌이익 = 순매출 − 변동비 합계
+       시간당 공헌이익 = 1회 공헌이익 ÷ (분 ÷ 60)
+       판정        = 45,000원↑ 추천 / 30,000원↑ 양호 / 20,000원↑ 주의 / 그 미만 적자
+       권장 정가   = (재료비 + 시간 × 목표 시간당 이익) ÷ (1 − 수수료율×1.1 − 인센티브율 − 목표 마진율) × 부가세배수
+     카드수수료는 부가세 포함 결제액에 붙으므로, 순매출 대비로는 항상 수수료율의 1.1배가 된다.
+     권장 정가는 재료·수수료·인센티브를 빼고 원장 시간가치와 목표 마진이 같이 남는 정가다. */
+
+  function beauty(options) {
+    var o = options || {};
+    var price = clamp(num(o.price), 0, 1e9);
+    var minutes = clamp(num(o.minutes, 60), 1, 600);
+    var material = clamp(num(o.material), 0, 1e9);
+    var cardRate = clamp(num(o.cardRate, 2.2), 0, 30) / 100;
+    var incentiveRate = clamp(num(o.incentiveRate, 0), 0, 100) / 100;
+    var hourlyTarget = clamp(num(o.hourlyTarget, 25000), 0, 1e7);
+    var targetMargin = clamp(num(o.targetMargin, 25), 0, 95) / 100;
+    var priceIncludesVat = o.priceIncludesVat !== false;
+
+    var hours = minutes / 60;
+    var vatFactor = priceIncludesVat ? 1.1 : 1;
+    var payment = priceIncludesVat ? price : Math.round(price * 1.1);
+    var supply = Math.round(priceIncludesVat ? price / 1.1 : price);
+    var cardFee = Math.round(payment * cardRate);
+    var incentive = Math.round(supply * incentiveRate);
+    var variableCost = material + cardFee + incentive;
+    var contribution = supply - variableCost;
+    var contributionRate = supply > 0 ? contribution / supply : 0;
+    var hourly = Math.round(contribution / hours);
+
+    var verdict;
+    if (hourly >= 45000) verdict = '추천';
+    else if (hourly >= 30000) verdict = '양호';
+    else if (hourly >= 20000) verdict = '주의';
+    else verdict = '적자';
+
+    var denom = 1 - 1.1 * cardRate - incentiveRate - targetMargin;
+    var recommendedPrice = null;
+    if (denom > 0) {
+      var targetSupply = (material + hours * hourlyTarget) / denom;
+      recommendedPrice = Math.ceil((targetSupply * vatFactor) / 100) * 100;
+    }
+    var gap = recommendedPrice === null ? null : recommendedPrice - price;
+
+    var warnings = [];
+    if (price <= 0) {
+      warnings.push('시술 정가를 입력하세요.');
+    } else {
+      if (contribution < 0) {
+        warnings.push('1회 시술할 때마다 ' + won(-contribution) + '씩 손해입니다. 재료비·카드수수료·인센티브가 순매출을 넘습니다.');
+      } else if (hourly < 20000) {
+        warnings.push('시간당 공헌이익이 ' + won(hourly) + '으로 2만원 미만(적자)입니다. 정가를 올리거나 소요 시간을 줄여 보세요.');
+      }
+      if (recommendedPrice === null) {
+        warnings.push('목표 마진 ' + pct(targetMargin * 100, 0) + '는 카드수수료·인센티브 구조상 만들 수 없습니다. 목표 마진을 낮추세요.');
+      }
+    }
+
+    return {
+      price: price,
+      minutes: minutes,
+      hours: hours,
+      material: material,
+      cardRate: cardRate,
+      incentiveRate: incentiveRate,
+      hourlyTarget: hourlyTarget,
+      targetMargin: targetMargin,
+      priceIncludesVat: priceIncludesVat,
+      vatFactor: vatFactor,
+      payment: payment,
+      supply: supply,
+      cardFee: cardFee,
+      incentive: incentive,
+      variableCost: variableCost,
+      contribution: contribution,
+      contributionRate: contributionRate,
+      hourly: hourly,
+      verdict: verdict,
+      recommendedPrice: recommendedPrice,
+      gap: gap,
+      warnings: warnings
+    };
+  }
+
   /* ---------- 노출 ---------- */
 
   var KRCalc = {
@@ -397,7 +486,8 @@
     },
     taxpayer: taxpayer,
     seller: seller,
-    rental: rental
+    rental: rental,
+    beauty: beauty
   };
 
   root.KRCalc = KRCalc;
@@ -412,7 +502,8 @@
   var TABS = [
     { key: 'tax', tab: 'tab-tax', panel: 'panel-tax' },
     { key: 'seller', tab: 'tab-seller', panel: 'panel-seller' },
-    { key: 'landlord', tab: 'tab-landlord', panel: 'panel-landlord' }
+    { key: 'landlord', tab: 'tab-landlord', panel: 'panel-landlord' },
+    { key: 'beauty', tab: 'tab-beauty', panel: 'panel-beauty' }
   ];
 
   function $(id) {
@@ -709,6 +800,97 @@
     return result;
   }
 
+  /* ---------- 4번 탭 ---------- */
+
+  var BEAUTY_VERDICT_CLASS = {
+    '추천': 'is-good',
+    '양호': 'is-ok',
+    '주의': 'is-warn',
+    '적자': 'is-bad'
+  };
+
+  /* 10.0% 같은 꼬리는 떼고 2.2%처럼 소수가 있을 때만 한 자리를 남긴다 */
+  function beautyRate(value) {
+    return pct(value, 1).replace('.0%', '%');
+  }
+
+  function renderBeauty() {
+    var result = KRCalc.beauty({
+      price: val('beauty-price', 0),
+      minutes: val('beauty-minutes', 60),
+      material: val('beauty-material', 0),
+      cardRate: val('beauty-card', 2.2),
+      incentiveRate: val('beauty-incentive-rate', 10),
+      hourlyTarget: val('beauty-hourly-target', 25000),
+      targetMargin: val('beauty-margin', 25),
+      priceIncludesVat: val('beauty-vat', 'include') !== 'exclude'
+    });
+
+    if (result.price <= 0) {
+      setText('beauty-hourly', '정가를 입력하세요');
+      setText('beauty-hourly-sub', '시술 정가를 넣으면 시간당 공헌이익과 판정이 나옵니다');
+    } else {
+      setText('beauty-hourly', won(result.hourly));
+      setText(
+        'beauty-hourly-sub',
+        Math.round(result.minutes) + '분 시술 · 1회 공헌이익 ' + won(result.contribution) +
+          ' · 공헌이익률 ' + pct(result.contributionRate * 100, 1)
+      );
+    }
+    setText('beauty-verdict', result.price <= 0 ? '–' : result.verdict);
+    var verdictEl = $('beauty-verdict');
+    if (verdictEl) {
+      verdictEl.className = 'verdict' + (result.price <= 0 ? '' : ' ' + (BEAUTY_VERDICT_CLASS[result.verdict] || 'is-bad'));
+    }
+
+    setText('beauty-price-val', won(result.price));
+    setText('beauty-price-note', result.priceIncludesVat ? '부가세 포함 · 고객 결제액' : '부가세 별도 · 공급가액 기준');
+    setText('beauty-supply', won(result.supply));
+    setText(
+      'beauty-supply-note',
+      result.priceIncludesVat ? won(result.price) + ' ÷ 1.1' : '부가세 별도라 정가가 곧 순매출'
+    );
+    setText('beauty-material-val', won(result.material));
+    setText('beauty-card-val', won(result.cardFee));
+    setText(
+      'beauty-card-note',
+      '결제액의 ' + beautyRate(result.cardRate * 100) + (result.priceIncludesVat ? '' : ' (정가 × 1.1 기준)')
+    );
+    setText('beauty-incentive', won(result.incentive));
+    setText(
+      'beauty-incentive-note',
+      '순매출의 ' + beautyRate(result.incentiveRate * 100) + (result.incentiveRate > 0 ? ' · 원장 1인샵이면 0%' : ' · 원장 직접 시술')
+    );
+    setText('beauty-variable', won(result.variableCost));
+    setText(
+      'beauty-variable-note',
+      '재료 ' + won(result.material) + ' + 카드 ' + won(result.cardFee) + ' + 인센티브 ' + won(result.incentive)
+    );
+    setText('beauty-contribution', won(result.contribution));
+    setText('beauty-contribution-note', '공헌이익률 ' + pct(result.contributionRate * 100, 1));
+    setText('beauty-recommended', result.recommendedPrice === null ? '–' : won(result.recommendedPrice));
+    var gapNote;
+    if (result.recommendedPrice === null) {
+      gapNote = '목표 마진을 만들 수 없는 구조';
+    } else if (result.gap > 0) {
+      gapNote = '목표 마진 ' + pct(result.targetMargin * 100, 0) + ' 기준 · 지금보다 ' + won(result.gap) + ' 높음';
+    } else if (result.gap < 0) {
+      gapNote = '목표 마진 ' + pct(result.targetMargin * 100, 0) + ' 기준 · 지금보다 ' + won(-result.gap) + ' 낮음';
+    } else {
+      gapNote = '목표 마진 ' + pct(result.targetMargin * 100, 0) + ' 기준 · 지금 정가와 같음';
+    }
+    setText('beauty-recommended-note', gapNote);
+    renderNotes('beauty-notes', result.warnings);
+
+    setText(
+      'beauty-live',
+      (result.price <= 0 ? '정가를 입력하세요.' : '시간당 공헌이익 ' + won(result.hourly) + ', 판정 ' + result.verdict + '.') +
+        ' 목표 마진 권장 정가 ' + (result.recommendedPrice === null ? '없음' : won(result.recommendedPrice)) + '.'
+    );
+
+    return result;
+  }
+
   /* ---------- 초기화 ---------- */
 
   /* ---------- 리드 마그넷 링크 ----------
@@ -740,7 +922,7 @@
           var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
           if (!event || keys.indexOf(event.key) === -1) return;
           if (event.preventDefault) event.preventDefault();
-          var order = ['tax', 'seller', 'landlord'];
+          var order = ['tax', 'seller', 'landlord', 'beauty'];
           var index = order.indexOf(key);
           if (event.key === 'ArrowRight') index = (index + 1) % order.length;
           if (event.key === 'ArrowLeft') index = (index - 1 + order.length) % order.length;
@@ -768,6 +950,10 @@
       'rent-deposit', 'rent-monthly', 'rent-expense', 'rent-units', 'rent-other',
       'rent-registered', 'rent-expense-mode', 'rent-deduction'
     ];
+    var beautyInputs = [
+      'beauty-price', 'beauty-minutes', 'beauty-material', 'beauty-card',
+      'beauty-incentive-rate', 'beauty-hourly-target', 'beauty-margin', 'beauty-vat'
+    ];
 
     function bind(ids, render) {
       for (var index = 0; index < ids.length; index++) {
@@ -781,6 +967,7 @@
     bind(liveInputs, renderTax);
     bind(sellerInputs, renderSeller);
     bind(rentInputs, renderRent);
+    bind(beautyInputs, renderBeauty);
 
     var channelSelect = $('seller-channel');
     if (channelSelect) {
@@ -835,6 +1022,20 @@
           'rent-deduction': '1500000'
         },
         render: renderRent
+      },
+      {
+        id: 'beauty-reset',
+        values: {
+          'beauty-price': '45000',
+          'beauty-minutes': '60',
+          'beauty-material': '4700',
+          'beauty-card': '2.2',
+          'beauty-incentive-rate': '10',
+          'beauty-hourly-target': '25000',
+          'beauty-margin': '25',
+          'beauty-vat': 'include'
+        },
+        render: renderBeauty
       }
     ];
 
@@ -857,6 +1058,7 @@
     if ($('panel-tax')) renderTax();
     if ($('panel-seller')) renderSeller();
     if ($('panel-landlord')) renderRent();
+    if ($('panel-beauty')) renderBeauty();
   }
 
   if (document.readyState === 'loading') {
