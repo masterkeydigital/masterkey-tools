@@ -1,0 +1,46 @@
+# MasterKey Free Tools — Money Calculators & Spreadsheet Templates
+
+Free, browser-based calculators for everyday money questions: what your subscriptions really cost, the hourly rate a freelance income needs, how long an emergency fund takes to fill, what a marketplace sale leaves after fees, what an Airbnb actually earns, and how an estate splits between heirs — plus a free SVG icon colorizer and a Korean-language set for freelancers and small sellers.
+
+No account, no email, no tracking. Every calculation runs in your browser and nothing is sent or stored.
+
+**Live site (English):** https://masterkeydigital.github.io/masterkey-tools/  
+**한국어 (Korean):** https://masterkeydigital.github.io/masterkey-tools/kr/
+
+## English tools
+
+| # | Tool | What it answers | Open |
+|---|------|-----------------|------|
+| 01 | **2027 Subscription Leak Calculator** | Tick what you pay for (streaming, apps, cloud, memberships) and see the yearly cost of a monthly leak. | [?tool=subscriptions](https://masterkeydigital.github.io/masterkey-tools/?tool=subscriptions) |
+| 02 | **Freelance Hourly Rate & Tax Reserve Calculator** | Start from the take-home pay you want and work back to the hourly rate and the tax you should set aside. | [?tool=freelance-rate](https://masterkeydigital.github.io/masterkey-tools/?tool=freelance-rate) |
+| 03 | **2027 Emergency Fund & Debt Payoff Calculator** | Size the safety net you need, how many months it takes to fill, and what paying high-interest debt first saves. | [?tool=emergency-fund](https://masterkeydigital.github.io/masterkey-tools/?tool=emergency-fund) |
+| 04 | **Seller Margin & Fee Reverse Calculator** | Marketplace fees, ad spend and discounts out; what each sale really leaves — or the list price for a target margin. | [?tool=seller-margin](https://masterkeydigital.github.io/masterkey-tools/?tool=seller-margin) |
+| 05 | **Free SVG Icon Colorizer & Previewer** | Recolour 24 sample icons (300-icon set), change stroke width and size, copy SVG code or download `.svg`. | [?tool=svg-colorizer](https://masterkeydigital.github.io/masterkey-tools/?tool=svg-colorizer) |
+| 06 | **Airbnb & Short-Term Rental Profit Calculator** | Nightly rate, occupancy and running costs to net profit — and the occupancy you need just to break even. | [?tool=airbnb-profit](https://masterkeydigital.github.io/masterkey-tools/?tool=airbnb-profit) |
+| 07 | **Estate & Probate Distribution Estimator** | Probate assets, debts, admin costs and prior advances in; distributable residue and each heir's share out. | [?tool=estate-distribution](https://masterkeydigital.github.io/masterkey-tools/?tool=estate-distribution) |
+
+## 한국어 계산기 (Korean)
+
+| 계산기 | 무엇을 계산하나요 | 열기 |
+|--------|-------------------|------|
+| 부가세·3.3% 환급 계산기 | 프리랜서·1인사업자가 떼인 3.3%와 부가세, 5월에 돌려받을 금액을 계산합니다. | [/kr/tax/](https://masterkeydigital.github.io/masterkey-tools/kr/tax/) |
+| 셀러 마진·ROAS 계산기 | 스마트스토어·쿠팡 한 건 팔면 수수료·광고비를 빼고 얼마가 남는지, ROAS 기준선은 어디인지 계산합니다. | [/kr/seller/](https://masterkeydigital.github.io/masterkey-tools/kr/seller/) |
+| 월세 임대소득세 계산기 | 월세 소득이 분리과세가 나은지 종합과세가 나은지, 건보료까지 비교합니다. | [/kr/landlord/](https://masterkeydigital.github.io/masterkey-tools/kr/landlord/) |
+| 한국어 계산기 모음 | 세금과 마진 계산기 3종 한 화면. | [/kr/](https://masterkeydigital.github.io/masterkey-tools/kr/) |
+
+## How the numbers are made
+
+- Formulas are printed in plain sight on each result card — you can check any figure with a calculator and a pen.
+- Prices and rates are list values from late 2026; edit them to match your own bill or marketplace.
+- Nothing is stored: there is no signup, no cookie wall, no analytics script.
+
+## Related MasterKey templates (paid, optional)
+
+The seven tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, sellers, short-term rentals, estate settlement and SVG icons — available from the store links in the footer. The 4K wallpaper sampler is free.
+
+## Notes
+
+- Static site: plain HTML, CSS and JavaScript, published with GitHub Pages.
+- Deep links like `?tool=estate-distribution` (or `#estate-distribution`) open a specific calculator directly.
+- Korean pages live under `/kr/`.
+- This repository holds the site source. It is not affiliated with any bank, marketplace or tax authority; calculators are for estimates, not financial or legal advice.
