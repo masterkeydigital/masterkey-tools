@@ -264,7 +264,8 @@ test('sitemap.xml 이 세 전용 주소를 담고 ?tool= 쿼리는 싣지 않는
     assert.ok(unique.includes(page.url), page.url);
     const block = SITEMAP.match(new RegExp('<url>\\s*<loc>' + page.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc>[\\s\\S]*?</url>'));
     assert.ok(block, page.url + ' url 블록');
-    assert.ok(block[0].includes('<lastmod>2026-12-17</lastmod>'), page.url + ' lastmod');
+    // 날짜 자체는 갱신될 때마다 바뀌므로 형식만 확인한다.
+    assert.ok(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(block[0]), page.url + ' lastmod');
   }
   assert.ok(!unique.some((loc) => loc.includes('?tool=')), 'sitemap 에 ?tool= 이 남아 있습니다');
   assert.ok(unique.includes(ORIGIN + '/kr/'), '허브 /kr/');

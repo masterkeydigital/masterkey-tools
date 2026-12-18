@@ -1428,6 +1428,11 @@ button {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* 카드가 홀수로 남으면 마지막 카드가 두 컬럼을 다 쓰게 해서 빈 칸을 남기지 않는다. */
+.deepdive-grid.is-two > .deepdive-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .deepdive-card {
   display: flex;
   flex-direction: column;
