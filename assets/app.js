@@ -520,6 +520,75 @@
     return plan;
   }
 
+  /* ---------- estate & probate distribution ----------
+     The whole estate, in the order an executor settles it:
+       net estate            = probate assets - debts, claims & admin costs
+       distributable residue = net estate - prior advances
+       beneficiary amount    = max(0, residue) x share %
+     Each beneficiary's share is a percentage of the residue, and the shares
+     should add up to 100%. Below 100% the gap is unallocated residue; above
+     100% the promises exceed the residue and the gap is reported. When debts,
+     costs and advances exceed the assets the residue turns negative and
+     nothing is distributed until the gap is closed. */
+  function estatePlan(input) {
+    var data = input || {};
+    var assets = clampNumber(data.assets, 0, 1000000000000, 0);
+    var debtsAdmin = clampNumber(data.debtsAdmin, 0, 1000000000000, 0);
+    var advances = clampNumber(data.advances, 0, 1000000000000, 0);
+    var rawBeneficiaries = data.beneficiaries || [];
+    var list = [];
+    var sharesTotalPct = 0;
+    for (var i = 0; i < 4; i++) {
+      var raw = rawBeneficiaries[i] || {};
+      var sharePct = clampNumber(raw.sharePct, 0, 100, 0);
+      var name = String(raw.name === undefined || raw.name === null ? '' : raw.name).trim().slice(0, 40);
+      list.push({
+        index: i + 1,
+        label: name || ('Beneficiary ' + (i + 1)),
+        name: name,
+        sharePct: sharePct,
+        active: name !== '' || sharePct > 0,
+        amount: 0
+      });
+      sharesTotalPct += sharePct;
+    }
+
+    var netEstate = assets - debtsAdmin;
+    var residue = netEstate - advances;
+    var distributable = residue > 0 ? residue : 0;
+    var shortfall = residue < 0 ? -residue : 0;
+    var unallocated = distributable * (100 - sharesTotalPct) / 100;
+
+    var plan = {
+      valid: true,
+      assets: assets,
+      debtsAdmin: debtsAdmin,
+      advances: advances,
+      netEstate: netEstate,
+      residue: residue,
+      distributable: distributable,
+      shortfall: shortfall,
+      sharesTotalPct: sharesTotalPct,
+      unallocated: unallocated,
+      balanced: Math.abs(sharesTotalPct - 100) < 1e-9,
+      inputWarning: '',
+      beneficiaries: list
+    };
+
+    for (var j = 0; j < list.length; j++) {
+      list[j].amount = distributable * list[j].sharePct / 100;
+    }
+
+    if (shortfall > 0) {
+      plan.inputWarning = 'shortfall';
+    } else if (sharesTotalPct <= 0) {
+      plan.inputWarning = 'noshares';
+    } else if (Math.abs(sharesTotalPct - 100) > 1e-9) {
+      plan.inputWarning = sharesTotalPct < 100 ? 'under' : 'over';
+    }
+    return plan;
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -612,6 +681,7 @@
     platformById: platformById,
     sellerPlan: sellerPlan,
     airbnbPlan: airbnbPlan,
+    estatePlan: estatePlan,
     money: money,
     group: group,
     pct: pct
@@ -651,12 +721,14 @@
     els.tabSeller = el('tab-seller');
     els.tabSvg = el('tab-svg');
     els.tabAirbnb = el('tab-airbnb');
+    els.tabEstate = el('tab-estate');
     els.panelSubs = el('panel-subs');
     els.panelFree = el('panel-free');
     els.panelFund = el('panel-fund');
     els.panelSeller = el('panel-seller');
     els.panelSvg = el('panel-svg');
     els.panelAirbnb = el('panel-airbnb');
+    els.panelEstate = el('panel-estate');
 
     els.presets = el('sub-presets');
     els.rows = el('sub-rows');
@@ -800,6 +872,33 @@
     els.airPer100 = el('air-per100');
     els.airWarning = el('air-warning');
     els.airLive = el('air-live');
+
+    els.estAssets = el('est-assets');
+    els.estDebts = el('est-debts');
+    els.estAdvances = el('est-advances');
+    els.estNames = [el('est-b1-name'), el('est-b2-name'), el('est-b3-name'), el('est-b4-name')];
+    els.estShares = [el('est-b1-share'), el('est-b2-share'), el('est-b3-share'), el('est-b4-share')];
+    els.estReset = el('est-reset');
+    els.estHeadline = el('est-headline');
+    els.estHeadlineLine = el('est-headline-line');
+    els.estAssetsVal = el('est-assets-val');
+    els.estAssetsNote = el('est-assets-note');
+    els.estDebtsVal = el('est-debts-val');
+    els.estDebtsNote = el('est-debts-note');
+    els.estNetVal = el('est-net-val');
+    els.estNetNote = el('est-net-note');
+    els.estAdvancesVal = el('est-advances-val');
+    els.estAdvancesNote = el('est-advances-note');
+    els.estSharesVal = el('est-shares-val');
+    els.estSharesNote = el('est-shares-note');
+    els.estUnallocatedVal = el('est-unallocated-val');
+    els.estUnallocatedNote = el('est-unallocated-note');
+    els.estBeneRows = [el('est-b1-row'), el('est-b2-row'), el('est-b3-row'), el('est-b4-row')];
+    els.estBeneNames = [el('est-b1-out-name'), el('est-b2-out-name'), el('est-b3-out-name'), el('est-b4-out-name')];
+    els.estBeneNotes = [el('est-b1-out-note'), el('est-b2-out-note'), el('est-b3-out-note'), el('est-b4-out-note')];
+    els.estBeneAmounts = [el('est-b1-out-amount'), el('est-b2-out-amount'), el('est-b3-out-amount'), el('est-b4-out-amount')];
+    els.estWarning = el('est-warning');
+    els.estLive = el('est-live');
 
     els.svgColor = el('svg-color');
     els.svgColorHex = el('svg-color-hex');
@@ -1492,6 +1591,125 @@
     }
   }
 
+  /* ---------- estate & probate distribution ---------- */
+
+  function readEstateInputs() {
+    var list = [];
+    for (var i = 0; i < 4; i++) {
+      var nameInput = els.estNames[i];
+      var shareInput = els.estShares[i];
+      list.push({
+        name: nameInput ? nameInput.value : '',
+        sharePct: shareInput ? parseFloat(shareInput.value) : 0
+      });
+    }
+    return {
+      assets: els.estAssets ? parseFloat(els.estAssets.value) : 0,
+      debtsAdmin: els.estDebts ? parseFloat(els.estDebts.value) : 0,
+      advances: els.estAdvances ? parseFloat(els.estAdvances.value) : 0,
+      beneficiaries: list
+    };
+  }
+
+  function estateSharesLine(plan) {
+    var parts = [];
+    for (var i = 0; i < plan.beneficiaries.length; i++) {
+      var b = plan.beneficiaries[i];
+      if (!b.active) continue;
+      parts.push(b.label + ' ' + pct(b.sharePct / 100, 1));
+    }
+    return parts.join(' + ');
+  }
+
+  function renderEstate() {
+    if (!els.estHeadline) return;
+    var plan = Calc.estatePlan(readEstateInputs());
+
+    els.estHeadline.textContent = money(plan.residue, 0);
+    els.estHeadlineLine.textContent = plan.shortfall > 0
+      ? money(plan.shortfall, 0) + ' short: debts, costs and advances exceed the probate assets'
+      : money(plan.assets, 0) + ' probate assets − ' + money(plan.debtsAdmin, 0) +
+        ' debts & costs − ' + money(plan.advances, 0) + ' prior advances';
+
+    els.estAssetsVal.textContent = money(plan.assets, 0);
+    els.estAssetsNote.textContent = 'Everything that passes through the estate';
+    els.estDebtsVal.textContent = money(plan.debtsAdmin, 0);
+    els.estDebtsNote.textContent = 'Creditor claims, taxes, legal and administration costs';
+    els.estNetVal.textContent = money(plan.netEstate, 0);
+    els.estNetNote.textContent = money(plan.assets, 0) + ' assets less ' + money(plan.debtsAdmin, 0) + ' of debts and costs';
+    els.estAdvancesVal.textContent = money(plan.advances, 0);
+    els.estAdvancesNote.textContent = 'Already handed to beneficiaries, deducted before the split';
+
+    els.estSharesVal.textContent = pct(plan.sharesTotalPct / 100, 1);
+    var shareLine = estateSharesLine(plan);
+    els.estSharesNote.textContent = shareLine
+      ? shareLine + (plan.balanced ? ' — adds up to 100%' : '')
+      : 'No beneficiary shares entered yet';
+
+    if (plan.inputWarning === 'shortfall') {
+      els.estUnallocatedVal.textContent = '$0';
+      els.estUnallocatedNote.textContent = 'Nothing to split until the shortfall is closed';
+    } else if (plan.inputWarning === 'over') {
+      els.estUnallocatedVal.textContent = money(plan.unallocated, 0);
+      els.estUnallocatedNote.textContent = 'Negative: the shares promise ' + money(-plan.unallocated, 0) +
+        ' more than the residue holds';
+    } else if (plan.inputWarning === 'under') {
+      els.estUnallocatedVal.textContent = money(plan.unallocated, 0);
+      els.estUnallocatedNote.textContent = 'Not assigned to any beneficiary — the shares add up to ' +
+        pct(plan.sharesTotalPct / 100, 1);
+    } else {
+      els.estUnallocatedVal.textContent = '$0';
+      els.estUnallocatedNote.textContent = plan.inputWarning === 'noshares'
+        ? 'No beneficiary shares entered yet'
+        : 'Every dollar of the residue is assigned';
+    }
+
+    for (var i = 0; i < plan.beneficiaries.length; i++) {
+      var b = plan.beneficiaries[i];
+      var row = els.estBeneRows[i];
+      if (row) row.hidden = !b.active;
+      if (els.estBeneNames[i]) els.estBeneNames[i].textContent = b.label;
+      if (els.estBeneNotes[i]) {
+        els.estBeneNotes[i].textContent = plan.shortfall > 0
+          ? pct(b.sharePct / 100, 1) + ' share · no residue to distribute'
+          : pct(b.sharePct / 100, 1) + ' share of the residue';
+      }
+      if (els.estBeneAmounts[i]) els.estBeneAmounts[i].textContent = money(b.amount, 0);
+    }
+
+    if (els.estWarning) {
+      if (plan.inputWarning === 'shortfall') {
+        els.estWarning.hidden = false;
+        els.estWarning.textContent = 'Debts, costs and prior advances exceed the probate assets by ' +
+          money(plan.shortfall, 0) + '. There is nothing to distribute until that gap is closed — check the figures before paying anyone.';
+      } else if (plan.inputWarning === 'noshares') {
+        els.estWarning.hidden = false;
+        els.estWarning.textContent = 'Enter a share percentage for at least one beneficiary — the residue is not split yet.';
+      } else if (plan.inputWarning === 'under') {
+        els.estWarning.hidden = false;
+        els.estWarning.textContent = 'Shares add up to ' + pct(plan.sharesTotalPct / 100, 1) + '. ' +
+          money(plan.unallocated, 0) + ' of the residue is not assigned to anyone — bring the shares to 100% to distribute the whole estate.';
+      } else if (plan.inputWarning === 'over') {
+        els.estWarning.hidden = false;
+        els.estWarning.textContent = 'Shares add up to ' + pct(plan.sharesTotalPct / 100, 1) + ' — ' +
+          money(-plan.unallocated, 0) + ' more than the residue would be promised. Bring the shares down to 100%.';
+      } else {
+        els.estWarning.hidden = true;
+        els.estWarning.textContent = '';
+      }
+    }
+
+    if (els.estLive) {
+      var bits = [];
+      for (var j = 0; j < plan.beneficiaries.length; j++) {
+        var bj = plan.beneficiaries[j];
+        if (bj.active) bits.push(bj.label + ' ' + money(bj.amount, 0));
+      }
+      els.estLive.textContent = 'Distributable residue ' + money(plan.residue, 0) + '.' +
+        (bits.length ? ' ' + bits.join(', ') + '.' : '');
+    }
+  }
+
   /* ---------- SVG icon colorizer ---------- */
 
   var svgState = { color: '#1f2933', stroke: 1.75, size: 32, selected: 'home' };
@@ -1718,9 +1936,9 @@
 
   /* ---------- tabs ---------- */
 
-  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb'];
-  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit' };
-  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit' };
+  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb', 'estate'];
+  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit', estate: '#estate-distribution' };
+  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit', estate: 'estate-distribution' };
   /* Every spelling a shared link might use for a tool, mapped to its tab.
      Used for both the ?tool= query parameter and the #hash deep links. */
   var TOOL_ALIASES = {
@@ -1739,7 +1957,12 @@
     'airbnb-calculator': 'airbnb', 'airbnb-revenue': 'airbnb', 'short-term-rental': 'airbnb',
     'short-term-rental-calculator': 'airbnb', 'str': 'airbnb', 'str-profit': 'airbnb',
     'rental-profit': 'airbnb', 'rental-profit-calculator': 'airbnb', 'occupancy': 'airbnb',
-    'break-even-occupancy': 'airbnb'
+    'break-even-occupancy': 'airbnb',
+    'estate': 'estate', 'estate-distribution': 'estate', 'estate-distribution-calculator': 'estate',
+    'estate-probate': 'estate', 'estate-settlement': 'estate', 'estate-split': 'estate',
+    'estate-calculator': 'estate', 'probate': 'estate', 'probate-calculator': 'estate',
+    'probate-distribution': 'estate', 'inheritance': 'estate', 'inheritance-calculator': 'estate',
+    'inheritance-distribution': 'estate', 'distribution': 'estate'
   };
 
   function tabFromValue(value) {
@@ -1779,11 +2002,11 @@
   }
 
   function tabElements() {
-    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb];
+    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb, els.tabEstate];
   }
 
   function panelElements() {
-    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb];
+    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb, els.panelEstate];
   }
 
   function selectTab(name, moveFocus) {
@@ -1886,7 +2109,10 @@
     { badge: 'airbnb-badge', promo: 'airbnb-promo', base: 'airbnb-base', strike: 'airbnb-strike' },
     { badge: 'recard-airbnb-badge', promo: 'recard-airbnb-promo', base: 'recard-airbnb-base', strike: 'recard-airbnb-was' },
     { badge: 'recard-seller-badge', promo: 'recard-seller-promo', base: 'recard-seller-base', strike: 'recard-seller-was' },
-    { badge: 'recard-svg-badge', promo: 'recard-svg-promo', base: 'recard-svg-base', strike: 'recard-svg-was' }
+    { badge: 'recard-svg-badge', promo: 'recard-svg-promo', base: 'recard-svg-base', strike: 'recard-svg-was' },
+    { badge: 'rec-estate-badge', promo: 'rec-estate-promo', base: 'rec-estate-base', strike: 'rec-estate-was' },
+    { badge: 'estate-badge', promo: 'estate-promo', base: 'estate-base', strike: 'estate-strike' },
+    { badge: 'recard-estate-badge', promo: 'recard-estate-promo', base: 'recard-estate-base', strike: 'recard-estate-was' }
   ];
 
   function expireLaunchOffer() {
@@ -2041,6 +2267,27 @@
       });
     }
     renderAirbnb();
+
+    [els.estAssets, els.estDebts, els.estAdvances].concat(els.estNames, els.estShares).forEach(function (input) {
+      if (input) input.addEventListener('input', renderEstate);
+    });
+    if (els.estReset) {
+      els.estReset.addEventListener('click', function () {
+        els.estAssets.value = '480000';
+        els.estDebts.value = '60000';
+        els.estAdvances.value = '20000';
+        els.estNames[0].value = 'Daughter';
+        els.estNames[1].value = 'Son';
+        els.estNames[2].value = 'Grandchild';
+        els.estNames[3].value = '';
+        els.estShares[0].value = '40';
+        els.estShares[1].value = '40';
+        els.estShares[2].value = '20';
+        els.estShares[3].value = '0';
+        renderEstate();
+      });
+    }
+    renderEstate();
 
     if (els.svgColor) {
       els.svgColor.addEventListener('input', function () {

@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Structural QA for the funnel page: markup, ARIA wiring, CSS, schema, links.
+
+Usage: python3 build/qa.py
+Exit code 0 means no errors (warnings are listed but do not fail the run).
+"""
+import json
+import pathlib
+import re
+import sys
+import html as htmllib
+from html.parser import HTMLParser
+
+import tinycss2
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HTML_PATH = ROOT / "index.html"
+CSS_PATH = ROOT / "assets" / "style.css"
+JS_PATH = ROOT / "assets" / "app.js"
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+errors = []
+warnings = []
+
+
+class Collector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.ids = []
+        self.classes = []
+        self.tag_counts = {}
+        self.headings = []
+        self.labels_for = []
+        self.aria_refs = []
+        self.imgs = []
+        self.links = []
+        self.inputs = []
+        self.scripts = []
+        self.in_script = False
+        self.script_type = None
+        self.script_body = []
+        self._heading = None
+        self._heading_text = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
+        if tag not in VOID:
+            self.stack.append((tag, self.getpos()))
+        if attrs.get("id"):
+            self.ids.append(attrs["id"])
+        for cls in (attrs.get("class") or "").split():
+            self.classes.append(cls)
+        if attrs.get("for"):
+            self.labels_for.append(attrs["for"])
+        for name in ("aria-controls", "aria-labelledby", "aria-describedby"):
+            if attrs.get(name):
+                self.aria_refs.extend(attrs[name].split())
+        if tag == "img":
+            self.imgs.append(attrs)
+        if tag == "a":
+            self.links.append(attrs)
+        if tag == "input":
+            self.inputs.append(attrs)
+        if tag == "script":
+            self.in_script = True
+            self.script_type = "src" if attrs.get("src") else (attrs.get("type") or "text/javascript")
+            self.script_body = []
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._heading = tag
+            self._heading_text = []
+
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        if self.stack:
+            open_tag, pos = self.stack.pop()
+            if open_tag != tag:
+                errors.append(f"tag mismatch: </{tag}> at {self.getpos()} closes <{open_tag}> opened at {pos}")
+        if tag == "script" and self.in_script:
+            self.in_script = False
+            self.scripts.append((self.script_type, "".join(self.script_body)))
+        if tag == self._heading:
+            self.headings.append((tag, "".join(self._heading_text).strip()))
+            self._heading = None
+
+    def handle_data(self, data):
+        if self.in_script:
+            self.script_body.append(data)
+        if self._heading is not None:
+            self._heading_text.append(data)
+
+
+def css_classes():
+    text = CSS_PATH.read_text(encoding="utf-8")
+    rules = tinycss2.parse_stylesheet(text, skip_comments=True, skip_whitespace=True)
+    parse_errors = [r for r in rules if r.type == "error"]
+    for err in parse_errors:
+        errors.append(f"CSS parse error: {err.message} (line {err.source_line})")
+
+    classes = set()
+    declarations = 0
+
+    def walk(nodes):
+        nonlocal declarations
+        for node in nodes:
+            if node.type == "qualified-rule":
+                for cls in re.findall(r"\.([A-Za-z0-9_-]+)", tinycss2.serialize(node.prelude)):
+                    classes.add(cls)
+            elif node.type == "at-rule" and node.content is not None:
+                walk(tinycss2.parse_rule_list(node.content, skip_comments=True, skip_whitespace=True))
+            elif node.type == "declaration":
+                declarations += 1
+
+    walk(rules)
+    body_text = re.sub(r"\{[^{}]*\}", lambda m: m.group(0), text)
+    declarations += len(re.findall(r"[a-z-]+\s*:", body_text)) - len(parse_errors) - declarations
+    return classes
+
+
+def main():
+    raw = HTML_PATH.read_text(encoding="utf-8")
+    parser = Collector()
+    parser.feed(raw)
+
+    if parser.stack:
+        for tag, pos in parser.stack:
+            errors.append(f"unclosed <{tag}> opened at {pos}")
+
+    ids = parser.ids
+    duplicates = {i for i in ids if ids.count(i) > 1}
+    for dup in duplicates:
+        errors.append(f"duplicate id: {dup}")
+
+    for target in parser.labels_for:
+        if target not in ids:
+            errors.append(f"label for=\"{target}\" has no matching element")
+
+    for ref in parser.aria_refs:
+        if ref not in ids:
+            errors.append(f"aria reference to missing id: {ref}")
+
+    # ids the script reaches for
+    js = JS_PATH.read_text(encoding="utf-8")
+    for target in set(re.findall(r"el\('([^']+)'\)", js)):
+        if target not in ids:
+            errors.append(f"app.js refers to missing id: {target}")
+
+    # assets referenced from HTML must exist (ignore ?v= cache-busting queries)
+    for path in set(re.findall(r'(?:src|href)="(assets/[^"]+)"', raw)):
+        file_path = path.split("?", 1)[0].split("#", 1)[0]
+        if not (ROOT / file_path).exists():
+            errors.append(f"missing asset: {path}")
+
+    # images need alt attributes
+    for img in parser.imgs:
+        if "alt" not in img:
+            errors.append(f"img without alt: {img.get('src')}")
+
+    # scripts: only our own file, and json-ld must parse
+    faq_schema = None
+    for kind, body in parser.scripts:
+        if kind == "application/ld+json":
+            try:
+                data = json.loads(body)
+            except json.JSONDecodeError as exc:
+                errors.append(f"JSON-LD does not parse: {exc}")
+                continue
+            if data.get("@type") == "WebApplication":
+                for key in ("name", "description", "applicationCategory", "offers", "url"):
+                    if key not in data:
+                        errors.append(f"WebApplication schema missing {key}")
+                if data["offers"].get("price") != "0":
+                    errors.append("WebApplication offer is not free")
+            elif data.get("@type") == "FAQPage":
+                count = len(data.get("mainEntity", []))
+                if count < 2:
+                    errors.append("FAQPage has fewer than two questions")
+                faq_schema = data
+            else:
+                warnings.append(f"extra JSON-LD block: {data.get('@type')}")
+        elif kind != "src":
+            errors.append(f"unexpected inline script type: {kind}")
+
+    # the visible FAQ and the FAQPage JSON-LD must say the same thing, word for word
+    faq_visible = []
+    for item in re.finditer(r'<div class="faq-item">\s*<h3>(.*?)</h3>\s*<p>(.*?)</p>\s*</div>', raw, re.S):
+        question = htmllib.unescape(re.sub(r"<[^>]+>", "", item.group(1))).strip()
+        answer = htmllib.unescape(re.sub(r"<[^>]+>", "", item.group(2))).strip()
+        faq_visible.append((question, answer))
+    if faq_schema is None:
+        errors.append("no FAQPage JSON-LD block")
+    else:
+        entities = faq_schema.get("mainEntity", [])
+        if len(entities) != len(faq_visible):
+            errors.append(f"FAQPage lists {len(entities)} questions but the visible FAQ has {len(faq_visible)}")
+        else:
+            for index, (entity, (question, answer)) in enumerate(zip(entities, faq_visible), 1):
+                name = str(entity.get("name", "")).strip()
+                text = str(entity.get("acceptedAnswer", {}).get("text", "")).strip()
+                if name != question:
+                    errors.append(f"FAQ {index} question differs from JSON-LD: {question!r} vs {name!r}")
+                if text != answer:
+                    errors.append(f"FAQ {index} answer differs from JSON-LD: {answer[:70]!r} vs {text[:70]!r}")
+
+    # external resources: fonts and styles must be local
+    for match in re.findall(r'<link[^>]+href="([^"]+)"', raw):
+        if match.startswith("http") and "__SITE_URL__" not in match:
+            warnings.append(f"external link tag: {match}")
+
+    # headings
+    h1s = [h for h in parser.headings if h[0] == "h1"]
+    if len(h1s) != 1:
+        errors.append(f"expected exactly one h1, found {len(h1s)}")
+    for heading in parser.headings:
+        if not heading[1]:
+            errors.append(f"empty {heading[0]}")
+
+    # title and description length
+    title = re.search(r"<title>(.*?)</title>", raw, re.S).group(1).strip()
+    desc = re.search(r'<meta name="description" content="([^"]*)"', raw).group(1)
+    if not 30 <= len(title) <= 70:
+        warnings.append(f"title length {len(title)}: {title}")
+    if not 110 <= len(desc) <= 170:
+        warnings.append(f"description length {len(desc)}")
+
+    # CSS coverage
+    css = css_classes()
+    html_classes = set(parser.classes)
+    js_classes = set(re.findall(r"h\('[a-z]+', '([^']+)'", js)) | set(re.findall(r"'(bar-fill[^']*)'", js))
+    js_classes = {c for part in js_classes for c in part.split()}
+    unused_in_css = sorted(html_classes - css - {"is-muted"})
+    for cls in unused_in_css:
+        warnings.append(f"class used in HTML but not styled: {cls}")
+    undefined = sorted((html_classes | js_classes) - css - {""})
+    for cls in undefined:
+        warnings.append(f"class in markup/script with no CSS rule: {cls}")
+
+    # placeholders that must be replaced at deploy time
+    tokens = raw.count("__SITE_URL__")
+    if tokens:
+        warnings.append(f"__SITE_URL__ appears {tokens} times: replace with the live domain before publishing")
+
+    # estate & probate distribution estimator (tab 7)
+    estate_ids = [
+        "tab-estate", "panel-estate", "est-assets", "est-debts", "est-advances",
+        "est-b1-name", "est-b1-share", "est-b2-name", "est-b2-share",
+        "est-b3-name", "est-b3-share", "est-b4-name", "est-b4-share",
+        "est-reset", "est-headline", "est-headline-line",
+        "est-assets-val", "est-assets-note", "est-debts-val", "est-debts-note",
+        "est-net-val", "est-net-note", "est-advances-val", "est-advances-note",
+        "est-shares-val", "est-shares-note", "est-unallocated-val", "est-unallocated-note",
+        "est-b1-row", "est-b2-row", "est-b3-row", "est-b4-row",
+        "est-b1-out-name", "est-b1-out-note", "est-b1-out-amount",
+        "est-b2-out-name", "est-b2-out-note", "est-b2-out-amount",
+        "est-b3-out-name", "est-b3-out-note", "est-b3-out-amount",
+        "est-b4-out-name", "est-b4-out-note", "est-b4-out-amount",
+        "est-warning", "est-live",
+    ]
+    for target in estate_ids:
+        if target not in ids:
+            errors.append(f"estate estimator missing id: {target}")
+
+    # every tab points at a panel that exists and every panel is labelled by its tab
+    for match in re.finditer(r'<button[^>]*id="tab-[^"]+"[^>]*aria-controls="([^"]+)"', raw):
+        if match.group(1) not in ids:
+            errors.append(f"tab aria-controls missing panel: {match.group(1)}")
+    for match in re.finditer(r'<section[^>]*id="(panel-[^"]+)"[^>]*aria-labelledby="([^"]+)"', raw):
+        if match.group(2) not in ids:
+            errors.append(f"panel aria-labelledby missing tab: {match.group(2)}")
+
+    # the estate workbook is linked on Gumroad, Ko-fi and Payhip
+    for url in (
+        "https://hennak6.gumroad.com/l/2027-estate-settlement-probate-workbook",
+        "https://ko-fi.com/s/75d77b980f",
+        "https://payhip.com/b/vpZRE",
+    ):
+        if url not in raw:
+            errors.append(f"estate workbook link missing: {url}")
+
+    # Korean pages: the new cross-border margin ledger card on /kr/seller/ and the hub
+    kr_seller = ROOT / "kr" / "seller" / "index.html"
+    kr_hub = ROOT / "kr" / "index.html"
+    for path in (kr_seller, kr_hub):
+        if not path.exists():
+            errors.append(f"missing Korean page: {path.relative_to(ROOT)}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "https://www.latpeed.com/products/VGqp_" not in text:
+            errors.append(f"missing VGqp_ product link in {path.relative_to(ROOT)}")
+        if "2027 구매대행·위탁판매 통합 마진 장부" not in text:
+            errors.append(f"missing cross-border ledger card in {path.relative_to(ROOT)}")
+    if kr_seller.exists():
+        seller_text = kr_seller.read_text(encoding="utf-8")
+        if seller_text.count("https://www.latpeed.com/products/VGqp_") < 4:
+            errors.append("the /kr/seller/ page should link VGqp_ in the result card, CTA and footer")
+        if seller_text.count('class="result-rec"') != 2:
+            errors.append("the /kr/seller/ page should carry two result-rec cards")
+
+    print(f"ids: {len(ids)}, classes in HTML: {len(html_classes)}, CSS selectors: {len(css)}")
+    print(f"headings: {len(parser.headings)}, images: {len(parser.imgs)}, links: {len(parser.links)}, inputs: {len(parser.inputs)}")
+    print(f"title: {title} ({len(title)} chars)")
+    print(f"description: {len(desc)} chars")
+    for warning in warnings:
+        print(f"  WARN {warning}")
+    for error in errors:
+        print(f"  ERROR {error}")
+    if errors:
+        print(f"FAILED: {len(errors)} error(s), {len(warnings)} warning(s)")
+        return 1
+    print(f"PASS: no errors, {len(warnings)} warning(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

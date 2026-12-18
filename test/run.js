@@ -189,6 +189,162 @@ test('airbnb: zero nights open or zero stay length is refused', () => {
   assert.equal(noStay.reason, 'stay');
 });
 
+/* ---------- unit: estate & probate distribution ---------- */
+
+const ESTATE = {
+  assets: 480000,
+  debtsAdmin: 60000,
+  advances: 20000,
+  beneficiaries: [
+    { name: 'Daughter', sharePct: 40 },
+    { name: 'Son', sharePct: 40 },
+    { name: 'Grandchild', sharePct: 20 },
+    { name: '', sharePct: 0 }
+  ]
+};
+
+function estate(overrides) {
+  const merged = Object.assign({}, ESTATE, overrides || {});
+  return Calc.estatePlan(merged);
+}
+
+test('estate: the example estate leaves $400,000 and splits it 40/40/20', () => {
+  const p = estate();
+  assert.equal(p.netEstate, 420000);
+  assert.equal(p.residue, 400000);
+  assert.equal(p.distributable, 400000);
+  assert.equal(p.shortfall, 0);
+  assert.equal(p.sharesTotalPct, 100);
+  assert.equal(p.balanced, true);
+  assert.equal(p.inputWarning, '');
+  assert.equal(p.unallocated, 0);
+  assert.equal(p.beneficiaries[0].amount, 160000);
+  assert.equal(p.beneficiaries[1].amount, 160000);
+  assert.equal(p.beneficiaries[2].amount, 80000);
+  assert.equal(p.beneficiaries[3].active, false);
+  assert.equal(p.beneficiaries[3].label, 'Beneficiary 4');
+  assert.equal(p.beneficiaries[3].amount, 0);
+});
+
+test('estate: prior advances come off the top before the split', () => {
+  const p = estate({ advances: 60000 });
+  assert.equal(p.residue, 360000);
+  assert.equal(p.beneficiaries[0].amount, 144000);
+  assert.equal(p.beneficiaries[2].amount, 72000);
+});
+
+test('estate: four beneficiaries can split the residue four ways', () => {
+  const p = estate({
+    beneficiaries: [
+      { name: 'A', sharePct: 25 },
+      { name: 'B', sharePct: 25 },
+      { name: 'C', sharePct: 25 },
+      { name: 'D', sharePct: 25 }
+    ]
+  });
+  assert.equal(p.sharesTotalPct, 100);
+  p.beneficiaries.forEach((b) => assert.equal(b.amount, 100000));
+  assert.equal(p.beneficiaries[3].active, true);
+});
+
+test('estate: shares below 100% leave unallocated residue and warn', () => {
+  const p = estate({
+    beneficiaries: [
+      { name: 'Daughter', sharePct: 40 },
+      { name: 'Son', sharePct: 40 },
+      { name: 'Grandchild', sharePct: 10 },
+      { name: '', sharePct: 0 }
+    ]
+  });
+  assert.equal(p.sharesTotalPct, 90);
+  assert.equal(p.unallocated, 40000);
+  assert.equal(p.inputWarning, 'under');
+  assert.equal(p.balanced, false);
+  assert.equal(p.beneficiaries[0].amount + p.beneficiaries[1].amount + p.beneficiaries[2].amount, 360000);
+});
+
+test('estate: shares above 100% promise more than the residue holds', () => {
+  const p = estate({
+    beneficiaries: [
+      { name: 'Daughter', sharePct: 60 },
+      { name: 'Son', sharePct: 40 },
+      { name: 'Grandchild', sharePct: 20 },
+      { name: '', sharePct: 0 }
+    ]
+  });
+  assert.equal(p.sharesTotalPct, 120);
+  assert.equal(p.unallocated, -80000);
+  assert.equal(p.inputWarning, 'over');
+  assert.equal(p.beneficiaries[0].amount, 240000);
+});
+
+test('estate: no share entered leaves the residue unsplit', () => {
+  const p = estate({
+    beneficiaries: [
+      { name: '', sharePct: 0 },
+      { name: '', sharePct: 0 },
+      { name: '', sharePct: 0 },
+      { name: '', sharePct: 0 }
+    ]
+  });
+  assert.equal(p.inputWarning, 'noshares');
+  assert.equal(p.sharesTotalPct, 0);
+  p.beneficiaries.forEach((b) => {
+    assert.equal(b.amount, 0);
+    assert.equal(b.active, false);
+  });
+});
+
+test('estate: debts and advances above the assets leave a negative residue', () => {
+  const p = estate({ debtsAdmin: 500000 });
+  assert.equal(p.netEstate, -20000);
+  assert.equal(p.residue, -40000);
+  assert.equal(p.distributable, 0);
+  assert.equal(p.shortfall, 40000);
+  assert.equal(p.inputWarning, 'shortfall');
+  p.beneficiaries.forEach((b) => assert.equal(b.amount, 0));
+});
+
+test('estate: a beneficiary with a share but no name gets a numbered label', () => {
+  const p = estate({
+    beneficiaries: [
+      { name: '  ', sharePct: 100 },
+      { name: '', sharePct: 0 },
+      { name: '', sharePct: 0 },
+      { name: '', sharePct: 0 }
+    ]
+  });
+  assert.equal(p.beneficiaries[0].label, 'Beneficiary 1');
+  assert.equal(p.beneficiaries[0].active, true);
+  assert.equal(p.beneficiaries[0].amount, 400000);
+});
+
+test('estate: inputs are clamped to sensible ranges', () => {
+  const p = Calc.estatePlan({
+    assets: -100,
+    debtsAdmin: -50,
+    advances: -10,
+    beneficiaries: [{ name: 'A', sharePct: 150 }, { name: 'B', sharePct: -20 }]
+  });
+  assert.equal(p.assets, 0);
+  assert.equal(p.debtsAdmin, 0);
+  assert.equal(p.advances, 0);
+  assert.equal(p.beneficiaries[0].sharePct, 100);
+  assert.equal(p.beneficiaries[1].sharePct, 0);
+  assert.equal(p.sharesTotalPct, 100);
+  assert.equal(p.balanced, true);
+  assert.equal(p.inputWarning, '');
+});
+
+test('estate: missing input returns a zeroed but valid plan', () => {
+  const p = Calc.estatePlan();
+  assert.equal(p.valid, true);
+  assert.equal(p.assets, 0);
+  assert.equal(p.residue, 0);
+  assert.equal(p.beneficiaries.length, 4);
+  assert.equal(p.inputWarning, 'noshares');
+});
+
 /* ---------- unit: the existing calculators still work ---------- */
 
 test('regression: subscription totals', () => {
@@ -274,9 +430,9 @@ function text(context, id) {
 const dom = buildDom();
 const byId = (id) => dom.document.getElementById(id);
 
-test('dom: the six tabs include the rental calculator', () => {
+test('dom: the seven tabs include the rental and estate calculators', () => {
   const ids = htmlIds();
-  ['tab-airbnb', 'panel-airbnb'].forEach((id) => assert.ok(ids.includes(id), 'missing ' + id));
+  ['tab-airbnb', 'panel-airbnb', 'tab-estate', 'panel-estate'].forEach((id) => assert.ok(ids.includes(id), 'missing ' + id));
 });
 
 test('dom: the sample month renders the profit figures', () => {
@@ -364,11 +520,137 @@ test('dom: the launch offer hides once its code has expired', () => {
   assert.equal(live.document.getElementById('airbnb-base').hidden, true, 'plain price hidden while the code runs');
 });
 
+/* ---------- DOM: the estate distribution panel renders ---------- */
+
+test('dom: the example estate renders the residue and every beneficiary amount', () => {
+  assert.equal(text(dom, 'est-headline'), '$400,000');
+  assert.equal(text(dom, 'est-headline-line'), '$480,000 probate assets − $60,000 debts & costs − $20,000 prior advances');
+  assert.equal(text(dom, 'est-assets-val'), '$480,000');
+  assert.equal(text(dom, 'est-debts-val'), '$60,000');
+  assert.equal(text(dom, 'est-net-val'), '$420,000');
+  assert.equal(text(dom, 'est-advances-val'), '$20,000');
+  assert.equal(text(dom, 'est-shares-val'), '100%');
+  assert.equal(text(dom, 'est-shares-note'), 'Daughter 40% + Son 40% + Grandchild 20% — adds up to 100%');
+  assert.equal(text(dom, 'est-unallocated-val'), '$0');
+  assert.equal(text(dom, 'est-b1-out-name'), 'Daughter');
+  assert.equal(text(dom, 'est-b1-out-amount'), '$160,000');
+  assert.equal(text(dom, 'est-b2-out-amount'), '$160,000');
+  assert.equal(text(dom, 'est-b3-out-name'), 'Grandchild');
+  assert.equal(text(dom, 'est-b3-out-amount'), '$80,000');
+  assert.equal(byId('est-b4-row').hidden, true);
+  assert.equal(byId('est-warning').hidden, true);
+});
+
+test('dom: changing the estate inputs recalculates the split live', () => {
+  byId('est-assets').value = '600000';
+  byId('est-assets').dispatch('input');
+  assert.equal(text(dom, 'est-headline'), '$520,000');
+  assert.equal(text(dom, 'est-b1-out-amount'), '$208,000');
+  assert.equal(text(dom, 'est-b3-out-amount'), '$104,000');
+  byId('est-reset').dispatch('click');
+  assert.equal(text(dom, 'est-headline'), '$400,000');
+  assert.equal(byId('est-assets').value, '480000');
+});
+
+test('dom: a fourth beneficiary joins the split when named and given a share', () => {
+  byId('est-b4-name').value = 'Cousin';
+  byId('est-b1-share').value = '30';
+  byId('est-b2-share').value = '30';
+  byId('est-b3-share').value = '20';
+  byId('est-b4-share').value = '20';
+  byId('est-b1-share').dispatch('input');
+  assert.equal(byId('est-b4-row').hidden, false);
+  assert.equal(text(dom, 'est-shares-val'), '100%');
+  assert.equal(text(dom, 'est-b1-out-amount'), '$120,000');
+  assert.equal(text(dom, 'est-b4-out-name'), 'Cousin');
+  assert.equal(text(dom, 'est-b4-out-amount'), '$80,000');
+  byId('est-reset').dispatch('click');
+  assert.equal(byId('est-b4-name').value, '');
+  assert.equal(byId('est-b4-row').hidden, true);
+  assert.equal(text(dom, 'est-b1-out-amount'), '$160,000');
+});
+
+test('dom: shares below 100% warn and show the unallocated residue', () => {
+  byId('est-b3-share').value = '10';
+  byId('est-b3-share').dispatch('input');
+  assert.equal(text(dom, 'est-shares-val'), '90%');
+  assert.equal(text(dom, 'est-unallocated-val'), '$40,000');
+  assert.equal(byId('est-warning').hidden, false);
+  assert.ok(text(dom, 'est-warning').indexOf('$40,000 of the residue is not assigned') !== -1, text(dom, 'est-warning'));
+  byId('est-reset').dispatch('click');
+  assert.equal(byId('est-warning').hidden, true);
+  assert.equal(text(dom, 'est-unallocated-val'), '$0');
+});
+
+test('dom: shares above 100% warn about over-assigning the residue', () => {
+  byId('est-b1-share').value = '60';
+  byId('est-b1-share').dispatch('input');
+  assert.equal(text(dom, 'est-shares-val'), '120%');
+  assert.equal(text(dom, 'est-unallocated-val'), '-$80,000');
+  assert.ok(text(dom, 'est-warning').indexOf('$80,000 more than the residue would be promised') !== -1, text(dom, 'est-warning'));
+  byId('est-reset').dispatch('click');
+});
+
+test('dom: debts above the assets turn the residue negative and pay nobody', () => {
+  byId('est-debts').value = '500000';
+  byId('est-debts').dispatch('input');
+  assert.equal(text(dom, 'est-headline'), '-$40,000');
+  assert.equal(text(dom, 'est-headline-line'), '$40,000 short: debts, costs and advances exceed the probate assets');
+  assert.equal(text(dom, 'est-b1-out-amount'), '$0');
+  assert.ok(text(dom, 'est-b1-out-note').indexOf('no residue to distribute') !== -1, text(dom, 'est-b1-out-note'));
+  assert.equal(byId('est-warning').hidden, false);
+  assert.ok(text(dom, 'est-warning').indexOf('exceed the probate assets by $40,000') !== -1, text(dom, 'est-warning'));
+  byId('est-reset').dispatch('click');
+  assert.equal(text(dom, 'est-headline'), '$400,000');
+});
+
+test('dom: no shares entered warns instead of splitting the residue', () => {
+  ['est-b1-share', 'est-b2-share', 'est-b3-share'].forEach((id) => {
+    byId(id).value = '0';
+    byId(id).dispatch('input');
+  });
+  assert.equal(text(dom, 'est-shares-val'), '0%');
+  assert.equal(byId('est-warning').hidden, false);
+  assert.ok(text(dom, 'est-warning').indexOf('Enter a share percentage') !== -1, text(dom, 'est-warning'));
+  byId('est-reset').dispatch('click');
+  assert.equal(text(dom, 'est-shares-val'), '100%');
+});
+
+test('dom: ?tool=estate-distribution opens the estate panel', () => {
+  const linked = buildDom('?tool=estate-distribution');
+  assert.equal(linked.document.getElementById('panel-estate').hidden, false);
+  assert.equal(linked.document.getElementById('panel-subs').hidden, true);
+  assert.equal(linked.document.getElementById('tab-estate').getAttribute('aria-selected'), 'true');
+});
+
+test('dom: the estate tab is reachable by hash and by short aliases', () => {
+  const linked = buildDom('#estate-distribution');
+  assert.equal(linked.document.getElementById('panel-estate').hidden, false);
+  assert.equal(linked.document.getElementById('panel-svg').hidden, true);
+  const probate = buildDom('?tool=probate');
+  assert.equal(probate.document.getElementById('panel-estate').hidden, false);
+  const inheritance = buildDom('?tool=inheritance-calculator');
+  assert.equal(inheritance.document.getElementById('panel-estate').hidden, false);
+});
+
+test('dom: the estate launch offers hide once their code has expired', () => {
+  const expired = buildDom(null, { expireBadges: ['estate-badge', 'rec-estate-badge', 'recard-estate-badge'] });
+  ['estate-badge', 'rec-estate-badge', 'recard-estate-badge'].forEach((id) => {
+    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+  });
+  assert.equal(expired.document.getElementById('estate-base').hidden, false, 'plain price stays');
+  assert.equal(expired.document.getElementById('estate-promo').hidden, true, 'discount line hidden');
+  assert.equal(expired.document.getElementById('recard-estate-base').hidden, false, 'rec card plain price stays');
+  const live = buildDom();
+  assert.equal(live.document.getElementById('estate-badge').hidden, false, 'the code runs until 24 December');
+  assert.equal(live.document.getElementById('estate-base').hidden, true, 'plain price hidden while the code runs');
+});
+
 /* ---------- page wiring: offers, lead magnets, bundle ---------- */
 
 test('page: every lead magnet points straight at the free cheat sheet', () => {
   const anchors = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
-  assert.equal(anchors.length, 7, 'one banner per calculator plus the footer');
+  assert.equal(anchors.length, 8, 'one banner per calculator plus the footer');
   anchors.forEach((anchor) => {
     assert.ok(anchor.indexOf('https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet') !== -1, anchor.slice(0, 140));
   });
@@ -386,6 +668,7 @@ const KOFI = {
   shop: 'https://ko-fi.com/masterkeydigital/shop',
   k0: 'https://ko-fi.com/s/528a2be54e',
   k1: 'https://ko-fi.com/s/07695e860c',
+  e0: 'https://ko-fi.com/s/75d77b980f',
   p1: 'https://ko-fi.com/s/2ceeabe06d',
   p2: 'https://ko-fi.com/s/ec223d41e8',
   p3: 'https://ko-fi.com/s/d3830fcec7',
@@ -427,14 +710,14 @@ test('page: the Gumroad-only 2027LAUNCH code is never attached to Ko-fi links', 
 
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 6, 'six calculator result cards');
+  assert.equal(resultCards.length, 7, 'seven calculator result cards');
   resultCards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</div>'));
     assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'result card ' + (i + 1) + ' has no Ko-fi link');
   });
   const ctaBlocks = HTML.split('<div class="cta-actions">').slice(1);
-  assert.equal(ctaBlocks.length, 6, 'six calculator CTAs');
+  assert.equal(ctaBlocks.length, 7, 'seven calculator CTAs');
   ctaBlocks.forEach((block, i) => {
     const cta = block.slice(0, block.indexOf('</div>'));
     assert.ok(cta.indexOf('hennak6.gumroad.com/l/') !== -1, 'CTA ' + (i + 1) + ' lost Gumroad');
@@ -442,30 +725,46 @@ test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', ()
   });
 });
 
-test('page: all nine recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+test('page: the estate workbook is linked on Gumroad, Payhip and Ko-fi at $19.90', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/2027-estate-settlement-probate-workbook';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad estate workbook');
+  assert.ok(HTML.indexOf('https://payhip.com/b/vpZRE') !== -1, 'Payhip estate workbook');
+  assert.ok(HTML.indexOf('https://ko-fi.com/s/75d77b980f') !== -1, 'Ko-fi estate workbook');
+  assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
+  assert.ok(HTML.indexOf('<s id="rec-estate-was">$19.90</s> $15.92') !== -1, 'result card launch price');
+  assert.ok(HTML.indexOf('<s id="estate-strike">$19.90</s> $15.92') !== -1, 'CTA launch price');
+  assert.ok(HTML.indexOf('<s id="recard-estate-was">$19.90</s> $15.92') !== -1, 'rec card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-estate-base" hidden>$19.90</span>') !== -1, 'result card plain price');
+});
+
+test('page: all ten recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
   const cards = HTML.split('<article class="rec-card').slice(1);
-  assert.equal(cards.length, 9, 'nine recommended cards');
+  assert.equal(cards.length, 10, 'ten recommended cards');
   cards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</article>'));
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
     assert.ok(card.indexOf('hennak6.gumroad.com') !== -1, 'recommended card ' + (i + 1) + ' lost Gumroad');
   });
-  const bundleCard = cards[7];
+  const bundleCard = cards[8];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
-  const samplerCard = cards[8];
+  const samplerCard = cards[9];
   [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
+  const estateCard = cards[7];
+  assert.ok(estateCard.indexOf('2027 Estate Settlement &amp; Probate Workbook') !== -1, 'estate rec card');
+  assert.ok(estateCard.indexOf('https://payhip.com/b/vpZRE') !== -1, 'estate card Payhip link');
+  assert.ok(estateCard.indexOf(KOFI.e0) !== -1, 'estate card Ko-fi link');
 });
 
-test('page: all seven lead magnets also offer the free cheat sheet on Ko-fi', () => {
+test('page: all eight lead magnets also offer the free cheat sheet on Ko-fi', () => {
   const leadBlocks = HTML.split('<p class="lead-kofi">').slice(1);
-  assert.equal(leadBlocks.length, 7, 'one Ko-fi cheat sheet line under each of the six asides and the footer');
+  assert.equal(leadBlocks.length, 8, 'one Ko-fi cheat sheet line under each of the seven asides and the footer');
   leadBlocks.forEach((block) => {
     const line = block.slice(0, block.indexOf('</p>'));
     assert.ok(line.indexOf('href="' + KOFI.k0 + '"') !== -1, 'lead magnet Ko-fi line must point at K0');
     assert.ok(line.indexOf('target="_blank"') !== -1 && line.indexOf('rel="noopener"') !== -1, 'safe new tab');
   });
   const banners = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
-  assert.equal(banners.length, 7, 'Gumroad lead magnet banners unchanged');
+  assert.equal(banners.length, 8, 'Gumroad lead magnet banners unchanged');
 });
 
 test('page: the footer names Ko-fi as a shop and checkout', () => {

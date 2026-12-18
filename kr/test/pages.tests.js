@@ -28,6 +28,7 @@ const PAGES = [
     key: 'seller',
     url: ORIGIN + '/kr/seller/',
     product: 'https://www.latpeed.com/products/tf1t2',
+    related: 'https://www.latpeed.com/products/VGqp_',
     headline: '10,564원',
     word: '남는지'
   },
@@ -94,6 +95,28 @@ test('전용 페이지 세 개가 모두 있다', () => {
   for (const page of PAGES) {
     assert.ok(docs[page.key].length > 4000, page.dir);
   }
+});
+
+test('셀러 페이지와 허브 셀러 탭에 구매대행·위탁판매 장부 추천 카드가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'seller.html'));
+  const page = docs.seller;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/VGqp_';
+  assert.ok(page.includes('href="' + link + '"'), 'seller page link');
+  assert.ok(template.includes('href="' + link + '"'), 'seller template footer link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub seller panel link');
+  assert.ok(page.includes('2027 구매대행·위탁판매 통합 마진 장부 (엑셀 12시트)'), 'seller card title');
+  assert.ok(hub.includes('2027 구매대행·위탁판매 통합 마진 장부 (엑셀 12시트)'), 'hub card title');
+  assert.ok(page.includes('19,900원'), 'open price');
+  assert.ok(page.includes('24,900원'), 'list price');
+  const cards = page.split('<div class="result-rec">').slice(1);
+  assert.equal(cards.length, 2, 'seller result cards');
+  const second = cards[1].slice(0, cards[1].indexOf('</div>'));
+  assert.ok(second.includes(link), 'second result card link');
+  assert.ok(second.includes('구매대행·위탁판매 통합 마진 장부'), 'second result card title');
+  assert.ok(/<p class="cta-links">[\s\S]*?VGqp_[\s\S]*?<\/p>/.test(page), 'cta links include the new ledger');
+  const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+  assert.ok(count >= 4, 'seller page VGqp_ links: ' + count);
 });
 
 test('허브 패널과 전용 페이지 패널이 같은 마크업이다', () => {

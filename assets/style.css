@@ -357,7 +357,7 @@ h1 em {
   border: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  padding: 15px 18px 14px;
+  padding: 15px 16px 14px;
   font: inherit;
   font-size: 13.5px;
   color: var(--ink-3);
@@ -832,6 +832,10 @@ h2 {
 .stats li:last-child {
   border-bottom: 0;
   padding-bottom: 2px;
+}
+
+.stats li[hidden] {
+  display: none;
 }
 
 .stats .k {
