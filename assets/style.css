@@ -436,6 +436,7 @@ h1 em {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 36px;
@@ -470,6 +471,16 @@ h1 em {
   font-style: italic;
   font-size: 13px;
   color: var(--sage-light);
+}
+
+/* Nine tabs fit on one desktop row with slightly tighter padding and type;
+   narrower viewports wrap them instead of hiding a tab off to the right. */
+@media (min-width: 761px) {
+  .tab {
+    padding: 14px 9px 13px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
 }
 
 .tab:hover {
