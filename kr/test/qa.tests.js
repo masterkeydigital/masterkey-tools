@@ -54,7 +54,7 @@ test('모든 입력 칸에 label이 연결되어 있다', () => {
 });
 
 test('탭과 패널의 aria 연결이 맞는다', () => {
-  for (const key of ['tax', 'seller', 'landlord', 'beauty']) {
+  for (const key of ['tax', 'seller', 'landlord', 'beauty', 'cafe']) {
     const tab = new RegExp('<button[^>]*id="tab-' + key + '"[^>]*aria-controls="panel-' + key + '"');
     assert.ok(tab.test(HTML), 'tab-' + key);
     const panel = new RegExp('<section[^>]*id="panel-' + key + '"[^>]*aria-labelledby="tab-' + key + '"');
@@ -121,7 +121,7 @@ test('FAQ 화면 문구와 FAQPage 스키마가 글자까지 같다', () => {
   });
 });
 
-test('여섯 상품과 스토어 링크가 모두 들어 있다', () => {
+test('일곱 상품과 스토어 링크가 모두 들어 있다', () => {
   const links = attrAll(HTML, 'href');
   const products = [
     'https://www.latpeed.com/products/73lbv',
@@ -130,6 +130,7 @@ test('여섯 상품과 스토어 링크가 모두 들어 있다', () => {
     'https://www.latpeed.com/products/r5sx-',
     'https://www.latpeed.com/products/VGqp_',
     'https://www.latpeed.com/products/oaNQj',
+    'https://www.latpeed.com/products/DuesR',
     'https://www.latpeed.com/stores/1vTgD'
   ];
   for (const link of products) {
@@ -181,7 +182,7 @@ test('모바일 뷰포트와 테마 색이 있다', () => {
 });
 
 test('결과 영역은 스크린리더 알림을 가진다', () => {
-  for (const id of ['tax-live', 'seller-live', 'rent-live', 'beauty-live']) {
+  for (const id of ['tax-live', 'seller-live', 'rent-live', 'beauty-live', 'cafe-live']) {
     const pattern = new RegExp('aria-live="polite" id="' + id + '"');
     assert.ok(pattern.test(HTML), id);
   }
@@ -197,6 +198,16 @@ test('기본 예시 값이 HTML과 app.js 리셋에서 같다', () => {
   assert.equal(APP.match(/'beauty-minutes': '(\d+)'/)[1], '60');
   assert.ok(HTML.includes('id="beauty-price" type="number" min="0" max="100000000" step="1000" inputmode="numeric" value="45000"'));
   assert.ok(HTML.includes('id="beauty-minutes" type="number" min="1" max="600" step="5" inputmode="numeric" value="60"'));
+  assert.equal(APP.match(/'cafe-price': '(\d+)'/)[1], '4500');
+  assert.equal(APP.match(/'cafe-recipe': '(\d+)'/)[1], '1200');
+  assert.equal(APP.match(/'cafe-loss': '(\d+)'/)[1], '10');
+  assert.equal(APP.match(/'cafe-delivery': '(\d+)'/)[1], '12');
+  assert.equal(APP.match(/'cafe-packaging': '(\d+)'/)[1], '250');
+  assert.equal(APP.match(/'cafe-fixed': '(\d+)'/)[1], '4200000');
+  assert.equal(APP.match(/'cafe-target': '(\d+)'/)[1], '2500000');
+  assert.ok(HTML.includes('id="cafe-price" type="number" min="0" max="100000000" step="100" inputmode="numeric" value="4500"'));
+  assert.ok(HTML.includes('id="cafe-recipe" type="number" min="0" max="100000000" step="50" inputmode="numeric" value="1200"'));
+  assert.ok(HTML.includes('id="cafe-fixed" type="number" min="0" max="10000000000" step="100000" inputmode="numeric" value="4200000"'));
 });
 
 module.exports = true;

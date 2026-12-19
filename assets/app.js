@@ -675,6 +675,92 @@
     };
   }
 
+  /* ---------- SaaS MRR, churn, LTV/CAC & runway ----------
+     A one-month slice of a small subscription business:
+       MRR              = active customers x ARPU
+       new MRR          = new customers x ARPU
+       churned MRR      = active customers x monthly churn % x ARPU
+       net new MRR      = new MRR - churned MRR
+       net MRR growth   = net new MRR / MRR
+       next customers   = customers x (1 - churn) + new customers
+       LTV              = ARPU x gross margin / monthly churn (null if churn is 0)
+       CAC payback      = CAC / (ARPU x gross margin)
+       LTV:CAC          = LTV / CAC (null if churn or CAC is 0)
+       gross profit     = MRR x gross margin
+       net monthly burn = operating costs + new customers x CAC - gross profit
+       runway           = cash / net burn (null when net burn is 0 or below: cash-flow positive)
+     Verdict: positive (burn <= 0), Strong at 18+ months of runway, Watch at 12+,
+     Tight at 6+, Critical below 6. */
+  function saasPlan(input) {
+    var data = input || {};
+    var customers = clampNumber(data.customers, 0, 10000000, 0);
+    var arpu = clampNumber(data.arpu, 0, 10000000, 0);
+    var newCustomers = clampNumber(data.newCustomers, 0, 10000000, 0);
+    var churnPct = clampNumber(data.churnPct, 0, 100, 0);
+    var grossMarginPct = clampNumber(data.grossMarginPct, 0, 100, 0);
+    var cac = clampNumber(data.cac, 0, 100000000, 0);
+    var opex = clampNumber(data.opex, 0, 1000000000, 0);
+    var cash = clampNumber(data.cash, 0, 10000000000, 0);
+
+    var churn = churnPct / 100;
+    var grossMargin = grossMarginPct / 100;
+
+    var mrr = customers * arpu;
+    var newMrr = newCustomers * arpu;
+    var churnedMrr = customers * churn * arpu;
+    var netNewMrr = newMrr - churnedMrr;
+    var growth = mrr > 0 ? netNewMrr / mrr : 0;
+    var customersNext = customers * (1 - churn) + newCustomers;
+    var grossProfitPerCustomer = arpu * grossMargin;
+    var ltv = churn > 0 ? grossProfitPerCustomer / churn : null;
+    var ltvCac = (ltv !== null && cac > 0) ? ltv / cac : null;
+    var payback = grossProfitPerCustomer > 0 ? cac / grossProfitPerCustomer : null;
+    var grossProfit = mrr * grossMargin;
+    var acquisitionSpend = newCustomers * cac;
+    var netBurn = opex + acquisitionSpend - grossProfit;
+    var runway = netBurn > 0 ? cash / netBurn : null;
+
+    var verdict;
+    if (netBurn <= 0) verdict = 'positive';
+    else if (runway >= 18) verdict = 'strong';
+    else if (runway >= 12) verdict = 'watch';
+    else if (runway >= 6) verdict = 'tight';
+    else verdict = 'critical';
+
+    var warnings = [];
+    if (netBurn > 0 && runway < 6) warnings.push('critical');
+
+    return {
+      valid: true,
+      customers: customers,
+      arpu: arpu,
+      newCustomers: newCustomers,
+      churnPct: churnPct,
+      grossMarginPct: grossMarginPct,
+      cac: cac,
+      opex: opex,
+      cash: cash,
+      churn: churn,
+      grossMargin: grossMargin,
+      mrr: mrr,
+      newMrr: newMrr,
+      churnedMrr: churnedMrr,
+      netNewMrr: netNewMrr,
+      growth: growth,
+      customersNext: customersNext,
+      grossProfitPerCustomer: grossProfitPerCustomer,
+      ltv: ltv,
+      ltvCac: ltvCac,
+      payback: payback,
+      grossProfit: grossProfit,
+      acquisitionSpend: acquisitionSpend,
+      netBurn: netBurn,
+      runway: runway,
+      verdict: verdict,
+      warnings: warnings
+    };
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -769,6 +855,7 @@
     airbnbPlan: airbnbPlan,
     estatePlan: estatePlan,
     contractorPlan: contractorPlan,
+    saasPlan: saasPlan,
     money: money,
     group: group,
     pct: pct
@@ -810,6 +897,7 @@
     els.tabAirbnb = el('tab-airbnb');
     els.tabEstate = el('tab-estate');
     els.tabContractor = el('tab-contractor');
+    els.tabSaas = el('tab-saas');
     els.panelSubs = el('panel-subs');
     els.panelFree = el('panel-free');
     els.panelFund = el('panel-fund');
@@ -818,6 +906,7 @@
     els.panelAirbnb = el('panel-airbnb');
     els.panelEstate = el('panel-estate');
     els.panelContractor = el('panel-contractor');
+    els.panelSaas = el('panel-saas');
 
     els.presets = el('sub-presets');
     els.rows = el('sub-rows');
@@ -1024,6 +1113,47 @@
     els.cbVerdictNote = el('cb-verdict-note');
     els.cbWarning = el('cb-warning');
     els.cbLive = el('cb-live');
+
+    els.saasCustomers = el('saas-customers');
+    els.saasArpu = el('saas-arpu');
+    els.saasNew = el('saas-new');
+    els.saasChurn = el('saas-churn');
+    els.saasMargin = el('saas-margin');
+    els.saasCac = el('saas-cac');
+    els.saasOpex = el('saas-opex');
+    els.saasCash = el('saas-cash');
+    els.saasReset = el('saas-reset');
+    els.saasHeadlineLabel = el('saas-headline-label');
+    els.saasHeadline = el('saas-headline');
+    els.saasHeadlineLine = el('saas-headline-line');
+    els.saasMrr = el('saas-mrr');
+    els.saasMrrNote = el('saas-mrr-note');
+    els.saasNewMrr = el('saas-new-mrr');
+    els.saasNewMrrNote = el('saas-new-mrr-note');
+    els.saasChurnedMrr = el('saas-churned-mrr');
+    els.saasChurnedMrrNote = el('saas-churned-mrr-note');
+    els.saasNetNew = el('saas-net-new');
+    els.saasNetNewNote = el('saas-net-new-note');
+    els.saasGrowth = el('saas-growth');
+    els.saasGrowthNote = el('saas-growth-note');
+    els.saasCustomersNext = el('saas-customers-next');
+    els.saasCustomersNextNote = el('saas-customers-next-note');
+    els.saasLtv = el('saas-ltv');
+    els.saasLtvNote = el('saas-ltv-note');
+    els.saasLtvCac = el('saas-ltv-cac');
+    els.saasLtvCacNote = el('saas-ltv-cac-note');
+    els.saasPayback = el('saas-payback');
+    els.saasPaybackNote = el('saas-payback-note');
+    els.saasGrossProfit = el('saas-gross-profit');
+    els.saasGrossProfitNote = el('saas-gross-profit-note');
+    els.saasBurn = el('saas-burn');
+    els.saasBurnNote = el('saas-burn-note');
+    els.saasRunway = el('saas-runway');
+    els.saasRunwayNote = el('saas-runway-note');
+    els.saasVerdict = el('saas-verdict');
+    els.saasVerdictNote = el('saas-verdict-note');
+    els.saasWarning = el('saas-warning');
+    els.saasLive = el('saas-live');
 
     els.launchCopy = el('launch-copy');
     els.launchCopyLive = el('launch-copy-live');
@@ -1928,6 +2058,115 @@
     }
   }
 
+  /* ---------- SaaS MRR, churn, LTV/CAC & runway ---------- */
+
+  function readSaaSInputs() {
+    return {
+      customers: els.saasCustomers ? parseFloat(els.saasCustomers.value) : 0,
+      arpu: els.saasArpu ? parseFloat(els.saasArpu.value) : 0,
+      newCustomers: els.saasNew ? parseFloat(els.saasNew.value) : 0,
+      churnPct: els.saasChurn ? parseFloat(els.saasChurn.value) : 0,
+      grossMarginPct: els.saasMargin ? parseFloat(els.saasMargin.value) : 0,
+      cac: els.saasCac ? parseFloat(els.saasCac.value) : 0,
+      opex: els.saasOpex ? parseFloat(els.saasOpex.value) : 0,
+      cash: els.saasCash ? parseFloat(els.saasCash.value) : 0
+    };
+  }
+
+  var SAAS_VERDICT_LABEL = {
+    positive: 'Cash-flow positive',
+    strong: 'Strong',
+    watch: 'Watch',
+    tight: 'Tight',
+    critical: 'Critical'
+  };
+
+  /* one decimal is kept even when it is .0, so 4.0% and 15.8 stay aligned */
+  function saasPct(fraction, decimals) {
+    var d = decimals === undefined ? 1 : decimals;
+    return (fraction * 100).toFixed(d) + '%';
+  }
+
+  function saasDecimal(value) {
+    return (Math.round(value * 10) / 10).toFixed(1);
+  }
+
+  function saasWhole(value) {
+    return group(value);
+  }
+
+  function renderSaaS() {
+    if (!els.saasHeadline) return;
+    var plan = Calc.saasPlan(readSaaSInputs());
+    var label = SAAS_VERDICT_LABEL[plan.verdict] || 'Watch';
+    var positive = plan.netBurn <= 0;
+    var arpuText = money(plan.arpu, 2).replace('.00', '');
+    var cacText = money(plan.cac, 2).replace('.00', '');
+
+    els.saasHeadlineLabel.textContent = 'Cash runway';
+    els.saasHeadline.textContent = positive ? 'Cash-flow positive' : saasDecimal(plan.runway) + ' months';
+    if (positive) {
+      els.saasHeadlineLine.textContent = 'Gross profit covers operating costs and acquisition · adds ' + money(-plan.netBurn, 0) + ' a month before tax';
+    } else {
+      els.saasHeadlineLine.textContent = money(plan.netBurn, 0) + ' net monthly burn · LTV:CAC ' +
+        (plan.ltvCac === null ? '—' : saasDecimal(plan.ltvCac) + '×') + ' · net MRR growth ' + saasPct(plan.growth, 1);
+    }
+
+    els.saasMrr.textContent = money(plan.mrr, 0);
+    els.saasMrrNote.textContent = saasWhole(plan.customers) + ' customers × ' + arpuText + ' ARPU';
+    els.saasNewMrr.textContent = money(plan.newMrr, 0);
+    els.saasNewMrrNote.textContent = saasWhole(plan.newCustomers) + ' new customers × ' + arpuText + ' ARPU';
+    els.saasChurnedMrr.textContent = money(plan.churnedMrr, 0);
+    els.saasChurnedMrrNote.textContent = saasPct(plan.churn, 1) + ' of ' + money(plan.mrr, 0) + ' MRR';
+    els.saasNetNew.textContent = money(plan.netNewMrr, 0);
+    els.saasNetNewNote.textContent = 'New ' + money(plan.newMrr, 0) + ' − churned ' + money(plan.churnedMrr, 0);
+    els.saasGrowth.textContent = saasPct(plan.growth, 1);
+    els.saasGrowthNote.textContent = 'Net new MRR ÷ ' + money(plan.mrr, 0) + ' starting MRR';
+    els.saasCustomersNext.textContent = saasDecimal(plan.customersNext);
+    els.saasCustomersNextNote.textContent = saasWhole(plan.customers) + ' less ' + saasPct(plan.churn, 1) + ' churn + ' + saasWhole(plan.newCustomers) + ' new';
+
+    els.saasLtv.textContent = plan.ltv === null ? '—' : money(plan.ltv, 0);
+    els.saasLtvNote.textContent = plan.churn > 0
+      ? arpuText + ' ARPU × ' + saasPct(plan.grossMargin, 0) + ' margin ÷ ' + saasPct(plan.churn, 1) + ' churn'
+      : '0% churn — lifetime is open-ended';
+    els.saasLtvCac.textContent = plan.ltvCac === null ? '—' : saasDecimal(plan.ltvCac) + '×';
+    els.saasLtvCacNote.textContent = plan.ltvCac === null
+      ? (plan.cac > 0 ? 'Enter churn to see LTV against CAC' : 'Enter a CAC to compare with LTV')
+      : money(plan.ltv, 0) + ' LTV ÷ ' + cacText + ' CAC · healthy from 3.0×';
+    els.saasPayback.textContent = plan.payback === null ? '—' : saasDecimal(plan.payback) + ' mo';
+    els.saasPaybackNote.textContent = plan.payback === null
+      ? 'Enter ARPU, margin and CAC'
+      : cacText + ' CAC ÷ ' + money(plan.grossProfitPerCustomer, 2) + ' gross profit a month';
+    els.saasGrossProfit.textContent = money(plan.grossProfit, 0);
+    els.saasGrossProfitNote.textContent = 'MRR ' + money(plan.mrr, 0) + ' × ' + saasPct(plan.grossMargin, 0) + ' margin';
+    els.saasBurn.textContent = money(plan.netBurn, 0);
+    els.saasBurnNote.textContent = 'Opex ' + money(plan.opex, 0) + ' + new CAC ' + money(plan.acquisitionSpend, 0) + ' − gross profit ' + money(plan.grossProfit, 0);
+    els.saasRunway.textContent = plan.runway === null ? 'Open-ended' : saasDecimal(plan.runway) + ' months';
+    els.saasRunwayNote.textContent = plan.runway === null
+      ? 'Gross profit covers operating costs and acquisition'
+      : money(plan.cash, 0) + ' cash ÷ ' + money(plan.netBurn, 0) + ' net burn';
+    els.saasVerdict.textContent = label;
+    els.saasVerdictNote.textContent = 'Strong ≥ 18 mo · Watch ≥ 12 · Tight ≥ 6 · Critical < 6';
+
+    if (els.saasWarning) {
+      if (plan.verdict === 'critical') {
+        els.saasWarning.hidden = false;
+        els.saasWarning.textContent = 'Cash runway is ' + saasDecimal(plan.runway) + ' months — under 6. Net burn is ' +
+          money(plan.netBurn, 0) + ' a month. Cut operating costs or raise cash before the balance runs out.';
+      } else {
+        els.saasWarning.hidden = true;
+        els.saasWarning.textContent = '';
+      }
+    }
+
+    if (els.saasLive) {
+      els.saasLive.textContent = positive
+        ? 'Cash-flow positive. ' + money(-plan.netBurn, 0) + ' added a month, net MRR growth ' + saasPct(plan.growth, 1) + '.'
+        : 'Cash runway ' + saasDecimal(plan.runway) + ' months. Net burn ' + money(plan.netBurn, 0) + ' a month, LTV:CAC ' +
+          (plan.ltvCac === null ? '—' : saasDecimal(plan.ltvCac) + '×') + ', net MRR growth ' + saasPct(plan.growth, 1) + '.';
+    }
+  }
+
   /* ---------- SVG icon colorizer ---------- */
 
   var svgState = { color: '#1f2933', stroke: 1.75, size: 32, selected: 'home' };
@@ -2176,9 +2415,9 @@
 
   /* ---------- tabs ---------- */
 
-  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb', 'estate', 'contractor'];
-  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit', estate: '#estate-distribution', contractor: '#contractor-bid' };
-  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit', estate: 'estate-distribution', contractor: 'contractor-bid' };
+  var TAB_NAMES = ['subs', 'free', 'fund', 'seller', 'svg', 'airbnb', 'estate', 'contractor', 'saas'];
+  var TAB_HASHES = { subs: '#subscriptions', free: '#freelance-rate', fund: '#emergency-fund', seller: '#seller-margin', svg: '#svg-icons', airbnb: '#airbnb-profit', estate: '#estate-distribution', contractor: '#contractor-bid', saas: '#saas-runway' };
+  var TAB_SLUGS = { subs: 'subscriptions', free: 'freelance-rate', fund: 'emergency-fund', seller: 'seller-margin', svg: 'svg-colorizer', airbnb: 'airbnb-profit', estate: 'estate-distribution', contractor: 'contractor-bid', saas: 'saas-runway' };
   /* Every spelling a shared link might use for a tool, mapped to its tab.
      Used for both the ?tool= query parameter and the #hash deep links. */
   var TOOL_ALIASES = {
@@ -2208,7 +2447,11 @@
     'job-costing': 'contractor', 'job-costing-calculator': 'contractor', 'job-margin': 'contractor',
     'job-margin-calculator': 'contractor', 'bid': 'contractor', 'bid-calculator': 'contractor',
     'handyman': 'contractor', 'handyman-bid': 'contractor', 'handyman-bid-calculator': 'contractor',
-    'construction-bid': 'contractor', 'estimate-calculator': 'contractor'
+    'construction-bid': 'contractor', 'estimate-calculator': 'contractor',
+    'saas': 'saas', 'saas-runway': 'saas', 'saas-mrr': 'saas', 'saas-mrr-runway': 'saas',
+    'mrr': 'saas', 'mrr-runway': 'saas', 'runway': 'saas', 'cash-runway': 'saas',
+    'saas-metrics': 'saas', 'saas-calculator': 'saas', 'saas-financial-model': 'saas',
+    'mrr-churn': 'saas', 'churn': 'saas', 'ltv-cac': 'saas', 'subscription-mrr': 'saas'
   };
 
   function tabFromValue(value) {
@@ -2248,11 +2491,11 @@
   }
 
   function tabElements() {
-    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb, els.tabEstate, els.tabContractor];
+    return [els.tabSubs, els.tabFree, els.tabFund, els.tabSeller, els.tabSvg, els.tabAirbnb, els.tabEstate, els.tabContractor, els.tabSaas];
   }
 
   function panelElements() {
-    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb, els.panelEstate, els.panelContractor];
+    return [els.panelSubs, els.panelFree, els.panelFund, els.panelSeller, els.panelSvg, els.panelAirbnb, els.panelEstate, els.panelContractor, els.panelSaas];
   }
 
   function selectTab(name, moveFocus) {
@@ -2364,6 +2607,9 @@
     { badge: 'rec-contractor-badge', promo: 'rec-contractor-promo', base: 'rec-contractor-base', strike: 'rec-contractor-was' },
     { badge: 'contractor-badge', promo: 'contractor-promo', base: 'contractor-base', strike: 'contractor-strike' },
     { badge: 'recard-contractor-badge', promo: 'recard-contractor-promo', base: 'recard-contractor-base', strike: 'recard-contractor-was' },
+    { badge: 'rec-saas-badge', promo: 'rec-saas-promo', base: 'rec-saas-base', strike: 'rec-saas-was' },
+    { badge: 'saas-badge', promo: 'saas-promo', base: 'saas-base', strike: 'saas-strike' },
+    { badge: 'recard-saas-badge', promo: 'recard-saas-promo', base: 'recard-saas-base', strike: 'recard-saas-was' },
     { badge: 'recard-bundle-badge', promo: 'recard-bundle-promo', base: 'recard-bundle-base', strike: 'recard-bundle-strike', extra: 'recard-bundle-commercial' }
   ];
 
@@ -2570,6 +2816,25 @@
       });
     }
     renderContractor();
+
+    [els.saasCustomers, els.saasArpu, els.saasNew, els.saasChurn,
+      els.saasMargin, els.saasCac, els.saasOpex, els.saasCash].forEach(function (input) {
+      if (input) input.addEventListener('input', renderSaaS);
+    });
+    if (els.saasReset) {
+      els.saasReset.addEventListener('click', function () {
+        els.saasCustomers.value = '140';
+        els.saasArpu.value = '39';
+        els.saasNew.value = '30';
+        els.saasChurn.value = '4';
+        els.saasMargin.value = '82';
+        els.saasCac.value = '150';
+        els.saasOpex.value = '9500';
+        els.saasCash.value = '150000';
+        renderSaaS();
+      });
+    }
+    renderSaaS();
 
     if (els.svgColor) {
       els.svgColor.addEventListener('input', function () {

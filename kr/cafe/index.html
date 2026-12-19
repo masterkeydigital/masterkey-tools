@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>카페·베이커리·음식점 메뉴 원가·손익분기 계산기 | MasterKey</title>
+<meta name="description" content="메뉴 판매가에서 부가세와 레시피 원가, 로스율, 배달앱 수수료, 포장·부자재비를 빼고 건당 공헌이익과 월 고정비 기준 손익분기 잔수·매출을 계산합니다. 카페·베이커리·소형 음식점용.">
+<meta name="keywords" content="카페 원가 계산기, 카페 손익분기 잔수, 음식점 원가 계산, 레시피 원가, 로스율 계산, 배달앱 수수료 계산, 배민 수수료 계산, 쿠팡이츠 수수료, 베이커리 원가, 공헌이익 계산">
+<meta name="author" content="MasterKey">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />
+<meta name="theme-color" content="#f5f1e6">
+
+<link rel="canonical" href="https://masterkeydigital.github.io/masterkey-tools/kr/cafe/">
+<link rel="alternate" hreflang="ko" href="https://masterkeydigital.github.io/masterkey-tools/kr/cafe/">
+<link rel="alternate" hreflang="en" href="https://masterkeydigital.github.io/masterkey-tools/">
+<link rel="alternate" hreflang="x-default" href="https://masterkeydigital.github.io/masterkey-tools/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasterKey">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/kr/cafe/">
+<meta property="og:title" content="카페·베이커리·음식점 메뉴 원가·손익분기 계산기">
+<meta property="og:description" content="레시피 원가·로스율·배달앱 수수료를 빼고 건당 공헌이익과 월 고정비 기준 손익분기 잔수·매출을 계산합니다.">
+<meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/kr/cafe/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasterKey 카페·베이커리·음식점 메뉴 원가·손익분기 계산기.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="카페·베이커리·음식점 메뉴 원가·손익분기 계산기">
+<meta name="twitter:description" content="메뉴 한 잔이 얼마를 남기는지, 레시피 원가·로스율·배달앱 수수료·월 고정비로 손익분기 잔수와 매출을 계산합니다. 무료, 회원가입 없음.">
+<meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/kr/cafe/og-image.png">
+
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+
+<link rel="preload" href="../../assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=20261219a">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기",
+  "url": "https://masterkeydigital.github.io/masterkey-tools/kr/cafe/",
+  "description": "카페·베이커리·소형 음식점 메뉴의 판매가, 레시피 원가, 로스율, 배달앱 수수료율, 포장·부자재비, 월 고정비를 넣어 건당 공헌이익과 공헌이익률, 손익분기 잔수·매출, 목표 이익 반영 잔수를 계산하는 무료 웹 계산기.",
+  "applicationCategory": "FinanceApplication",
+  "applicationSubCategory": "Calculator",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "inLanguage": "ko",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "featureList": [
+    "메뉴 판매가에서 부가세를 뺀 순매출 계산",
+    "레시피 원가와 로스율을 반영한 실질 재료 원가 계산",
+    "배달앱 수수료와 포장·부자재비를 더한 건당 변동비 계산",
+    "건당 공헌이익과 공헌이익률, 여유·양호·주의·위험·적자 판정",
+    "월 고정비 기준 손익분기 잔수·매출과 하루 필요 잔수 계산",
+    "목표 월 이익을 반영한 필요 잔수·매출 계산",
+    "부가세 포함·별도 판매가 선택"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "MasterKey",
+    "url": "https://www.latpeed.com/stores/1vTgD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "정말 무료인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 카페 원가 계산기를 포함한 다섯 계산기 모두 무료입니다. 회원가입도 결제도 없고, 입력값은 서버로 보내지 않고 브라우저 안에서만 계산합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "카페 손익분기 잔수는 어떻게 계산하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "메뉴 한 건의 순매출에서 실질 재료 원가, 배달앱 수수료, 포장·부자재비를 빼고 건당 공헌이익을 구한 뒤, 월 고정비를 그 금액으로 나누고 올림합니다. 예시(판매가 4,500원·레시피 원가 1,200원·로스율 10%·배달앱 12%·포장 250원·월 고정비 420만원)에서는 순매출 4,091원, 실질 재료 원가 1,333원, 수수료 540원, 변동비 2,123원, 건당 공헌이익 1,968원으로 월 2,135잔(하루 71.2잔), 손익분기 매출 9,607,500원입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "로스율은 어떻게 반영하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "레시피 원가를 (1 − 로스율)로 나눠 실질 재료 원가를 구합니다. 로스율 10%면 1,200원 ÷ 0.9 = 1,333원입니다. 재료를 10% 버린다는 뜻이 아니라, 산 재료의 90%만 실제로 팔린다고 보고 남은 10%의 손실을 단가에 얹는 것입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "배달앱 수수료는 어디에 붙나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "고객이 결제한 금액(부가세 포함)에 수수료율을 곱합니다. 판매가의 부가세를 ‘별도’로 고르면 고객 결제액은 판매가 × 1.1로 계산합니다. 중개이용료 외에 결제수수료·배달비·쿠폰 부담까지 있다면 그만큼 요율을 올려 잡거나 장부의 채널별 역산 시트를 쓰세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "목표 이익 반영 잔수와 하루 잔수는 어떻게 보나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "월 고정비에 목표 월 이익을 더한 금액을 건당 공헌이익으로 나누고 올림합니다. 예시에서는 (420만원 + 250만원) ÷ 1,968원 = 3,405잔으로 하루 113.5잔입니다. 하루 잔수는 한 달을 30일로 나눈 값이니 실제 영업일수에 맞춰 한 번 더 나눠 보세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "계산 결과를 세금 신고에 그대로 써도 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "참고용 추정입니다. 부가세·종합소득세와 배달앱 정산 기준은 개별 사정과 계약에 따라 달라지므로, 신고와 정산은 세무사나 계약서 조건을 확인하세요. 이 페이지는 세무·회계 조언이 아닙니다."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "MasterKey 무료 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "한국형 무료 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/kr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/kr/cafe/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#tool">계산기로 바로 가기</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../" aria-label="MasterKey 한국형 계산기">
+      <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+      <span class="brand-name">MasterKey</span>
+      <span class="brand-sub">무료 계산기</span>
+    </a>
+    <nav class="header-nav" aria-label="페이지">
+      <a class="nav-hub" href="../">계산기 5종</a>
+      <a href="../tax/">부가세·3.3%</a>
+      <a href="../seller/">셀러 마진</a>
+      <a href="../landlord/">임대소득세</a>
+      <a href="../beauty/">1인샵 원가</a>
+      <a class="nav-lang" href="../../" hreflang="en" lang="en">EN Tools</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="현재 위치">
+  <div class="container">
+    <ol>
+      <li><a href="../../">MasterKey</a></li>
+      <li><a href="../">한국형 계산기</a></li>
+      <li><span aria-current="page">카페·음식점 원가</span></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">메뉴 판매가 · 레시피 원가 · 로스율 · 배달앱 수수료</p>
+        <h1>메뉴 한 잔이 <em>얼마를 남기는지</em>, 원가와 배달 수수료까지 봅니다.</h1>
+        <p class="lede">아메리카노 4,500원, 배달 주문 15,000원. 판매가만 보면 남는 것 같지만 부가세와 레시피 원가, 로스율, 배달앱 수수료, 포장·부자재비가 빠지고 나면 건당 남는 돈은 작습니다. 메뉴 한 건의 공헌이익을 계산하고, 월 고정비를 내려면 한 달에 몇 잔, 하루에 몇 잔을 팔아야 하는지 손익분기 잔수와 매출을 보여 줍니다.</p>
+      </div>
+      <div class="hero-side">
+        <ol class="hero-steps">
+          <li><span class="n">01</span><span><strong>메뉴 한 건부터.</strong> 판매가와 1잔·1접시 레시피 원가, 로스율, 배달앱 수수료율, 포장비를 넣으세요.</span></li>
+          <li><span class="n">02</span><span><strong>건당 공헌이익.</strong> 순매출에서 실질 재료 원가·수수료·포장비를 빼고 공헌이익률과 판정을 봅니다.</span></li>
+          <li><span class="n">03</span><span><strong>하루 몇 잔이면 남는지.</strong> 월 고정비로 손익분기 잔수와 매출, 목표 이익 반영 잔수를 계산합니다.</span></li>
+        </ol>
+        <p class="privacy-note">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" aria-hidden="true"><path d="M6.5 1 11 2.6v4.1c0 2.9-1.9 5.3-4.5 6.3-2.6-1-4.5-3.4-4.5-6.3V2.6L6.5 1Z" stroke="#5f7259" stroke-width="1.1"/></svg>
+          <span>판매가와 원가는 서버로 보내지 않습니다. 쿠키도 분석 스크립트도 없고, 탭을 닫으면 입력값도 사라집니다.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="tool">
+    <div class="container">
+      <section class="panel panel-standalone" id="panel-cafe" aria-label="카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기">
+        <div class="panel-head">
+          <h2>카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기</h2>
+          <p class="panel-sub">메뉴 한 잔, 한 접시가 얼마를 남기는지 봅니다. 판매가에서 부가세와 레시피 원가, 로스율, 배달앱 수수료, 포장·부자재비를 빼고 건당 공헌이익을 구한 뒤, 월 고정비로 손익분기 잔수와 매출을 계산합니다.</p>
+        </div>
+
+        <div class="workbench">
+          <div>
+            <noscript><p class="empty">이 계산기는 JavaScript가 필요합니다. 계산식은 아래 ‘계산식과 가정’에 그대로 적어 두었습니다.</p></noscript>
+
+            <div class="block">
+              <h3 class="block-title">메뉴 한 건</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="cafe-price">메뉴 판매가 <span class="unit">고객 결제액</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-price" type="number" min="0" max="100000000" step="100" inputmode="numeric" value="4500">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">메뉴판에 적힌 가격입니다. 배달앱 수수료와 부가세의 기준이 됩니다.</span>
+                </div>
+                <div class="field">
+                  <label for="cafe-vat">판매가의 부가세</label>
+                  <div class="input-wrap">
+                    <select id="cafe-vat">
+                      <option value="include" selected>포함 (일반과세)</option>
+                      <option value="exclude">별도 (면세·간이)</option>
+                    </select>
+                  </div>
+                  <span class="hint">면세·간이과세는 판매가가 그대로 순매출이 되도록 ‘별도’를 고르세요.</span>
+                </div>
+                <div class="field">
+                  <label for="cafe-recipe">레시피 원가 <span class="unit">1잔·1접시</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-recipe" type="number" min="0" max="100000000" step="50" inputmode="numeric" value="1200">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">원두·우유·시럽·테이크아웃 컵처럼 메뉴 1건에 직접 드는 재료비입니다.</span>
+                </div>
+                <div class="field">
+                  <label for="cafe-loss">로스율 <span class="unit">재료 손실·폐기</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-loss" type="number" min="0" max="80" step="1" inputmode="decimal" value="10">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">산 재료 중 실제로 팔리지 않고 버려지는 비율입니다. 실질 재료 원가 = 레시피 원가 ÷ (1 − 로스율).</span>
+                </div>
+                <div class="field">
+                  <label for="cafe-delivery">배달앱 수수료율 <span class="unit">결제액 기준</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-delivery" type="number" min="0" max="40" step="0.5" inputmode="decimal" value="12">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">중개이용료에 결제수수료·배달비·쿠폰 부담을 더한 실효 부담률입니다. 매장 판매만 있으면 0%로 두세요.</span>
+                </div>
+                <div class="field">
+                  <label for="cafe-packaging">포장·부자재비 <span class="unit">1건 기준</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-packaging" type="number" min="0" max="1000000" step="10" inputmode="numeric" value="250">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">컵·리드·빨대·봉투·영수증처럼 주문 1건에 붙는 비용입니다.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="block">
+              <h3 class="block-title">월 고정비와 목표</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="cafe-fixed">월 고정비 <span class="unit">임대료·인건비·공과금</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-fixed" type="number" min="0" max="10000000000" step="100000" inputmode="numeric" value="4200000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">메뉴가 팔리든 안 팔리든 매달 나가는 비용입니다. 임대료·직원 인건비·공과금·구독료를 모두 넣으세요.</span>
+                </div>
+                <div class="field">
+                  <label for="cafe-target">목표 월 이익 <span class="unit">대표 보수·순이익</span></label>
+                  <div class="input-wrap">
+                    <input id="cafe-target" type="number" min="0" max="10000000000" step="100000" inputmode="numeric" value="2500000">
+                    <span class="suffix">원</span>
+                  </div>
+                  <span class="hint">고정비를 내고 나서 남겼으면 하는 목표 이익입니다. 0원이면 손익분기만 계산합니다.</span>
+                </div>
+                <div class="field" style="justify-content:flex-end">
+                  <button class="btn btn-quiet" type="button" id="cafe-reset">예시로 되돌리기</button>
+                </div>
+              </div>
+              <p class="hint" style="margin-top:10px">판정은 건당 공헌이익률 기준입니다. 공헌이익 0원 이하 적자 · 60% 이상 여유 · 45% 이상 양호 · 30% 이상 주의 · 그 미만 위험. 하루 잔수는 한 달을 30일로 나눈 값입니다.</p>
+            </div>
+          </div>
+
+          <aside aria-label="카페 메뉴 원가·손익분기 계산 결과">
+            <div class="result">
+              <p class="result-label" id="cafe-headline-label">건당 공헌이익</p>
+              <p class="result-big" id="cafe-headline">1,968원</p>
+              <p class="result-sub" id="cafe-headline-sub">판매가 4,500원 · 변동비 2,123원 · 공헌이익률 48.1%</p>
+              <p class="verdict-row">판정 <span class="verdict is-ok" id="cafe-verdict">양호</span></p>
+
+              <ul class="stats" style="margin-top:16px">
+                <li>
+                  <span class="k">메뉴 판매가 <span class="note" id="cafe-price-note">부가세 포함 · 고객 결제액</span></span>
+                  <span class="v" id="cafe-price-val">4,500원</span>
+                </li>
+                <li>
+                  <span class="k">순매출 (부가세 제외) <span class="note" id="cafe-supply-note">4,500원 ÷ 1.1</span></span>
+                  <span class="v" id="cafe-supply">4,091원</span>
+                </li>
+                <li>
+                  <span class="k">레시피 원가 <span class="note">1회 기준</span></span>
+                  <span class="v" id="cafe-recipe-val">1,200원</span>
+                </li>
+                <li>
+                  <span class="k">실질 재료 원가 (로스 반영) <span class="note" id="cafe-material-note">로스 10% 반영 · 1,200원 ÷ (1 − 10%)</span></span>
+                  <span class="v" id="cafe-material">1,333원</span>
+                </li>
+                <li>
+                  <span class="k">배달앱 수수료 <span class="note" id="cafe-delivery-note">결제액의 12%</span></span>
+                  <span class="v" id="cafe-delivery-fee">540원</span>
+                </li>
+                <li>
+                  <span class="k">포장·부자재 <span class="note">1건 기준</span></span>
+                  <span class="v" id="cafe-packaging-val">250원</span>
+                </li>
+                <li class="row-strong">
+                  <span class="k">변동비 합계 <span class="note" id="cafe-variable-note">재료 1,333원 + 배달 540원 + 포장 250원</span></span>
+                  <span class="v" id="cafe-variable">2,123원</span>
+                </li>
+                <li class="row-strong">
+                  <span class="k">건당 공헌이익 <span class="note" id="cafe-contribution-note">공헌이익률 48.1%</span></span>
+                  <span class="v" id="cafe-contribution">1,968원</span>
+                </li>
+                <li>
+                  <span class="k">손익분기 잔수 <span class="note" id="cafe-breakeven-note">월 고정비 4,200,000원 ÷ 1,968원 · 하루 71.2잔</span></span>
+                  <span class="v" id="cafe-breakeven">2,135잔</span>
+                </li>
+                <li>
+                  <span class="k">손익분기 매출 <span class="note" id="cafe-breakeven-revenue-note">하루 71.2잔 × 4,500원</span></span>
+                  <span class="v" id="cafe-breakeven-revenue">9,607,500원</span>
+                </li>
+                <li>
+                  <span class="k">목표 이익 반영 잔수 <span class="note" id="cafe-target-note">목표 월 이익 2,500,000원 포함 · 하루 113.5잔</span></span>
+                  <span class="v" id="cafe-target-units">3,405잔</span>
+                </li>
+                <li>
+                  <span class="k">목표 이익 반영 매출 <span class="note" id="cafe-target-revenue-note">월 고정비 4,200,000원 + 목표 이익 2,500,000원</span></span>
+                  <span class="v" id="cafe-target-revenue">15,322,500원</span>
+                </li>
+              </ul>
+
+              <ul class="notes notes-list" id="cafe-notes" hidden></ul>
+
+              <div class="result-rec">
+                <p class="result-rec-kicker">이 계산을 파일로 남기려면</p>
+                <a class="result-rec-title" href="https://www.latpeed.com/products/DuesR" target="_blank" rel="noopener">2027 카페·베이커리·소형 음식점 레시피 원가·로스율·배달앱 수수료·손익분기 통합 장부 (엑셀 12시트)</a>
+                <p class="result-rec-note">시트 12장. g·ml 재료 단가와 레시피 BOM(메뉴 12종·재료 35종), 조리 로스율, 배민·쿠팡이츠·요기요 수수료·배달비·쿠폰을 뺀 건당 공헌이익과 필요 판매가, 판매 장부 780줄, 월 고정비·인건비, 월·일·시간당 손익분기와 시나리오까지 한 파일에서 봅니다.</p>
+                <p class="offer-line"><span class="offer-now">21,900원</span><span class="offer-meta">정가 27,900원 · 오픈가 · 엑셀·구글시트</span></p>
+                <a class="btn" href="https://www.latpeed.com/products/DuesR" target="_blank" rel="noopener">카페·음식점 장부 보기</a>
+              </div>
+
+              <p class="visually-hidden" role="status" aria-live="polite" id="cafe-live"></p>
+            </div>
+
+            <a class="lead-magnet" href="https://www.latpeed.com/products/TeXQn" data-lead-url="kr" target="_blank" rel="noopener">
+              <span class="lead-magnet-kicker">무료 &middot; 0원</span>
+              <span class="lead-magnet-title">2027 절세&middot;마진 1장 체크리스트</span>
+              <span class="lead-magnet-note">3.3% 프리랜서, 셀러 손익분기 ROAS, 임대인 분리과세를 한 장으로. 0원, 회원가입 없이 받습니다.</span>
+              <span class="lead-magnet-go">무료 체크리스트 받기</span>
+            </a>
+          </aside>
+        </div>
+
+        <div class="cta">
+          <div>
+            <p class="eyebrow">다음 단계</p>
+            <h3>메뉴 한 잔은 계산기로, 열두 달은 장부로.</h3>
+            <p>계산기는 메뉴 한 건을 봅니다. 카페·베이커리·소형 음식점 통합 장부는 재료 35종의 g·ml 단가와 레시피 BOM 68줄, 메뉴 12종의 원가·마진·등급, 배민·쿠팡이츠·요기요 6개 채널 수수료 역산, 판매 장부 780줄, 고정비·인건비, 월·일·시간당 손익분기, Base·A·B·C 시나리오 시뮬레이터까지 12시트 한 파일에 담았습니다.</p>
+            <p class="cta-meta">
+              <span class="cta-price">21,900원</span>
+              <span>정가 27,900원 · 시트 12장 + 안내서 PDF</span>
+              <span>결제 후 바로 다운로드</span>
+            </p>
+            <p class="cta-links">
+              <a href="https://www.latpeed.com/products/73lbv" target="_blank" rel="noopener">세무 장부</a>
+              <a href="https://www.latpeed.com/products/tf1t2" target="_blank" rel="noopener">셀러 마진 장부</a>
+              <a href="https://www.latpeed.com/products/k7WOc" target="_blank" rel="noopener">임대인 장부</a>
+              <a href="https://www.latpeed.com/stores/1vTgD" target="_blank" rel="noopener">스토어 전체</a>
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="https://www.latpeed.com/products/DuesR" target="_blank" rel="noopener">카페·음식점 장부 받기</a>
+            <p class="cta-fine">디지털 파일 · 한 사람 라이선스</p>
+          </div>
+        </div>
+      
+      </section>
+
+      <section class="calc-index" aria-labelledby="other-tools">
+        <div class="calc-index-head">
+          <h2 id="other-tools">다른 계산기</h2>
+          <a href="../">다섯 계산기 한 화면에서 보기</a>
+        </div>
+        <div class="calc-index-grid">
+          <a class="calc-card" href="../tax/">
+            <span class="n">01</span>
+            <strong>부가세·3.3% 환급</strong>
+            <span class="desc">반기 부가세와 5월 종합소득세, 떼인 3.3%가 환급인지 추가납부인지 계산합니다.</span>
+            <span class="go">부가세 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../seller/">
+            <span class="n">02</span>
+            <strong>셀러 마진·손익분기 ROAS</strong>
+            <span class="desc">스마트스토어·쿠팡 수수료와 배송비, 광고비를 빼고 건당 남는 돈을 계산합니다.</span>
+            <span class="go">마진 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../landlord/">
+            <span class="n">03</span>
+            <strong>월세 임대소득세 비교</strong>
+            <span class="desc">분리과세 14%와 종합과세 6~45%를 같은 조건에서 나란히 계산합니다.</span>
+            <span class="go">임대소득세 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../beauty/">
+            <span class="n">04</span>
+            <strong>1인샵 시술 원가</strong>
+            <span class="desc">시술 정가에서 재료·카드수수료·인센티브를 빼고 시간당 공헌이익과 권장 정가를 계산합니다.</span>
+            <span class="go">1인샵 원가 계산기 →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="guides" id="guides" aria-labelledby="guides-title">
+    <div class="container">
+      <p class="eyebrow">이렇게 쓰세요</p>
+      <h2 id="guides-title">배달 한 건이 매장 한 건보다 덜 남을 수 있습니다.</h2>
+      <p class="section-lede">같은 4,500원 메뉴라도 매장 판매와 배달 판매의 건당 공헌이익은 다릅니다. 로스율과 수수료를 넣어 내 숫자로 확인해 보세요.</p>
+
+      <div class="guides-grid">
+        <article class="guide-card">
+          <p class="guide-n">01</p>
+          <h3>판매가와 레시피 원가</h3>
+          <ol class="guide-steps">
+            <li><strong>판매가는 고객이 결제한 금액</strong>을 넣으세요. 배달앱에서 고객이 낸 금액이 기준입니다.</li>
+            <li><strong>레시피 원가는 1잔·1접시 기준</strong>입니다. 원두·우유·시럽·컵처럼 그 메뉴에 실제로 드는 재료비를 넣으세요.</li>
+            <li>판매가에 부가세가 포함이면 <strong>‘포함’</strong>, 공급가액을 적었다면 <strong>‘별도’</strong>를 고르세요.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 재료비는 구입액이 아니라 메뉴 1건에 들어가는 양의 단가입니다. 원두 1kg로 몇 잔이 나오는지 나눠 보면 됩니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <p class="guide-n">02</p>
+          <h3>로스율과 배달앱 수수료</h3>
+          <ol class="guide-steps">
+            <li><strong>로스율은 산 재료 중 팔리지 않는 비율</strong>입니다. 실질 재료 원가 = 레시피 원가 ÷ (1 − 로스율)로 반영합니다.</li>
+            <li><strong>배달앱 수수료율</strong>은 중개이용료에 결제수수료·배달비·쿠폰 부담을 더한 실효 부담률입니다.</li>
+            <li><strong>매장 판매만 있다면 0%</strong>로 두고, 배달 판매만 있다면 실제 정산서 기준 요율을 넣으세요.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 배달앱 수수료를 0%와 12%로 바꿔 보면 배달 한 건이 매장 한 건보다 얼마나 덜 남는지 바로 보입니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <p class="guide-n">03</p>
+          <h3>손익분기 잔수와 하루 잔수</h3>
+          <ol class="guide-steps">
+            <li><strong>월 고정비</strong>는 임대료·직원 인건비·공과금·구독료처럼 매달 나가는 비용을 모두 더합니다.</li>
+            <li><strong>손익분기 잔수</strong>는 월 고정비를 건당 공헌이익으로 나눈 값입니다. 이 잔수를 팔아야 한 달 영업이익이 0원입니다.</li>
+            <li><strong>하루 잔수</strong>는 한 달을 30일로 나눈 값입니다. 실제 영업일수에 맞춰 한 번 더 나눠 보세요.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 목표 월 이익을 넣으면 그 이익까지 남기는 잔수가 따로 나옵니다. 고정비와 목표를 같이 놓고 가격을 정하세요.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="container">
+      <h2>계산식과 가정</h2>
+      <p class="section-lede">숫자가 어디서 나왔는지 손으로 확인할 수 있게 식을 그대로 적었습니다.</p>
+
+      <div class="cols">
+        <div>
+          <h3>건당 공헌이익과 공헌이익률</h3>
+          <p>판매가에 부가세가 포함이면 순매출은 판매가를 1.1로 나눈 값(원 단위 반올림)입니다. 배달앱 수수료는 고객 결제액 기준이고, 실질 재료 원가는 레시피 원가를 (1 − 로스율)로 나눠 구합니다.</p>
+          <p class="formula">순매출 = 판매가 ÷ 1.1 (부가세 별도면 판매가)<br>실질 재료 원가 = 레시피 원가 ÷ (1 − 로스율)<br>배달앱 수수료 = 결제액 × 배달앱 수수료율<br>변동비 합계 = 실질 재료 원가 + 배달앱 수수료 + 포장·부자재비<br>건당 공헌이익 = 순매출 − 변동비 합계<br>공헌이익률 = 건당 공헌이익 ÷ 순매출</p>
+          <p>예시(판매가 4,500원·레시피 원가 1,200원·로스율 10%·배달앱 12%·포장 250원)에서는 순매출 4,091원, 실질 재료 원가 1,333원, 수수료 540원, 변동비 2,123원, 건당 공헌이익 1,968원, 공헌이익률 48.1%입니다.</p>
+          <p>판정은 건당 공헌이익률 기준입니다. 공헌이익 0원 이하 적자, 60% 이상 여유, 45% 이상 양호, 30% 이상 주의, 그 미만 위험입니다.</p>
+        </div>
+        <div>
+          <h3>손익분기 잔수와 목표 이익 잔수</h3>
+          <p>월 고정비를 건당 공헌이익으로 나누고 올림한 값이 손익분기 잔수입니다. 목표 월 이익까지 남기려면 월 고정비에 목표 이익을 더해 같은 방식으로 나눕니다. 하루 잔수는 한 달을 30일로 나눈 값입니다.</p>
+          <p class="formula">손익분기 잔수 = ⌈월 고정비 ÷ 건당 공헌이익⌉<br>손익분기 매출 = 손익분기 잔수 × 판매가<br>목표 이익 잔수 = ⌈(월 고정비 + 목표 월 이익) ÷ 건당 공헌이익⌉<br>목표 이익 매출 = 목표 이익 잔수 × 판매가</p>
+          <p>예시에서는 손익분기 월 2,135잔(하루 71.2잔), 손익분기 매출 9,607,500원입니다. 목표 월 이익 250만원을 넣으면 월 3,405잔(하루 113.5잔), 목표 이익 매출 15,322,500원입니다.</p>
+          <p>장부의 채널 수수료 역산 시트는 중개·결제 수수료, 배달비, 쿠폰 부담을 항목별로 넣어 필요 판매가와 권장 최소주문금액까지 계산합니다. 이 화면은 그 부담을 하나의 실효 요율로 묶어 간단하게 보여 줍니다.</p>
+        </div>
+      </div>
+
+      <div class="assume">
+        <h3>계산에 넣지 않은 것</h3>
+        <ul class="notes notes-split">
+          <li><strong>배달앱 수수료는 실효 요율 하나로.</strong> 중개이용료·결제수수료·배달비·쿠폰 부담을 배달앱 수수료율 한 칸에 합쳐 계산합니다. 요금제별로 나뉘어 보려면 장부의 채널 수수료 역산 시트를 쓰세요.</li>
+          <li><strong>메뉴 한 건 기준.</strong> 메뉴 한 잔·한 접시의 공헌이익과 손익분기 잔수까지입니다. 월별 판매 장부·직원 인건비·주휴수당·4대보험은 장부에서 따로 봅니다.</li>
+          <li><strong>노쇼·할인·쿠폰.</strong> 할인·쿠폰으로 실제 받은 금액이 판매가보다 적다면 할인 후 결제액을 판매가에 넣으세요. 배달앱 쿠폰 부담은 수수료율에 포함해 잡습니다.</li>
+          <li><strong>재료 매입 부가세.</strong> 식자재·포장재 구입에 붙은 매입세액 공제는 반영하지 않았습니다. 실제 부가세 납부액은 장부와 세무 신고 자료로 계산하세요.</li>
+          <li><strong>영업일수.</strong> 하루 잔수는 한 달을 30일로 나눈 값입니다. 정기 휴무가 있다면 실제 영업일수로 다시 나눠 보세요.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq-section">
+    <div class="container">
+      <div class="faq">
+        <h2>자주 묻는 질문</h2>
+        <div class="faq-item">
+          <h3>정말 무료인가요?</h3>
+          <p>네. 카페 원가 계산기를 포함한 다섯 계산기 모두 무료입니다. 회원가입도 결제도 없고, 입력값은 서버로 보내지 않고 브라우저 안에서만 계산합니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>카페 손익분기 잔수는 어떻게 계산하나요?</h3>
+          <p>메뉴 한 건의 순매출에서 실질 재료 원가, 배달앱 수수료, 포장·부자재비를 빼고 건당 공헌이익을 구한 뒤, 월 고정비를 그 금액으로 나누고 올림합니다. 예시(판매가 4,500원·레시피 원가 1,200원·로스율 10%·배달앱 12%·포장 250원·월 고정비 420만원)에서는 순매출 4,091원, 실질 재료 원가 1,333원, 수수료 540원, 변동비 2,123원, 건당 공헌이익 1,968원으로 월 2,135잔(하루 71.2잔), 손익분기 매출 9,607,500원입니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>로스율은 어떻게 반영하나요?</h3>
+          <p>레시피 원가를 (1 − 로스율)로 나눠 실질 재료 원가를 구합니다. 로스율 10%면 1,200원 ÷ 0.9 = 1,333원입니다. 재료를 10% 버린다는 뜻이 아니라, 산 재료의 90%만 실제로 팔린다고 보고 남은 10%의 손실을 단가에 얹는 것입니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>배달앱 수수료는 어디에 붙나요?</h3>
+          <p>고객이 결제한 금액(부가세 포함)에 수수료율을 곱합니다. 판매가의 부가세를 ‘별도’로 고르면 고객 결제액은 판매가 × 1.1로 계산합니다. 중개이용료 외에 결제수수료·배달비·쿠폰 부담까지 있다면 그만큼 요율을 올려 잡거나 장부의 채널별 역산 시트를 쓰세요.</p>
+        </div>
+        <div class="faq-item">
+          <h3>목표 이익 반영 잔수와 하루 잔수는 어떻게 보나요?</h3>
+          <p>월 고정비에 목표 월 이익을 더한 금액을 건당 공헌이익으로 나누고 올림합니다. 예시에서는 (420만원 + 250만원) ÷ 1,968원 = 3,405잔으로 하루 113.5잔입니다. 하루 잔수는 한 달을 30일로 나눈 값이니 실제 영업일수에 맞춰 한 번 더 나눠 보세요.</p>
+        </div>
+        <div class="faq-item">
+          <h3>계산 결과를 세금 신고에 그대로 써도 되나요?</h3>
+          <p>참고용 추정입니다. 부가세·종합소득세와 배달앱 정산 기준은 개별 사정과 계약에 따라 달라지므로, 신고와 정산은 세무사나 계약서 조건을 확인하세요. 이 페이지는 세무·회계 조언이 아닙니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="deepdive" aria-labelledby="deepdive-title">
+    <div class="container">
+      <p class="eyebrow">티스토리 심화 글</p>
+      <h2 id="deepdive-title">원가 밖에서 새는 돈도 있습니다.</h2>
+      <p class="section-lede">메뉴 원가는 계산기가 잡아줍니다. 매달 나가는 고정비와 시술·서비스 원가처럼 판매가 밖에서 새는 돈은 글로 정리했습니다.</p>
+      <div class="deepdive-grid is-two">
+        <a class="deepdive-card" href="https://ptcmoney.tistory.com/1079" target="_blank" rel="noopener">
+          <span class="deepdive-tag">고정비 · 절감</span>
+          <strong>월 고정비 20%를 줄이면 3년 뒤 600만원이 됩니다</strong>
+          <span class="deepdive-desc">통신비·구독·보험료에서 월 15.6만원을 아끼고 연 4%로 굴렸을 때의 1년·3년 누적액.</span>
+          <span class="deepdive-go">읽기 →</span>
+        </a>
+        <a class="deepdive-card" href="https://ptcmoney.tistory.com/1086" target="_blank" rel="noopener">
+          <span class="deepdive-tag">1인샵 · 원가</span>
+          <strong>네일·피부 1인샵, 시술비 6만 원인데 남는 돈이 적은 이유</strong>
+          <span class="deepdive-desc">정가 60,000원·75분 시술도 부가세와 재료비, 카드수수료를 빼면 1회 공헌이익 47,025원, 시간당 37,620원입니다. 노쇼·정액권 선수금·부가세 적립까지.</span>
+          <span class="deepdive-go">읽기 →</span>
+        </a>
+      </div>
+      <p class="deepdive-more"><a href="https://ptcmoney.tistory.com/" target="_blank" rel="noopener">마스터키 재테크(ptcmoney.tistory.com) 전체 글 보기 →</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../" style="margin-bottom:14px">
+          <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+          <span class="brand-name">MasterKey</span>
+        </a>
+        <p class="footer-note">돈이 어디로 가는지 계산하는 도구와 장부. 서울에서 만들고 래피드에서 팝니다.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="../">한국형 계산기 5종</a></li>
+        <li><a href="../tax/">부가세·3.3% 환급 계산기</a></li>
+        <li><a href="../seller/">셀러 마진·ROAS 계산기</a></li>
+        <li><a href="../landlord/">임대소득세 계산기</a></li>
+        <li><a href="../beauty/">1인샵 시술 원가 계산기</a></li>
+        <li><a href="https://www.latpeed.com/stores/1vTgD" target="_blank" rel="noopener">래피드 스토어 전체</a></li>
+        <li><a href="https://www.latpeed.com/products/DuesR" target="_blank" rel="noopener">카페·베이커리·소형 음식점 원가·손익분기 통합 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/73lbv" target="_blank" rel="noopener">1인 사업자·프리랜서 세무 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/tf1t2" target="_blank" rel="noopener">스마트스토어·쿠팡 셀러 마진 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/k7WOc" target="_blank" rel="noopener">1인 임대인 월세·세금 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/oaNQj" target="_blank" rel="noopener">1인샵 예약·원가·인센티브·부가세 통합 장부</a></li>
+        <li><a href="../../" hreflang="en" lang="en">English tools</a></li>
+      </ul>
+    </div>
+    <p class="legal">계산 결과는 참고용 추정이며 세무·회계·법률 조언이 아닙니다. 실제 세액과 배달앱 정산액은 개별 사정과 계약에 따라 달라집니다. 요율은 2026년 12월 공개 자료 기준입니다. MasterKey는 독립 판매자이고, 결제와 파일 전송은 래피드가 처리합니다. © 2026 MasterKey. 최종 수정 2026년 12월 19일.</p>
+  </div>
+</footer>
+
+<script src="../app.js?v=20261219a" defer></script>
+</body>
+</html>

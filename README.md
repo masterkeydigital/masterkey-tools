@@ -1,6 +1,6 @@
 # MasterKey Free Tools — Money Calculators & Spreadsheet Templates
 
-Free, browser-based calculators for everyday money questions: what your subscriptions really cost, the hourly rate a freelance income needs, how long an emergency fund takes to fill, what a marketplace sale leaves after fees, what an Airbnb actually earns, how an estate splits between heirs, and what a contractor's bid really leaves after burdened labor, contingency and overhead — plus a free SVG icon colorizer and a Korean-language set for freelancers, small sellers, landlords and one-person beauty shops.
+Free, browser-based calculators for everyday money questions: what your subscriptions really cost, the hourly rate a freelance income needs, how long an emergency fund takes to fill, what a marketplace sale leaves after fees, what an Airbnb actually earns, how an estate splits between heirs, what a contractor's bid really leaves after burdened labor, contingency and overhead, and the MRR, churn, LTV/CAC and cash runway of a small SaaS — plus a free SVG icon colorizer and a Korean-language set for freelancers, small sellers, landlords, one-person beauty shops and cafés.
 
 No account, no email, no tracking. Every calculation runs in your browser and nothing is sent or stored.
 
@@ -19,6 +19,7 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 | 06 | **Airbnb & Short-Term Rental Profit Calculator** | Nightly rate, occupancy and running costs to net profit — and the occupancy you need just to break even. | [?tool=airbnb-profit](https://masterkeydigital.github.io/masterkey-tools/?tool=airbnb-profit) |
 | 07 | **Estate & Probate Distribution Estimator** | Probate assets, debts, admin costs and prior advances in; distributable residue and each heir's share out. | [?tool=estate-distribution](https://masterkeydigital.github.io/masterkey-tools/?tool=estate-distribution) |
 | 08 | **Contractor Bid & Job Margin Calculator** | Estimated hours, burdened labor, materials, subs, other costs, contingency and overhead in; total cost, recommended bid and a Strong / On target / Below target / Loss verdict out. | [?tool=contractor-bid](https://masterkeydigital.github.io/masterkey-tools/?tool=contractor-bid) |
+| 09 | **Small SaaS MRR & Runway Calculator** | Customers, ARPU, new customers and churn in; MRR movement, net MRR growth, LTV, LTV:CAC, CAC payback, net monthly burn and cash runway out, with a Cash-flow positive / Strong / Watch / Tight / Critical verdict. | [?tool=saas-runway](https://masterkeydigital.github.io/masterkey-tools/?tool=saas-runway) |
 
 ## 한국어 계산기 (Korean)
 
@@ -28,7 +29,8 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 | 셀러 마진·ROAS 계산기 | 스마트스토어·쿠팡 한 건 팔면 수수료·광고비를 빼고 얼마가 남는지, ROAS 기준선은 어디인지 계산합니다. | [/kr/seller/](https://masterkeydigital.github.io/masterkey-tools/kr/seller/) |
 | 월세 임대소득세 계산기 | 월세 소득이 분리과세가 나은지 종합과세가 나은지, 건보료까지 비교합니다. | [/kr/landlord/](https://masterkeydigital.github.io/masterkey-tools/kr/landlord/) |
 | 1인샵 시술 원가·시간당 이익 계산기 | 시술 정가에서 부가세·재료비·카드수수료·인센티브를 빼고 1회 공헌이익, 시간당 공헌이익(추천·양호·주의·적자 판정), 목표 마진 권장 정가를 계산합니다. | [/kr/beauty/](https://masterkeydigital.github.io/masterkey-tools/kr/beauty/) |
-| 한국어 계산기 모음 | 세금·마진·시술 원가 계산기 4종 한 화면. | [/kr/](https://masterkeydigital.github.io/masterkey-tools/kr/) |
+| 카페·베이커리·소형 음식점 원가·손익분기 계산기 | 메뉴 판매가에서 레시피 원가·로스율·배달앱 수수료·포장비를 빼고 건당 공헌이익, 월 고정비 기준 손익분기 잔수·매출과 목표 이익 반영 잔수를 계산합니다. | [/kr/cafe/](https://masterkeydigital.github.io/masterkey-tools/kr/cafe/) |
+| 한국어 계산기 모음 | 세금·마진·시술 원가·카페 원가 계산기 5종 한 화면. | [/kr/](https://masterkeydigital.github.io/masterkey-tools/kr/) |
 
 ## How the numbers are made
 
@@ -38,11 +40,11 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 
 ## Related MasterKey templates (paid, optional)
 
-The eight tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, debt payoff, sellers, short-term rentals, estate settlement, contractor job costing, one-person beauty shops and SVG icons — available from the store links in the footer. The 4K wallpaper sampler is free.
+The nine tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, debt payoff, sellers, short-term rentals, estate settlement, contractor job costing, small SaaS MRR and runway, one-person beauty shops, cafés and small restaurants, and SVG icons — available from the store links in the footer. The 4K wallpaper sampler is free.
 
 ## Notes
 
 - Static site: plain HTML, CSS and JavaScript, published with GitHub Pages.
 - Deep links like `?tool=contractor-bid` (or `#contractor-bid`) open a specific calculator directly.
-- Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/` and `/kr/beauty/`.
+- Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/`, `/kr/beauty/` and `/kr/cafe/`.
 - This repository holds the site source. It is not affiliated with any bank, marketplace or tax authority; calculators are for estimates, not financial or legal advice.

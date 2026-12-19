@@ -455,6 +455,98 @@ test('contractor: missing input returns a zeroed but valid plan', () => {
   assert.equal(p.verdict, 'nobid');
 });
 
+/* ---------- unit: small SaaS MRR, churn, LTV/CAC & runway ---------- */
+
+const SAAS = {
+  customers: 140,
+  arpu: 39,
+  newCustomers: 30,
+  churnPct: 4,
+  grossMarginPct: 82,
+  cac: 150,
+  opex: 9500,
+  cash: 150000
+};
+
+function saas(overrides) {
+  return Calc.saasPlan(Object.assign({}, SAAS, overrides || {}));
+}
+
+test('saas: the sample subscription runs $5,460 MRR and $952 net new MRR', () => {
+  const p = saas();
+  near(p.mrr, 5460, 'mrr');
+  near(p.newMrr, 1170, 'new mrr');
+  near(p.churnedMrr, 218.4, 'churned mrr');
+  near(p.netNewMrr, 951.6, 'net new mrr');
+  near(p.growth, 951.6 / 5460, 'net mrr growth');
+  near(p.customersNext, 164.4, 'customers next month');
+});
+
+test('saas: LTV, LTV:CAC and CAC payback follow ARPU, margin and churn', () => {
+  const p = saas();
+  near(p.grossProfitPerCustomer, 31.98, 'gross profit per customer');
+  near(p.ltv, 799.5, 'ltv');
+  near(p.ltvCac, 799.5 / 150, 'ltv cac');
+  near(p.payback, 150 / 31.98, 'payback months');
+});
+
+test('saas: net burn and runway use opex, acquisition spend and gross profit', () => {
+  const p = saas();
+  near(p.grossProfit, 4477.2, 'gross profit');
+  near(p.acquisitionSpend, 4500, 'acquisition spend');
+  near(p.netBurn, 9522.8, 'net burn');
+  near(p.runway, 150000 / 9522.8, 'runway');
+  assert.equal(p.verdict, 'watch');
+  assert.deepEqual(p.warnings, []);
+});
+
+test('saas: runway bands are Strong 18+, Watch 12+, Tight 6+ and Critical under 6', () => {
+  assert.equal(saas({ cash: 9522.8 * 18 }).verdict, 'strong');
+  assert.equal(saas({ cash: 9522.8 * 12 }).verdict, 'watch');
+  assert.equal(saas({ cash: 9522.8 * 6 }).verdict, 'tight');
+  const critical = saas({ cash: 40000 });
+  assert.equal(critical.verdict, 'critical');
+  assert.deepEqual(critical.warnings, ['critical']);
+});
+
+test('saas: zero churn leaves LTV and LTV:CAC open-ended but payback still stands', () => {
+  const p = saas({ churnPct: 0 });
+  assert.equal(p.ltv, null);
+  assert.equal(p.ltvCac, null);
+  near(p.churnedMrr, 0, 'churned mrr');
+  near(p.customersNext, 170, 'customers next month');
+  near(p.payback, 150 / 31.98, 'payback still works');
+  assert.equal(saas({ cac: 0 }).ltvCac, null);
+});
+
+test('saas: negative burn is cash-flow positive with an open-ended runway', () => {
+  const p = saas({ opex: 1000, newCustomers: 0 });
+  near(p.netBurn, 1000 - 4477.2, 'net burn');
+  assert.equal(p.runway, null);
+  assert.equal(p.verdict, 'positive');
+});
+
+test('saas: inputs are clamped to sensible ranges', () => {
+  const p = Calc.saasPlan({ customers: -1, arpu: -2, newCustomers: -3, churnPct: 150, grossMarginPct: -5, cac: -1, opex: -4, cash: -5 });
+  assert.equal(p.customers, 0);
+  assert.equal(p.arpu, 0);
+  assert.equal(p.newCustomers, 0);
+  assert.equal(p.churnPct, 100);
+  assert.equal(p.grossMarginPct, 0);
+  assert.equal(p.cac, 0);
+  assert.equal(p.opex, 0);
+  assert.equal(p.cash, 0);
+});
+
+test('saas: missing input returns a zeroed but valid plan', () => {
+  const p = Calc.saasPlan();
+  assert.equal(p.valid, true);
+  assert.equal(p.mrr, 0);
+  assert.equal(p.ltv, null);
+  assert.equal(p.runway, null);
+  assert.equal(p.verdict, 'positive');
+});
+
 /* ---------- unit: the existing calculators still work ---------- */
 
 test('regression: subscription totals', () => {
@@ -540,9 +632,9 @@ function text(context, id) {
 const dom = buildDom();
 const byId = (id) => dom.document.getElementById(id);
 
-test('dom: the eight tabs include the rental, estate and contractor calculators', () => {
+test('dom: the nine tabs include the rental, estate, contractor and SaaS calculators', () => {
   const ids = htmlIds();
-  ['tab-airbnb', 'panel-airbnb', 'tab-estate', 'panel-estate', 'tab-contractor', 'panel-contractor'].forEach((id) => assert.ok(ids.includes(id), 'missing ' + id));
+  ['tab-airbnb', 'panel-airbnb', 'tab-estate', 'panel-estate', 'tab-contractor', 'panel-contractor', 'tab-saas', 'panel-saas'].forEach((id) => assert.ok(ids.includes(id), 'missing ' + id));
 });
 
 test('dom: the sample month renders the profit figures', () => {
@@ -885,6 +977,116 @@ test('dom: the contractor launch offers hide once their code has expired', () =>
   assert.equal(live.document.getElementById('contractor-base').hidden, true, 'plain price hidden while the code runs');
 });
 
+/* ---------- DOM: the SaaS MRR & runway panel renders ---------- */
+
+test('dom: the sample SaaS month renders MRR movement, unit economics and runway', () => {
+  assert.equal(text(dom, 'saas-headline-label'), 'Cash runway');
+  assert.equal(text(dom, 'saas-headline'), '15.8 months');
+  assert.equal(text(dom, 'saas-headline-line'), '$9,523 net monthly burn · LTV:CAC 5.3× · net MRR growth 17.4%');
+  assert.equal(text(dom, 'saas-mrr'), '$5,460');
+  assert.equal(text(dom, 'saas-mrr-note'), '140 customers × $39 ARPU');
+  assert.equal(text(dom, 'saas-new-mrr'), '$1,170');
+  assert.equal(text(dom, 'saas-new-mrr-note'), '30 new customers × $39 ARPU');
+  assert.equal(text(dom, 'saas-churned-mrr'), '$218');
+  assert.equal(text(dom, 'saas-churned-mrr-note'), '4.0% of $5,460 MRR');
+  assert.equal(text(dom, 'saas-net-new'), '$952');
+  assert.equal(text(dom, 'saas-net-new-note'), 'New $1,170 − churned $218');
+  assert.equal(text(dom, 'saas-growth'), '17.4%');
+  assert.equal(text(dom, 'saas-growth-note'), 'Net new MRR ÷ $5,460 starting MRR');
+  assert.equal(text(dom, 'saas-customers-next'), '164.4');
+  assert.equal(text(dom, 'saas-customers-next-note'), '140 less 4.0% churn + 30 new');
+  assert.equal(text(dom, 'saas-ltv'), '$799');
+  assert.equal(text(dom, 'saas-ltv-note'), '$39 ARPU × 82% margin ÷ 4.0% churn');
+  assert.equal(text(dom, 'saas-ltv-cac'), '5.3×');
+  assert.equal(text(dom, 'saas-ltv-cac-note'), '$799 LTV ÷ $150 CAC · healthy from 3.0×');
+  assert.equal(text(dom, 'saas-payback'), '4.7 mo');
+  assert.equal(text(dom, 'saas-payback-note'), '$150 CAC ÷ $31.98 gross profit a month');
+  assert.equal(text(dom, 'saas-gross-profit'), '$4,477');
+  assert.equal(text(dom, 'saas-gross-profit-note'), 'MRR $5,460 × 82% margin');
+  assert.equal(text(dom, 'saas-burn'), '$9,523');
+  assert.equal(text(dom, 'saas-burn-note'), 'Opex $9,500 + new CAC $4,500 − gross profit $4,477');
+  assert.equal(text(dom, 'saas-runway'), '15.8 months');
+  assert.equal(text(dom, 'saas-runway-note'), '$150,000 cash ÷ $9,523 net burn');
+  assert.equal(text(dom, 'saas-verdict'), 'Watch');
+  assert.equal(text(dom, 'saas-verdict-note'), 'Strong ≥ 18 mo · Watch ≥ 12 · Tight ≥ 6 · Critical < 6');
+  assert.equal(byId('saas-warning').hidden, true);
+  assert.equal(text(dom, 'saas-live'), 'Cash runway 15.8 months. Net burn $9,523 a month, LTV:CAC 5.3×, net MRR growth 17.4%.');
+});
+
+test('dom: changing cash or opex moves the runway verdict and warns under 6 months', () => {
+  byId('saas-cash').value = '40000';
+  byId('saas-cash').dispatch('input');
+  assert.equal(text(dom, 'saas-headline'), '4.2 months');
+  assert.equal(text(dom, 'saas-verdict'), 'Critical');
+  assert.equal(byId('saas-warning').hidden, false);
+  assert.ok(text(dom, 'saas-warning').indexOf('under 6') !== -1, text(dom, 'saas-warning'));
+  byId('saas-reset').dispatch('click');
+  assert.equal(byId('saas-cash').value, '150000');
+  assert.equal(text(dom, 'saas-headline'), '15.8 months');
+  assert.equal(byId('saas-warning').hidden, true);
+});
+
+test('dom: zero churn shows LTV and LTV:CAC as open-ended', () => {
+  byId('saas-churn').value = '0';
+  byId('saas-churn').dispatch('input');
+  assert.equal(text(dom, 'saas-ltv'), '—');
+  assert.equal(text(dom, 'saas-ltv-note'), '0% churn — lifetime is open-ended');
+  assert.equal(text(dom, 'saas-ltv-cac'), '—');
+  assert.equal(text(dom, 'saas-ltv-cac-note'), 'Enter churn to see LTV against CAC');
+  assert.equal(text(dom, 'saas-customers-next'), '170.0');
+  assert.equal(text(dom, 'saas-headline-line'), '$9,523 net monthly burn · LTV:CAC — · net MRR growth 21.4%');
+  byId('saas-reset').dispatch('click');
+  assert.equal(byId('saas-churn').value, '4');
+});
+
+test('dom: when gross profit covers opex and acquisition the headline is cash-flow positive', () => {
+  byId('saas-opex').value = '1000';
+  byId('saas-opex').dispatch('input');
+  byId('saas-new').value = '0';
+  byId('saas-new').dispatch('input');
+  assert.equal(text(dom, 'saas-headline'), 'Cash-flow positive');
+  assert.equal(text(dom, 'saas-headline-line'), 'Gross profit covers operating costs and acquisition · adds $3,477 a month before tax');
+  assert.equal(text(dom, 'saas-burn'), '-$3,477');
+  assert.equal(text(dom, 'saas-runway'), 'Open-ended');
+  assert.equal(text(dom, 'saas-verdict'), 'Cash-flow positive');
+  assert.equal(byId('saas-warning').hidden, true);
+  byId('saas-reset').dispatch('click');
+  assert.equal(byId('saas-opex').value, '9500');
+  assert.equal(byId('saas-new').value, '30');
+  assert.equal(text(dom, 'saas-headline'), '15.8 months');
+});
+
+test('dom: ?tool=saas-runway opens the SaaS panel', () => {
+  const linked = buildDom('?tool=saas-runway');
+  assert.equal(linked.document.getElementById('panel-saas').hidden, false);
+  assert.equal(linked.document.getElementById('panel-subs').hidden, true);
+  assert.equal(linked.document.getElementById('tab-saas').getAttribute('aria-selected'), 'true');
+});
+
+test('dom: the SaaS tab is reachable by hash and by short aliases', () => {
+  const linked = buildDom('#saas-runway');
+  assert.equal(linked.document.getElementById('panel-saas').hidden, false);
+  const mrr = buildDom('?tool=mrr-runway');
+  assert.equal(mrr.document.getElementById('panel-saas').hidden, false);
+  const runway = buildDom('?tool=cash-runway');
+  assert.equal(runway.document.getElementById('panel-saas').hidden, false);
+});
+
+test('dom: the SaaS launch offers hide once their code has expired', () => {
+  const expired = buildDom(null, { expireBadges: ['saas-badge', 'rec-saas-badge', 'recard-saas-badge'] });
+  ['saas-badge', 'rec-saas-badge', 'recard-saas-badge'].forEach((id) => {
+    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+  });
+  assert.equal(expired.document.getElementById('saas-base').hidden, false, 'plain price stays');
+  assert.equal(expired.document.getElementById('saas-promo').hidden, true, 'discount line hidden');
+  assert.equal(expired.document.getElementById('saas-strike').hidden, true, 'struck price hidden');
+  assert.equal(expired.document.getElementById('rec-saas-base').hidden, false, 'result card plain price stays');
+  assert.equal(expired.document.getElementById('recard-saas-base').hidden, false, 'rec card plain price stays');
+  const live = buildDom();
+  assert.equal(live.document.getElementById('saas-badge').hidden, false, 'the code runs until 24 December');
+  assert.equal(live.document.getElementById('saas-base').hidden, true, 'plain price hidden while the code runs');
+});
+
 /* ---------- DOM: the debt payoff planner offers on the fund panel ---------- */
 
 test('dom: ?tool=debt-payoff opens the emergency fund & debt payoff panel with the debt planner card', () => {
@@ -913,7 +1115,7 @@ test('dom: the debt payoff planner launch offers hide once their code has expire
 
 test('page: every lead magnet points straight at the free cheat sheet', () => {
   const anchors = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
-  assert.equal(anchors.length, 9, 'one banner per calculator plus the footer');
+  assert.equal(anchors.length, 10, 'one banner per calculator plus the footer');
   anchors.forEach((anchor) => {
     assert.ok(anchor.indexOf('https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet') !== -1, anchor.slice(0, 140));
   });
@@ -989,7 +1191,7 @@ test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on 
 
 test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
   const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
-  assert.equal(badges.length, 28, '27 product badges plus the bundle');
+  assert.equal(badges.length, 31, '30 product badges plus the bundle');
   badges.forEach((badge) => {
     assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
     assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
@@ -1006,14 +1208,14 @@ test('page: the bundle card carries the 2027LAUNCH offer and commercial price to
 
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 9, 'nine calculator result cards');
+  assert.equal(resultCards.length, 10, 'ten calculator result cards');
   resultCards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</div>'));
     assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'result card ' + (i + 1) + ' has no Ko-fi link');
   });
   const ctaBlocks = HTML.split('<div class="cta-actions">').slice(1);
-  assert.equal(ctaBlocks.length, 8, 'eight calculator CTAs');
+  assert.equal(ctaBlocks.length, 9, 'nine calculator CTAs');
   ctaBlocks.forEach((block, i) => {
     const cta = block.slice(0, block.indexOf('</div>'));
     assert.ok(cta.indexOf('hennak6.gumroad.com/l/') !== -1, 'CTA ' + (i + 1) + ' lost Gumroad');
@@ -1050,6 +1252,28 @@ test('page: the contractor workbook is linked on Gumroad, Payhip and Ko-fi at $2
   });
 });
 
+test('page: the SaaS financial model is linked on Gumroad, Payhip and Ko-fi at $24.90', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad SaaS model');
+  assert.ok(HTML.indexOf('https://payhip.com/b/M5WGw') !== -1, 'Payhip SaaS model');
+  assert.ok(HTML.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'Ko-fi SaaS model');
+  assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
+  assert.ok(HTML.indexOf('2027 Small SaaS, Digital Product &amp; Subscription MRR, Churn, Cohort &amp; Runway Financial Model') !== -1, 'product title');
+  assert.ok(HTML.indexOf('<s id="rec-saas-was">$24.90</s> $19.92') !== -1, 'result card launch price');
+  assert.ok(HTML.indexOf('<s id="saas-strike">$24.90</s> $19.92') !== -1, 'CTA launch price');
+  assert.ok(HTML.indexOf('<s id="recard-saas-was">$24.90</s> $19.92') !== -1, 'rec card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-base" hidden>$24.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-base" hidden>$24.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-saas-base" hidden>$24.90</span>') !== -1, 'rec card plain price');
+  ['rec-saas-badge', 'saas-badge', 'recard-saas-badge'].forEach((id) => {
+    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
+  });
+  const panel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
+  assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
+  assert.ok(panel.indexOf('https://payhip.com/b/M5WGw') !== -1, 'Payhip link inside the panel');
+  assert.ok(panel.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'Ko-fi link inside the panel');
+});
+
 test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $19.90', () => {
   const gumroad = 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner';
   assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad debt payoff planner');
@@ -1072,9 +1296,9 @@ test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $1
   assert.ok(panel.indexOf('https://ko-fi.com/s/ebbc797f4b') !== -1, 'Ko-fi link inside the panel');
 });
 
-test('page: all twelve recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+test('page: all thirteen recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
   const cards = HTML.split('<article class="rec-card').slice(1);
-  assert.equal(cards.length, 12, 'twelve recommended cards');
+  assert.equal(cards.length, 13, 'thirteen recommended cards');
   cards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</article>'));
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
@@ -1085,9 +1309,14 @@ test('page: all twelve recommended cards carry a Ko-fi link and keep Gumroad and
   assert.ok(debtCard.indexOf('https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner') !== -1, 'debt planner card Gumroad link');
   assert.ok(debtCard.indexOf('https://payhip.com/b/73r9p') !== -1, 'debt planner card Payhip link');
   assert.ok(debtCard.indexOf(KOFI.e2) !== -1, 'debt planner card Ko-fi link');
-  const bundleCard = cards[10];
+  const saasCard = cards[10];
+  assert.ok(saasCard.indexOf('2027 Small SaaS, Digital Product &amp; Subscription MRR, Churn, Cohort &amp; Runway Financial Model') !== -1, 'SaaS rec card');
+  assert.ok(saasCard.indexOf('https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model') !== -1, 'SaaS card Gumroad link');
+  assert.ok(saasCard.indexOf('https://payhip.com/b/M5WGw') !== -1, 'SaaS card Payhip link');
+  assert.ok(saasCard.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'SaaS card Ko-fi link');
+  const bundleCard = cards[11];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
-  const samplerCard = cards[11];
+  const samplerCard = cards[12];
   [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
   const estateCard = cards[8];
   assert.ok(estateCard.indexOf('2027 Estate Settlement &amp; Probate Workbook') !== -1, 'estate rec card');
@@ -1100,16 +1329,16 @@ test('page: all twelve recommended cards carry a Ko-fi link and keep Gumroad and
   assert.ok(contractorCard.indexOf(KOFI.e1) !== -1, 'contractor card Ko-fi link');
 });
 
-test('page: all nine lead magnets also offer the free cheat sheet on Ko-fi', () => {
+test('page: all ten lead magnets also offer the free cheat sheet on Ko-fi', () => {
   const leadBlocks = HTML.split('<p class="lead-kofi">').slice(1);
-  assert.equal(leadBlocks.length, 9, 'one Ko-fi cheat sheet line under each of the eight asides and the footer');
+  assert.equal(leadBlocks.length, 10, 'one Ko-fi cheat sheet line under each of the nine asides and the footer');
   leadBlocks.forEach((block) => {
     const line = block.slice(0, block.indexOf('</p>'));
     assert.ok(line.indexOf('href="' + KOFI.k0 + '"') !== -1, 'lead magnet Ko-fi line must point at K0');
     assert.ok(line.indexOf('target="_blank"') !== -1 && line.indexOf('rel="noopener"') !== -1, 'safe new tab');
   });
   const banners = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];
-  assert.equal(banners.length, 9, 'Gumroad lead magnet banners unchanged');
+  assert.equal(banners.length, 10, 'Gumroad lead magnet banners unchanged');
 });
 
 test('page: the footer names Ko-fi as a shop and checkout', () => {

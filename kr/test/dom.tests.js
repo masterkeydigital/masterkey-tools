@@ -27,6 +27,7 @@ test('첫 탭은 부가세·3.3%이고 결과가 바로 계산된다', () => {
   assert.equal(page.document.getElementById('panel-seller').hidden, true);
   assert.equal(page.document.getElementById('panel-landlord').hidden, true);
   assert.equal(page.document.getElementById('panel-beauty').hidden, true);
+  assert.equal(page.document.getElementById('panel-cafe').hidden, true);
   assert.equal(text(page, 'tax-headline'), '환급 643,500원');
   assert.ok(text(page, 'tax-headline-sub').includes('기납부 1,980,000원'));
   assert.ok(text(page, 'tax-headline-sub').includes('예상 종소세 1,336,500원'));
@@ -97,10 +98,13 @@ test('키보드 화살표로 탭을 옮긴다', () => {
   assert.equal(page.document.getElementById('panel-beauty').hidden, false);
   assert.equal(page.document.getElementById('tab-beauty').getAttribute('aria-selected'), 'true');
   page.document.getElementById('tab-beauty').dispatchKey('ArrowRight');
+  assert.equal(page.document.getElementById('panel-cafe').hidden, false);
+  assert.equal(page.document.getElementById('tab-cafe').getAttribute('aria-selected'), 'true');
+  page.document.getElementById('tab-cafe').dispatchKey('ArrowRight');
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
-  page.document.getElementById('tab-beauty').dispatchKey('End');
-  assert.equal(page.document.getElementById('panel-beauty').hidden, false);
-  page.document.getElementById('tab-beauty').dispatchKey('Home');
+  page.document.getElementById('tab-cafe').dispatchKey('End');
+  assert.equal(page.document.getElementById('panel-cafe').hidden, false);
+  page.document.getElementById('tab-cafe').dispatchKey('Home');
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
 });
 
@@ -267,6 +271,102 @@ test('뷰티: 목표 마진이 너무 높으면 권장 정가 대신 경고', ()
   assert.ok(text(page, 'beauty-notes').includes('만들 수 없습니다'));
   page.document.getElementById('beauty-reset').dispatch('click');
   assert.equal(text(page, 'beauty-recommended'), '52,300원');
+});
+
+/* ---------- 카페·베이커리·소형 음식점 원가 ---------- */
+
+test('카페 기본 예시: 건당 공헌이익 1,968원, 판정 양호, 손익분기 월 2,135잔', () => {
+  page.document.getElementById('tab-cafe').dispatch('click');
+  assert.equal(text(page, 'cafe-headline'), '1,968원');
+  assert.equal(text(page, 'cafe-headline-sub'), '판매가 4,500원 · 변동비 2,123원 · 공헌이익률 48.1%');
+  assert.equal(text(page, 'cafe-verdict'), '양호');
+  assert.ok(page.document.getElementById('cafe-verdict').className.includes('is-ok'));
+  assert.equal(text(page, 'cafe-price-val'), '4,500원');
+  assert.equal(text(page, 'cafe-price-note'), '부가세 포함 · 고객 결제액');
+  assert.equal(text(page, 'cafe-supply'), '4,091원');
+  assert.equal(text(page, 'cafe-supply-note'), '4,500원 ÷ 1.1');
+  assert.equal(text(page, 'cafe-recipe-val'), '1,200원');
+  assert.equal(text(page, 'cafe-material'), '1,333원');
+  assert.equal(text(page, 'cafe-material-note'), '로스 10% 반영 · 1,200원 ÷ (1 − 10%)');
+  assert.equal(text(page, 'cafe-delivery-fee'), '540원');
+  assert.equal(text(page, 'cafe-delivery-note'), '결제액의 12%');
+  assert.equal(text(page, 'cafe-packaging-val'), '250원');
+  assert.equal(text(page, 'cafe-variable'), '2,123원');
+  assert.equal(text(page, 'cafe-variable-note'), '재료 1,333원 + 배달 540원 + 포장 250원');
+  assert.equal(text(page, 'cafe-contribution'), '1,968원');
+  assert.equal(text(page, 'cafe-contribution-note'), '공헌이익률 48.1%');
+  assert.equal(text(page, 'cafe-breakeven'), '2,135잔');
+  assert.equal(text(page, 'cafe-breakeven-note'), '월 고정비 4,200,000원 ÷ 1,968원 · 하루 71.2잔');
+  assert.equal(text(page, 'cafe-breakeven-revenue'), '9,607,500원');
+  assert.equal(text(page, 'cafe-breakeven-revenue-note'), '하루 71.2잔 × 4,500원');
+  assert.equal(text(page, 'cafe-target-units'), '3,405잔');
+  assert.equal(text(page, 'cafe-target-note'), '목표 월 이익 2,500,000원 포함 · 하루 113.5잔');
+  assert.equal(text(page, 'cafe-target-revenue'), '15,322,500원');
+  assert.equal(text(page, 'cafe-target-revenue-note'), '월 고정비 4,200,000원 + 목표 이익 2,500,000원');
+  assert.equal(page.document.getElementById('cafe-notes').hidden, true);
+  assert.equal(text(page, 'cafe-live'), '건당 공헌이익 1,968원, 판정 양호. 손익분기 월 2,135잔, 하루 71.2잔.');
+});
+
+test('카페: 배달앱 수수료율을 올리면 판정과 배지 색이 따라온다', () => {
+  page.document.getElementById('cafe-reset').dispatch('click');
+  setValue(page, 'cafe-delivery', 20);
+  assert.equal(text(page, 'cafe-delivery-fee'), '900원');
+  assert.equal(text(page, 'cafe-variable'), '2,483원');
+  assert.equal(text(page, 'cafe-headline'), '1,608원');
+  assert.equal(text(page, 'cafe-verdict'), '주의');
+  assert.ok(page.document.getElementById('cafe-verdict').className.includes('is-warn'));
+  setValue(page, 'cafe-delivery', 12);
+  assert.equal(text(page, 'cafe-verdict'), '양호');
+});
+
+test('카페: 공헌이익이 0 이하면 적자로 표시하고 경고를 띄운다', () => {
+  setValue(page, 'cafe-price', 2000);
+  setValue(page, 'cafe-recipe', 1500);
+  setValue(page, 'cafe-loss', 0);
+  setValue(page, 'cafe-packaging', 100);
+  assert.equal(text(page, 'cafe-headline'), '−22원');
+  assert.equal(text(page, 'cafe-verdict'), '적자');
+  assert.ok(page.document.getElementById('cafe-verdict').className.includes('is-bad'));
+  assert.equal(text(page, 'cafe-breakeven'), '–');
+  assert.equal(text(page, 'cafe-breakeven-note'), '공헌이익이 0 이하면 팔수록 손해라 손익분기가 없습니다');
+  assert.equal(text(page, 'cafe-target-units'), '–');
+  assert.equal(page.document.getElementById('cafe-notes').hidden, false);
+  assert.ok(text(page, 'cafe-notes').includes('손해'), text(page, 'cafe-notes'));
+  page.document.getElementById('cafe-reset').dispatch('click');
+  assert.equal(page.document.getElementById('cafe-price').value, '4500');
+  assert.equal(page.document.getElementById('cafe-notes').hidden, true);
+  assert.equal(text(page, 'cafe-headline'), '1,968원');
+});
+
+test('카페: 부가세 별도로 바꾸면 순매출이 판매가가 된다', () => {
+  setValue(page, 'cafe-vat', 'exclude', 'change');
+  assert.equal(text(page, 'cafe-supply'), '4,500원');
+  assert.equal(text(page, 'cafe-supply-note'), '부가세 별도라 판매가가 곧 순매출');
+  assert.equal(text(page, 'cafe-delivery-fee'), '594원');
+  assert.equal(text(page, 'cafe-delivery-note'), '결제액의 12% (판매가 × 1.1 기준)');
+  assert.equal(text(page, 'cafe-headline'), '2,323원');
+  page.document.getElementById('cafe-reset').dispatch('click');
+  assert.equal(text(page, 'cafe-supply'), '4,091원');
+});
+
+test('카페: 판매가를 비우면 입력 안내가 뜬다', () => {
+  setValue(page, 'cafe-price', 0);
+  assert.equal(text(page, 'cafe-headline'), '판매가를 입력하세요');
+  assert.equal(text(page, 'cafe-headline-sub'), '메뉴 판매가를 넣으면 건당 공헌이익과 손익분기 잔수가 나옵니다');
+  assert.equal(text(page, 'cafe-verdict'), '–');
+  assert.equal(text(page, 'cafe-breakeven'), '–');
+  page.document.getElementById('cafe-reset').dispatch('click');
+  assert.equal(text(page, 'cafe-headline'), '1,968원');
+});
+
+test('카페: 목표 월 이익을 바꾸면 목표 잔수만 달라진다', () => {
+  setValue(page, 'cafe-target', 0);
+  assert.equal(text(page, 'cafe-breakeven'), '2,135잔');
+  assert.equal(text(page, 'cafe-target-units'), '2,135잔');
+  setValue(page, 'cafe-target', 5000000);
+  assert.equal(text(page, 'cafe-target-units'), '4,675잔');
+  page.document.getElementById('cafe-reset').dispatch('click');
+  assert.equal(text(page, 'cafe-target-units'), '3,405잔');
 });
 
 /* ---------- 계산 노출 ---------- */

@@ -466,6 +466,99 @@
     };
   }
 
+  /* ---------- 5. 카페·베이커리·소형 음식점 메뉴 원가·손익분기 ----------
+     메뉴 한 건 기준으로 계산한다.
+       순매출        = 판매가 ÷ 1.1 (부가세 포함) 또는 판매가 (별도)
+       실질 재료 원가 = 레시피 원가 ÷ (1 − 로스율) — 산 재료 중 실제로 팔리는 비율 기준
+       배달앱 수수료  = 고객 결제액 × 배달앱 수수료율
+       변동비 합계   = 실질 재료 원가 + 배달앱 수수료 + 포장·부자재
+       건당 공헌이익 = 순매출 − 변동비 합계
+       공헌이익률    = 건당 공헌이익 ÷ 순매출
+       손익분기 잔수 = ⌈월 고정비 ÷ 건당 공헌이익⌉
+       손익분기 매출 = 손익분기 잔수 × 판매가 (하루 잔수 = 월 잔수 ÷ 30)
+       목표 이익 잔수 = ⌈(월 고정비 + 목표 월 이익) ÷ 건당 공헌이익⌉
+     판정: 공헌이익 0 이하 적자, 공헌이익률 60%↑ 여유, 45%↑ 양호, 30%↑ 주의, 그 미만 위험. */
+
+  function cafe(options) {
+    var o = options || {};
+    var price = clamp(num(o.price), 0, 1e9);
+    var recipeCost = clamp(num(o.recipeCost), 0, 1e9);
+    var lossRate = clamp(num(o.lossRate, 10), 0, 80) / 100;
+    var deliveryRate = clamp(num(o.deliveryRate, 12), 0, 40) / 100;
+    var packaging = clamp(num(o.packaging), 0, 1e7);
+    var fixedCost = clamp(num(o.fixedCost), 0, 1e10);
+    var targetProfit = clamp(num(o.targetProfit), 0, 1e10);
+    var priceIncludesVat = o.priceIncludesVat !== false;
+
+    var vatFactor = priceIncludesVat ? 1.1 : 1;
+    var payment = priceIncludesVat ? price : Math.round(price * 1.1);
+    var supply = Math.round(priceIncludesVat ? price / 1.1 : price);
+    var material = Math.round(recipeCost / (1 - lossRate));
+    var deliveryFee = Math.round(payment * deliveryRate);
+    var variableCost = material + deliveryFee + packaging;
+    var contribution = supply - variableCost;
+    var contributionRate = supply > 0 ? contribution / supply : 0;
+
+    var verdict;
+    if (price <= 0) verdict = '–';
+    else if (contribution <= 0) verdict = '적자';
+    else if (contributionRate >= 0.6) verdict = '여유';
+    else if (contributionRate >= 0.45) verdict = '양호';
+    else if (contributionRate >= 0.3) verdict = '주의';
+    else verdict = '위험';
+
+    var breakEvenUnits = null;
+    var breakEvenRevenue = null;
+    var breakEvenPerDay = null;
+    var targetUnits = null;
+    var targetRevenue = null;
+    var targetPerDay = null;
+    if (price > 0 && contribution > 0) {
+      breakEvenUnits = Math.ceil(fixedCost / contribution);
+      breakEvenRevenue = breakEvenUnits * price;
+      breakEvenPerDay = breakEvenUnits / 30;
+      targetUnits = Math.ceil((fixedCost + targetProfit) / contribution);
+      targetRevenue = targetUnits * price;
+      targetPerDay = targetUnits / 30;
+    }
+
+    var warnings = [];
+    if (price <= 0) {
+      warnings.push('메뉴 판매가를 입력하세요.');
+    } else if (contribution <= 0) {
+      warnings.push('1건 팔 때마다 ' + won(-contribution) + '씩 손해입니다. 판매가·레시피 원가·배달앱 수수료를 다시 보세요.');
+    } else if (contributionRate < 0.3) {
+      warnings.push('건당 공헌이익률이 ' + pct(contributionRate * 100, 1) + '로 낮습니다. 판매가를 올리거나 원가·수수료·로스율을 점검하세요.');
+    }
+
+    return {
+      price: price,
+      recipeCost: recipeCost,
+      lossRate: lossRate,
+      deliveryRate: deliveryRate,
+      packaging: packaging,
+      fixedCost: fixedCost,
+      targetProfit: targetProfit,
+      priceIncludesVat: priceIncludesVat,
+      vatFactor: vatFactor,
+      payment: payment,
+      supply: supply,
+      material: material,
+      deliveryFee: deliveryFee,
+      variableCost: variableCost,
+      contribution: contribution,
+      contributionRate: contributionRate,
+      verdict: verdict,
+      breakEvenUnits: breakEvenUnits,
+      breakEvenRevenue: breakEvenRevenue,
+      breakEvenPerDay: breakEvenPerDay,
+      targetUnits: targetUnits,
+      targetRevenue: targetRevenue,
+      targetPerDay: targetPerDay,
+      warnings: warnings
+    };
+  }
+
   /* ---------- 노출 ---------- */
 
   var KRCalc = {
@@ -487,7 +580,8 @@
     taxpayer: taxpayer,
     seller: seller,
     rental: rental,
-    beauty: beauty
+    beauty: beauty,
+    cafe: cafe
   };
 
   root.KRCalc = KRCalc;
@@ -503,7 +597,8 @@
     { key: 'tax', tab: 'tab-tax', panel: 'panel-tax' },
     { key: 'seller', tab: 'tab-seller', panel: 'panel-seller' },
     { key: 'landlord', tab: 'tab-landlord', panel: 'panel-landlord' },
-    { key: 'beauty', tab: 'tab-beauty', panel: 'panel-beauty' }
+    { key: 'beauty', tab: 'tab-beauty', panel: 'panel-beauty' },
+    { key: 'cafe', tab: 'tab-cafe', panel: 'panel-cafe' }
   ];
 
   function $(id) {
@@ -891,6 +986,116 @@
     return result;
   }
 
+  /* ---------- 5번 탭 ---------- */
+
+  var CAFE_VERDICT_CLASS = {
+    '여유': 'is-good',
+    '양호': 'is-ok',
+    '주의': 'is-warn',
+    '위험': 'is-bad',
+    '적자': 'is-bad'
+  };
+
+  function cafeDays(value) {
+    return (Math.round(value * 10) / 10).toFixed(1);
+  }
+
+  function cafeRate(value) {
+    return pct(value, 1).replace('.0%', '%');
+  }
+
+  function renderCafe() {
+    var result = KRCalc.cafe({
+      price: val('cafe-price', 0),
+      recipeCost: val('cafe-recipe', 0),
+      lossRate: val('cafe-loss', 10),
+      deliveryRate: val('cafe-delivery', 12),
+      packaging: val('cafe-packaging', 0),
+      fixedCost: val('cafe-fixed', 0),
+      targetProfit: val('cafe-target', 0),
+      priceIncludesVat: val('cafe-vat', 'include') !== 'exclude'
+    });
+
+    if (result.price <= 0) {
+      setText('cafe-headline', '판매가를 입력하세요');
+      setText('cafe-headline-sub', '메뉴 판매가를 넣으면 건당 공헌이익과 손익분기 잔수가 나옵니다');
+    } else {
+      setText('cafe-headline', won(result.contribution));
+      setText(
+        'cafe-headline-sub',
+        '판매가 ' + won(result.price) + ' · 변동비 ' + won(result.variableCost) +
+          ' · 공헌이익률 ' + pct(result.contributionRate * 100, 1)
+      );
+    }
+    setText('cafe-verdict', result.verdict);
+    var verdictEl = $('cafe-verdict');
+    if (verdictEl) {
+      verdictEl.className = 'verdict' + (result.verdict === '–' ? '' : ' ' + (CAFE_VERDICT_CLASS[result.verdict] || 'is-bad'));
+    }
+
+    setText('cafe-price-val', won(result.price));
+    setText('cafe-price-note', result.priceIncludesVat ? '부가세 포함 · 고객 결제액' : '부가세 별도 · 공급가액 기준');
+    setText('cafe-supply', won(result.supply));
+    setText('cafe-supply-note', result.priceIncludesVat ? won(result.price) + ' ÷ 1.1' : '부가세 별도라 판매가가 곧 순매출');
+    setText('cafe-recipe-val', won(result.recipeCost));
+    setText('cafe-material', won(result.material));
+    setText(
+      'cafe-material-note',
+      '로스 ' + cafeRate(result.lossRate * 100) + ' 반영 · ' + won(result.recipeCost) +
+        ' ÷ (1 − ' + cafeRate(result.lossRate * 100) + ')'
+    );
+    setText('cafe-delivery-fee', won(result.deliveryFee));
+    setText(
+      'cafe-delivery-note',
+      '결제액의 ' + cafeRate(result.deliveryRate * 100) + (result.priceIncludesVat ? '' : ' (판매가 × 1.1 기준)')
+    );
+    setText('cafe-packaging-val', won(result.packaging));
+    setText('cafe-variable', won(result.variableCost));
+    setText(
+      'cafe-variable-note',
+      '재료 ' + won(result.material) + ' + 배달 ' + won(result.deliveryFee) + ' + 포장 ' + won(result.packaging)
+    );
+    setText('cafe-contribution', won(result.contribution));
+    setText('cafe-contribution-note', '공헌이익률 ' + pct(result.contributionRate * 100, 1));
+
+    if (result.breakEvenUnits === null) {
+      setText('cafe-breakeven', '–');
+      setText('cafe-breakeven-note', '공헌이익이 0 이하면 팔수록 손해라 손익분기가 없습니다');
+      setText('cafe-breakeven-revenue', '–');
+      setText('cafe-breakeven-revenue-note', '판매가·원가·수수료를 먼저 조정하세요');
+      setText('cafe-target-units', '–');
+      setText('cafe-target-note', '공헌이익이 0 이하면 목표 이익도 만들 수 없습니다');
+      setText('cafe-target-revenue', '–');
+      setText('cafe-target-revenue-note', '월 고정비와 목표 이익 기준');
+    } else {
+      setText('cafe-breakeven', comma(result.breakEvenUnits) + '잔');
+      setText(
+        'cafe-breakeven-note',
+        '월 고정비 ' + won(result.fixedCost) + ' ÷ ' + won(result.contribution) + ' · 하루 ' + cafeDays(result.breakEvenPerDay) + '잔'
+      );
+      setText('cafe-breakeven-revenue', won(result.breakEvenRevenue));
+      setText('cafe-breakeven-revenue-note', '하루 ' + cafeDays(result.breakEvenPerDay) + '잔 × ' + won(result.price));
+      setText('cafe-target-units', comma(result.targetUnits) + '잔');
+      setText(
+        'cafe-target-note',
+        '목표 월 이익 ' + won(result.targetProfit) + ' 포함 · 하루 ' + cafeDays(result.targetPerDay) + '잔'
+      );
+      setText('cafe-target-revenue', won(result.targetRevenue));
+      setText('cafe-target-revenue-note', '월 고정비 ' + won(result.fixedCost) + ' + 목표 이익 ' + won(result.targetProfit));
+    }
+    renderNotes('cafe-notes', result.warnings);
+
+    setText(
+      'cafe-live',
+      (result.price <= 0 ? '판매가를 입력하세요.' : '건당 공헌이익 ' + won(result.contribution) + ', 판정 ' + result.verdict + '.') +
+        (result.breakEvenUnits === null
+          ? ' 손익분기 없음.'
+          : ' 손익분기 월 ' + comma(result.breakEvenUnits) + '잔, 하루 ' + cafeDays(result.breakEvenPerDay) + '잔.')
+    );
+
+    return result;
+  }
+
   /* ---------- 초기화 ---------- */
 
   /* ---------- 리드 마그넷 링크 ----------
@@ -922,7 +1127,7 @@
           var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
           if (!event || keys.indexOf(event.key) === -1) return;
           if (event.preventDefault) event.preventDefault();
-          var order = ['tax', 'seller', 'landlord', 'beauty'];
+          var order = ['tax', 'seller', 'landlord', 'beauty', 'cafe'];
           var index = order.indexOf(key);
           if (event.key === 'ArrowRight') index = (index + 1) % order.length;
           if (event.key === 'ArrowLeft') index = (index - 1 + order.length) % order.length;
@@ -954,6 +1159,10 @@
       'beauty-price', 'beauty-minutes', 'beauty-material', 'beauty-card',
       'beauty-incentive-rate', 'beauty-hourly-target', 'beauty-margin', 'beauty-vat'
     ];
+    var cafeInputs = [
+      'cafe-price', 'cafe-vat', 'cafe-recipe', 'cafe-loss', 'cafe-delivery',
+      'cafe-packaging', 'cafe-fixed', 'cafe-target'
+    ];
 
     function bind(ids, render) {
       for (var index = 0; index < ids.length; index++) {
@@ -968,6 +1177,7 @@
     bind(sellerInputs, renderSeller);
     bind(rentInputs, renderRent);
     bind(beautyInputs, renderBeauty);
+    bind(cafeInputs, renderCafe);
 
     var channelSelect = $('seller-channel');
     if (channelSelect) {
@@ -1036,6 +1246,20 @@
           'beauty-vat': 'include'
         },
         render: renderBeauty
+      },
+      {
+        id: 'cafe-reset',
+        values: {
+          'cafe-price': '4500',
+          'cafe-vat': 'include',
+          'cafe-recipe': '1200',
+          'cafe-loss': '10',
+          'cafe-delivery': '12',
+          'cafe-packaging': '250',
+          'cafe-fixed': '4200000',
+          'cafe-target': '2500000'
+        },
+        render: renderCafe
       }
     ];
 
@@ -1059,6 +1283,7 @@
     if ($('panel-seller')) renderSeller();
     if ($('panel-landlord')) renderRent();
     if ($('panel-beauty')) renderBeauty();
+    if ($('panel-cafe')) renderCafe();
   }
 
   if (document.readyState === 'loading') {

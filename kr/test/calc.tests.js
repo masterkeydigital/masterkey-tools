@@ -508,6 +508,105 @@ test('뷰티: 입력값은 범위로 막는다', () => {
   assert.equal(r.targetMargin, 0.95);
 });
 
+/* ---------- 카페·베이커리·소형 음식점 메뉴 원가·손익분기 ---------- */
+
+function cafe(overrides) {
+  return KRCalc.cafe(Object.assign({
+    price: 4500,
+    recipeCost: 1200,
+    lossRate: 10,
+    deliveryRate: 12,
+    packaging: 250,
+    fixedCost: 4200000,
+    targetProfit: 2500000,
+    priceIncludesVat: true
+  }, overrides || {}));
+}
+
+test('카페 기본 예시: 공헌이익 1,968원, 손익분기 월 2,135잔·하루 71.2잔', () => {
+  const r = cafe();
+  assert.equal(r.supply, 4091);
+  assert.equal(r.payment, 4500);
+  assert.equal(r.material, 1333);
+  assert.equal(r.deliveryFee, 540);
+  assert.equal(r.variableCost, 2123);
+  assert.equal(r.contribution, 1968);
+  approx(r.contributionRate, 1968 / 4091, 1e-9, 'contributionRate');
+  assert.equal(r.verdict, '양호');
+  assert.equal(r.breakEvenUnits, 2135);
+  assert.equal(r.breakEvenRevenue, 2135 * 4500);
+  assert.equal(r.breakEvenRevenue, 9607500);
+  approx(r.breakEvenPerDay, 2135 / 30, 1e-9, 'breakEvenPerDay');
+  assert.equal(r.targetUnits, 3405);
+  assert.equal(r.targetRevenue, 15322500);
+  approx(r.targetPerDay, 3405 / 30, 1e-9, 'targetPerDay');
+  assert.deepEqual(r.warnings, []);
+});
+
+test('카페: 판정은 공헌이익률 60%·45%·30% 기준', () => {
+  assert.equal(cafe({ recipeCost: 500, lossRate: 0, deliveryRate: 0, packaging: 0 }).verdict, '여유');
+  assert.equal(cafe().verdict, '양호');
+  assert.equal(cafe({ deliveryRate: 20 }).verdict, '주의');
+  assert.equal(cafe({ deliveryRate: 30 }).verdict, '위험');
+  assert.equal(cafe({ price: 2000, recipeCost: 1500, lossRate: 0, packaging: 100 }).verdict, '적자');
+});
+
+test('카페: 로스율은 레시피 원가를 (1 − 로스율)로 나눠 반영한다', () => {
+  assert.equal(cafe({ lossRate: 0 }).material, 1200);
+  assert.equal(cafe({ lossRate: 20 }).material, 1500);
+  assert.equal(cafe({ lossRate: 10 }).material, 1333);
+  assert.ok(cafe({ lossRate: 50 }).material > cafe({ lossRate: 10 }).material);
+});
+
+test('카페: 부가세 별도면 판매가가 곧 순매출이고 수수료는 결제액(×1.1) 기준', () => {
+  const r = cafe({ price: 4500, priceIncludesVat: false });
+  assert.equal(r.supply, 4500);
+  assert.equal(r.payment, 4950);
+  assert.equal(r.deliveryFee, Math.round(4950 * 0.12));
+  assert.equal(r.contribution, 4500 - (1333 + 594 + 250));
+  assert.ok(r.contribution > cafe().contribution);
+});
+
+test('카페: 목표 이익이 0이면 목표 잔수는 손익분기와 같다', () => {
+  const r = cafe({ targetProfit: 0 });
+  assert.equal(r.targetUnits, r.breakEvenUnits);
+  assert.equal(r.targetRevenue, r.breakEvenRevenue);
+});
+
+test('카페: 공헌이익이 0 이하면 손익분기가 없고 손해 경고를 띄운다', () => {
+  const r = cafe({ price: 2000, recipeCost: 1500, lossRate: 0, packaging: 100 });
+  assert.ok(r.contribution <= 0);
+  assert.equal(r.verdict, '적자');
+  assert.equal(r.breakEvenUnits, null);
+  assert.equal(r.breakEvenRevenue, null);
+  assert.equal(r.targetUnits, null);
+  assert.ok(r.warnings.some((w) => w.includes('손해')));
+});
+
+test('카페: 공헌이익률이 30% 미만이면 점검 안내를 띄운다', () => {
+  const r = cafe({ deliveryRate: 30 });
+  assert.equal(r.verdict, '위험');
+  assert.ok(r.warnings.some((w) => w.includes('공헌이익률이')));
+});
+
+test('카페: 판매가 0이면 입력 안내', () => {
+  const r = cafe({ price: 0 });
+  assert.equal(r.verdict, '–');
+  assert.equal(r.breakEvenUnits, null);
+  assert.ok(r.warnings.some((w) => w.includes('판매가를 입력하세요')));
+});
+
+test('카페: 입력값은 범위로 막는다', () => {
+  const r = KRCalc.cafe({ price: -100, recipeCost: -5, lossRate: 99, deliveryRate: 99, packaging: -1, fixedCost: -100, targetProfit: -1 });
+  assert.equal(r.price, 0);
+  assert.equal(r.recipeCost, 0);
+  assert.equal(r.lossRate, 0.8);
+  assert.equal(r.deliveryRate, 0.4);
+  assert.equal(r.packaging, 0);
+  assert.equal(r.fixedCost, 0);
+  assert.equal(r.targetProfit, 0);
+});
+
 /* ---------- 표시 도우미 ---------- */
 
 test('won: 천 단위 쉼표와 원', () => {
@@ -668,6 +767,43 @@ test('임의 입력 200건: 뷰티 공헌이익과 시간당 공헌이익이 구
         : 0;
       /* 원 단위 반올림 때문에 목표 마진에 0.01%포인트 안쪽으로 못 미칠 수 있다 */
       if (check.supply > 0) assert.ok(marginAfterTime >= check.targetMargin - 1e-4, '권장 정가 마진 ' + marginAfterTime);
+    }
+  }
+});
+
+test('임의 입력 200건: 카페 공헌이익과 손익분기 잔수가 구성 요소와 맞는다', () => {
+  for (let i = 0; i < 200; i++) {
+    const price = Math.round(rand() * 20000);
+    const recipeCost = Math.round(rand() * price);
+    const lossRate = Math.round(rand() * 60);
+    const deliveryRate = Math.round(rand() * 300) / 10;
+    const packaging = Math.round(rand() * 1000);
+    const fixedCost = Math.round(rand() * 20000000);
+    const targetProfit = Math.round(rand() * 5000000);
+    const r = KRCalc.cafe({
+      price,
+      recipeCost,
+      lossRate,
+      deliveryRate,
+      packaging,
+      fixedCost,
+      targetProfit,
+      priceIncludesVat: rand() > 0.3
+    });
+    assert.ok(Math.abs(r.supply - (r.priceIncludesVat ? Math.round(r.price / 1.1) : r.price)) < 1e-9, 'supply');
+    assert.ok(Math.abs(r.material - Math.round(r.recipeCost / (1 - r.lossRate))) < 1e-9, 'material');
+    assert.ok(Math.abs(r.deliveryFee - Math.round(r.payment * r.deliveryRate)) < 1e-9, 'deliveryFee');
+    assert.ok(Math.abs(r.variableCost - (r.material + r.deliveryFee + r.packaging)) < 1e-9, 'variable');
+    assert.ok(Math.abs(r.contribution - (r.supply - r.variableCost)) < 1e-9, 'contribution');
+    assert.ok(['여유', '양호', '주의', '위험', '적자', '–'].indexOf(r.verdict) !== -1, 'verdict');
+    if (r.contribution > 0 && r.price > 0) {
+      assert.equal(r.breakEvenUnits, Math.ceil(fixedCost / r.contribution), 'breakEvenUnits');
+      assert.equal(r.targetUnits, Math.ceil((fixedCost + targetProfit) / r.contribution), 'targetUnits');
+      assert.equal(r.breakEvenRevenue, r.breakEvenUnits * r.price, 'breakEvenRevenue');
+      assert.ok(r.targetUnits >= r.breakEvenUnits, 'target >= breakEven');
+    } else {
+      assert.equal(r.breakEvenUnits, null, 'no breakEven');
+      assert.equal(r.targetUnits, null, 'no target');
     }
   }
 });

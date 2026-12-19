@@ -354,6 +354,72 @@ def main():
         if page_path.exists() and 'href="../beauty/"' not in page_path.read_text(encoding="utf-8"):
             errors.append(f"/kr/{key}/ should link the beauty calculator")
 
+    # SaaS MRR, churn, LTV/CAC & runway calculator (tab 9)
+    saas_ids = [
+        "tab-saas", "panel-saas",
+        "saas-customers", "saas-arpu", "saas-new", "saas-churn", "saas-reset",
+        "saas-margin", "saas-cac", "saas-opex", "saas-cash", "saas-warning",
+        "saas-headline-label", "saas-headline", "saas-headline-line",
+        "saas-mrr", "saas-mrr-note", "saas-new-mrr", "saas-new-mrr-note",
+        "saas-churned-mrr", "saas-churned-mrr-note", "saas-net-new", "saas-net-new-note",
+        "saas-growth", "saas-growth-note", "saas-customers-next", "saas-customers-next-note",
+        "saas-ltv", "saas-ltv-note", "saas-ltv-cac", "saas-ltv-cac-note",
+        "saas-payback", "saas-payback-note", "saas-gross-profit", "saas-gross-profit-note",
+        "saas-burn", "saas-burn-note", "saas-runway", "saas-runway-note",
+        "saas-verdict", "saas-verdict-note", "saas-live",
+    ]
+    for target in saas_ids:
+        if target not in ids:
+            errors.append(f"SaaS calculator missing id: {target}")
+
+    # the SaaS financial model is linked on Gumroad, Payhip and Ko-fi
+    for url in (
+        "https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model",
+        "https://payhip.com/b/M5WGw",
+        "https://ko-fi.com/s/24fa79daf9",
+    ):
+        if url not in raw:
+            errors.append(f"SaaS financial model link missing: {url}")
+    for badge in ("rec-saas-badge", "saas-badge", "recard-saas-badge"):
+        if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
+            errors.append(f"SaaS offer badge missing expiry: {badge}")
+
+    # Korean cafe calculator: hub panel, dedicated /kr/cafe/ page and the Latpeed product DuesR
+    kr_cafe = ROOT / "kr" / "cafe" / "index.html"
+    kr_cafe_template = ROOT / "kr" / "build" / "pages" / "cafe.html"
+    if not kr_cafe.exists():
+        errors.append("missing Korean page: kr/cafe/index.html")
+    else:
+        cafe_text = kr_cafe.read_text(encoding="utf-8")
+        if cafe_text.count("https://www.latpeed.com/products/DuesR") < 4:
+            errors.append("the /kr/cafe/ page should link DuesR in the result card, CTA and footer")
+        if "카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기" not in cafe_text:
+            errors.append("the /kr/cafe/ page is missing its title")
+        if "data-lead-url=\"kr\"" not in cafe_text or "https://www.latpeed.com/products/TeXQn" not in cafe_text:
+            errors.append("the /kr/cafe/ page should carry the TeXQn lead magnet banner")
+    if not kr_cafe_template.exists():
+        errors.append("missing Korean template: kr/build/pages/cafe.html")
+    for path in (kr_hub, kr_seller, kr_beauty, kr_cafe):
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "https://www.latpeed.com/products/DuesR" not in text:
+            errors.append(f"missing DuesR product link in {path.relative_to(ROOT)}")
+    if kr_hub.exists():
+        hub_text = kr_hub.read_text(encoding="utf-8")
+        for marker in ('id="panel-cafe"', 'id="tab-cafe"', 'href="cafe/"', "카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기", "무료 계산기 5종", "계산기 5종 — 전용 페이지"):
+            if marker not in hub_text:
+                errors.append(f"Korean hub missing cafe marker: {marker}")
+        if "4종" in hub_text or "네 계산기" in hub_text:
+            errors.append("Korean hub still carries a 4종 / 네 계산기 count")
+    for key in ("tax", "seller", "landlord", "beauty"):
+        page_path = ROOT / "kr" / key / "index.html"
+        if page_path.exists() and 'href="../cafe/"' not in page_path.read_text(encoding="utf-8"):
+            errors.append(f"/kr/{key}/ should link the cafe calculator")
+    sitemap_path = ROOT / "sitemap.xml"
+    if sitemap_path.exists() and "https://masterkeydigital.github.io/masterkey-tools/kr/cafe/" not in sitemap_path.read_text(encoding="utf-8"):
+        errors.append("sitemap.xml is missing /kr/cafe/")
+
     print(f"ids: {len(ids)}, classes in HTML: {len(html_classes)}, CSS selectors: {len(css)}")
     print(f"headings: {len(parser.headings)}, images: {len(parser.imgs)}, links: {len(parser.links)}, inputs: {len(parser.inputs)}")
     print(f"title: {title} ({len(title)} chars)")

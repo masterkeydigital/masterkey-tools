@@ -1,4 +1,4 @@
-/* 전용 페이지 QA: /kr/tax/ · /kr/seller/ · /kr/landlord/ · /kr/beauty/
+/* 전용 페이지 QA: /kr/tax/ · /kr/seller/ · /kr/landlord/ · /kr/beauty/ · /kr/cafe/
    - 허브(kr/index.html)의 패널과 같은 마크업을 쓰는지
    - 페이지마다 고유한 title·description·canonical·JSON-LD를 가지는지
    - 실제 계산이 그 페이지에서도 도는지
@@ -47,6 +47,14 @@ const PAGES = [
     product: 'https://www.latpeed.com/products/oaNQj',
     headline: '31,128원',
     word: '시간당'
+  },
+  {
+    dir: 'cafe',
+    key: 'cafe',
+    url: ORIGIN + '/kr/cafe/',
+    product: 'https://www.latpeed.com/products/DuesR',
+    headline: '1,968원',
+    word: '원가'
   }
 ];
 
@@ -99,9 +107,49 @@ for (const page of PAGES) {
   docs[page.key] = read(path.join(ROOT, page.dir, 'index.html'));
 }
 
-test('전용 페이지 네 개가 모두 있다', () => {
+test('전용 페이지 다섯 개가 모두 있다', () => {
   for (const page of PAGES) {
     assert.ok(docs[page.key].length > 4000, page.dir);
+  }
+});
+
+test('/kr/cafe/ 페이지와 허브 5번 탭에 카페 장부 카드와 래피드 링크가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'cafe.html'));
+  const page = docs.cafe;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/DuesR';
+  assert.ok(page.includes('href="' + link + '"'), 'cafe page link');
+  assert.ok(template.includes('href="' + link + '"'), 'cafe template footer link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub cafe panel link');
+  assert.ok(page.includes('2027 카페·베이커리·소형 음식점 레시피 원가·로스율·배달앱 수수료·손익분기 통합 장부 (엑셀 12시트)'), 'cafe card title');
+  assert.ok(hub.includes('2027 카페·베이커리·소형 음식점 레시피 원가·로스율·배달앱 수수료·손익분기 통합 장부 (엑셀 12시트)'), 'hub cafe card title');
+  assert.ok(page.includes('21,900원'), 'open price');
+  assert.ok(page.includes('27,900원'), 'list price');
+  assert.ok(/class="result-rec"[\s\S]*?DuesR/.test(page), 'result card link');
+  assert.ok(/<p class="cta-links">[\s\S]*?1vTgD[\s\S]*?<\/p>/.test(page), 'cafe cta links');
+  const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+  assert.ok(count >= 4, 'cafe page DuesR links: ' + count);
+  assert.ok(hub.includes('id="panel-cafe"'), 'hub cafe panel');
+  assert.ok(hub.includes('id="tab-cafe"'), 'hub cafe tab');
+  assert.ok(hub.includes('href="cafe/"'), 'hub cafe card link');
+  assert.ok(page.includes('data-lead-url="kr"'), 'lead magnet stays on TeXQn');
+  assert.ok(page.includes('https://www.latpeed.com/products/TeXQn'), 'TeXQn lead magnet link');
+});
+
+test('허브와 전용 페이지의 수량 표기가 5종으로 맞다', () => {
+  for (const html of [HUB_HTML, docs.tax, docs.seller, docs.landlord, docs.beauty, docs.cafe]) {
+    assert.ok(!html.includes('계산기 4종'), '4종 표기가 남아 있습니다');
+    assert.ok(!html.includes('네 계산기'), '네 계산기 표기가 남아 있습니다');
+  }
+  assert.ok(HUB_HTML.includes('무료 계산기 5종'), 'hub hero count');
+  assert.ok(HUB_HTML.includes('계산기 5종 — 전용 페이지'), 'hub calc index');
+  assert.ok(HUB_HTML.includes('다섯 계산기는 계속 무료입니다'), 'hub recs lede');
+  assert.ok(HUB_HTML.includes('href="https://www.latpeed.com/products/pxWxG"'), 'hub bundle card link');
+  assert.ok(HUB_HTML.includes('올인원 팩 보기'), 'hub bundle card button');
+  for (const page of PAGES) {
+    if (page.key !== 'cafe') assert.ok(docs[page.key].includes('../cafe/'), page.key + ' → cafe');
+    assert.ok(docs[page.key].includes('다섯 계산기 한 화면에서 보기'), page.key + ' index count');
+    assert.ok(docs[page.key].includes('한국형 계산기 5종'), page.key + ' footer count');
   }
 });
 
@@ -344,7 +392,7 @@ test('CSS 가 전용 페이지의 클래스를 모두 정의한다', () => {
 test('전용 페이지에서도 기본 예시 결과가 계산된다', () => {
   for (const page of PAGES) {
     const dom = createFrom(docs[page.key], '');
-    const headlineIds = { tax: 'tax-headline', seller: 'seller-headline', landlord: 'rent-headline', beauty: 'beauty-hourly' };
+    const headlineIds = { tax: 'tax-headline', seller: 'seller-headline', landlord: 'rent-headline', beauty: 'beauty-hourly', cafe: 'cafe-headline' };
     const headlineId = headlineIds[page.key];
     assert.equal(dom.document.getElementById(headlineId).textContent, page.headline, page.key + ' 결과');
   }
@@ -355,13 +403,13 @@ test('전용 페이지에는 탭이 없고 자기 패널만 보인다', () => {
     const html = docs[page.key];
     assert.ok(!/id="tabs"/.test(html), page.key + ' 탭 목록');
     assert.ok(!/role="tabpanel"/.test(html), page.key + ' tabpanel 역할');
-    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord|beauty)"/g)].map((m) => m[1]);
+    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord|beauty|cafe)"/g)].map((m) => m[1]);
     assert.deepEqual(panels, [page.key], page.key + ' 패널');
     assert.ok(!/class="panel panel-standalone" id="panel-[a-z]+"[^>]*\shidden/.test(html), page.key + ' hidden 패널');
   }
 });
 
-test('sitemap.xml 이 네 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
+test('sitemap.xml 이 다섯 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
   const locs = attrAll(SITEMAP, 'loc').concat([...SITEMAP.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
   const unique = [...new Set(locs)];
   for (const page of PAGES) {
@@ -376,7 +424,7 @@ test('sitemap.xml 이 네 전용 주소를 담고 ?tool= 쿼리는 싣지 않는
   assert.ok(SITEMAP.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
 });
 
-test('허브가 네 전용 페이지로 가는 링크를 제공한다', () => {
+test('허브가 다섯 전용 페이지로 가는 링크를 제공한다', () => {
   const hrefs = attrAll(HUB_HTML, 'href');
   for (const page of PAGES) {
     assert.ok(hrefs.includes(page.dir + '/'), '허브 → ' + page.dir);

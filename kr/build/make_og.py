@@ -41,11 +41,11 @@ def main():
     # 위쪽 세이지 띠
     d.rectangle([0, 0, W, 6], fill=SAGE_DEEP)
 
-    # 오른쪽 위 큰 숫자 4 (장식)
+    # 오른쪽 위 큰 숫자 5 (장식)
     big = font(SERIF, 420)
-    d.text((905, 70), "4", font=big, fill=(255, 253, 248))
-    d.text((905, 70), "4", font=big, fill=None, stroke_width=0)
-    d.text((905, 70), "4", font=big, fill=(224, 219, 205))
+    d.text((905, 70), "5", font=big, fill=(255, 253, 248))
+    d.text((905, 70), "5", font=big, fill=None, stroke_width=0)
+    d.text((905, 70), "5", font=big, fill=(224, 219, 205))
 
     # 브랜드
     track_text(d, (80, 62), "MASTERKEY", font(SANS, 20), INK3, 4.2)
@@ -61,18 +61,19 @@ def main():
 
     # 부제
     d.text((80, 402), "떼인 3.3%의 5월 환급액, 한 건 팔 때 남는 돈,", font=font(SANS, 24), fill=INK2)
-    d.text((80, 438), "분리과세 vs 종합과세, 시술 한 번의 시간당 이익.", font=font(SANS, 24), fill=INK2)
+    d.text((80, 438), "분리과세 vs 종합과세, 시술·카페 메뉴 한 건의 이익.", font=font(SANS, 24), fill=INK2)
 
-    # 네 칩
-    chips = ["부가세·3.3% 환급", "셀러 마진·ROAS", "임대소득세 비교", "1인샵 시술 원가"]
-    chip_font = font(SANS, 20)
+    # 다섯 칩 (한 줄에 들어가도록 글자를 조금 줄인다)
+    chips = ["부가세·3.3% 환급", "셀러 마진·ROAS", "임대소득세 비교", "1인샵 시술 원가", "카페 원가·손익분기"]
+    chip_font = font(SANS, 17)
     x = 80
     y = 496
     for chip in chips:
-        width = int(d.textlength(chip, font=chip_font)) + 34
+        width = int(d.textlength(chip, font=chip_font)) + 24
         d.rectangle([x, y, x + width, y + 44], fill=CARD, outline=LINE, width=1)
-        d.text((x + 17, y + 10), chip, font=chip_font, fill=INK)
-        x += width + 12
+        d.text((x + 12, y + 12), chip, font=chip_font, fill=INK)
+        x += width + 8
+    print("hub chips end at x =", x - 8)
 
     # 아래 괘선과 주소
     d.line([80, 578, W - 80, 578], fill=LINE, width=1)
@@ -124,6 +125,15 @@ TOOLS = {
         "sub": ["정가 · 재료비 · 카드수수료 · 인센티브를 빼고", "시간당 공헌이익과 목표 마진 권장 정가"],
         "chips": ["1인샵", "시간당 공헌이익", "추천·양호·주의·적자"],
         "url": "masterkeydigital.github.io/masterkey-tools/kr/beauty/",
+    },
+    "cafe": {
+        "number": "05",
+        "title": ["메뉴 한 잔이", "얼마를 남기는지"],
+        "invert": [1],
+        "size": 60,
+        "sub": ["레시피 원가 · 로스율 · 배달앱 수수료를 빼고", "손익분기 잔수와 하루 필요 잔수"],
+        "chips": ["카페·베이커리", "레시피 원가", "배달앱 수수료", "손익분기 잔수"],
+        "url": "masterkeydigital.github.io/masterkey-tools/kr/cafe/",
     },
 }
 

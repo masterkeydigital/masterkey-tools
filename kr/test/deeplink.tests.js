@@ -5,7 +5,7 @@ const { test, assert } = require('./harness');
 const { createPage } = require('./dom-stub');
 
 function activePanel(page) {
-  const keys = ['tax', 'seller', 'landlord', 'beauty'];
+  const keys = ['tax', 'seller', 'landlord', 'beauty', 'cafe'];
   return keys.filter((key) => !page.document.getElementById('panel-' + key).hidden);
 }
 
@@ -36,6 +36,15 @@ test('?tool=beauty → 4번 탭', () => {
   assert.equal(page.document.getElementById('beauty-hourly').textContent, '31,128원');
 });
 
+test('?tool=cafe → 5번 탭', () => {
+  const page = createPage('?tool=cafe');
+  assert.deepEqual(activePanel(page), ['cafe']);
+  assert.equal(page.document.getElementById('tab-cafe').getAttribute('aria-selected'), 'true');
+  assert.equal(page.document.getElementById('tab-beauty').getAttribute('aria-selected'), 'false');
+  assert.equal(page.document.getElementById('cafe-headline').textContent, '1,968원');
+  assert.equal(page.document.getElementById('cafe-verdict').textContent, '양호');
+});
+
 test('?tool= 값이 대소문자·오타여도 안전하다', () => {
   const upper = createPage('?tool=SELLER');
   assert.deepEqual(activePanel(upper), ['seller']);
@@ -64,6 +73,8 @@ test('딥링크로 들어와도 결과는 계산되어 있다', () => {
   assert.equal(rent.document.getElementById('rent-headline').textContent, '분리과세');
   const beauty = createPage('?tool=beauty');
   assert.equal(beauty.document.getElementById('beauty-verdict').textContent, '양호');
+  const cafe = createPage('?tool=cafe');
+  assert.equal(cafe.document.getElementById('cafe-verdict').textContent, '양호');
 });
 
 test('딥링크 상태에서 탭을 바꾸면 주소가 따라온다', () => {

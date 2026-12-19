@@ -25,6 +25,7 @@ PAGES = {
     "seller": "셀러 마진·ROAS",
     "landlord": "임대소득세",
     "beauty": "1인샵 원가",
+    "cafe": "카페 원가",
 }
 
 PLACEHOLDER = "{{PANEL}}"
