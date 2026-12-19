@@ -488,7 +488,7 @@ function htmlIds() {
 function seedFromHtml() {
   const values = {};
   const attrs = {};
-  const tagRe = /<(input|select|button|span)\b([^>]*)>/g;
+  const tagRe = /<(input|select|button|span|div)\b([^>]*)>/g;
   let match;
   while ((match = tagRe.exec(HTML)) !== null) {
     const tag = match[1];
@@ -628,6 +628,29 @@ test('dom: the launch offer hides once its code has expired', () => {
   const live = buildDom();
   assert.equal(live.document.getElementById('airbnb-badge').hidden, false, 'the code runs until 24 December');
   assert.equal(live.document.getElementById('airbnb-base').hidden, true, 'plain price hidden while the code runs');
+});
+
+test('dom: the launch bar and the bundle offer hide once the code has expired', () => {
+  const expired = buildDom(null, { expireBadges: ['launch-bar', 'recard-bundle-badge'] });
+  assert.equal(expired.document.getElementById('launch-bar').hidden, true, 'launch bar hidden after the code ends');
+  assert.equal(expired.document.getElementById('recard-bundle-badge').hidden, true, 'bundle badge hidden');
+  assert.equal(expired.document.getElementById('recard-bundle-promo').hidden, true, 'bundle promo hidden');
+  assert.equal(expired.document.getElementById('recard-bundle-commercial').hidden, true, 'bundle commercial promo hidden');
+  assert.equal(expired.document.getElementById('recard-bundle-base').hidden, false, 'bundle plain price shown');
+  const live = buildDom();
+  assert.equal(live.document.getElementById('launch-bar').hidden, false, 'launch bar shown while the code runs');
+  assert.equal(live.document.getElementById('recard-bundle-badge').hidden, false, 'bundle badge live');
+  assert.equal(live.document.getElementById('recard-bundle-base').hidden, true, 'bundle plain price hidden while the code runs');
+  assert.equal(live.document.getElementById('recard-bundle-commercial').hidden, false, 'bundle commercial promo live');
+});
+
+test('dom: the launch code button copies the code and names it in the live status', () => {
+  const live = buildDom();
+  const btn = live.document.getElementById('launch-copy');
+  assert.equal(btn.getAttribute('data-code'), '2027LAUNCH');
+  btn.dispatch('click');
+  // The DOM shim has no clipboard API, so the fallback path reports the code to read manually.
+  assert.ok(text(live, 'launch-copy-live').indexOf('2027LAUNCH') !== -1, 'status names the code: ' + text(live, 'launch-copy-live'));
 });
 
 /* ---------- DOM: the estate distribution panel renders ---------- */
@@ -923,6 +946,37 @@ test('page: the Gumroad-only 2027LAUNCH code is never attached to Ko-fi links', 
   });
   const codeAnchors = HTML.match(/<a[^>]*>[^<]*2027LAUNCH[^<]*<\/a>/g) || [];
   assert.equal(codeAnchors.length, 0, 'the code belongs in Gumroad badges only');
+});
+
+test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on the home page', () => {
+  assert.ok(/<div class="launch-bar" id="launch-bar"[^>]*data-expires="2026-12-24T00:00:00\+09:00"/.test(HTML), 'launch bar with expiry');
+  const start = HTML.indexOf('id="launch-bar"');
+  const end = HTML.indexOf('<main>');
+  assert.ok(start !== -1 && end > start, 'launch bar sits above the main content');
+  const bar = HTML.slice(start, end);
+  assert.ok(bar.indexOf('20% off') !== -1, 'discount in the launch bar');
+  assert.ok(bar.indexOf('2027LAUNCH') !== -1, 'code in the launch bar');
+  assert.ok(bar.indexOf('Ends Dec 23') !== -1, 'deadline in the launch bar');
+  assert.ok(bar.indexOf('12/24 00:00 KST') !== -1, 'KST deadline in the launch bar');
+  assert.ok(bar.indexOf('id="launch-copy"') !== -1, 'copy button in the launch bar');
+  assert.ok(bar.indexOf('href="https://hennak6.gumroad.com"') !== -1, 'Gumroad link in the launch bar');
+});
+
+test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
+  const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
+  assert.equal(badges.length, 26, '25 product badges plus the bundle');
+  badges.forEach((badge) => {
+    assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
+    assert.ok(badge.indexOf('ends Dec 23</span>') !== -1, badge);
+    assert.ok(badge.indexOf('data-expires="2026-12-24T00:00:00+09:00"') !== -1, badge);
+  });
+});
+
+test('page: the bundle card carries the 2027LAUNCH offer and commercial price too', () => {
+  assert.ok(HTML.indexOf('<s id="recard-bundle-strike">$49</s> $39.20') !== -1, 'bundle promo price');
+  assert.ok(HTML.indexOf('id="recard-bundle-commercial">Commercial: <s>$79</s> $63.20 with code') !== -1, 'bundle commercial promo');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-bundle-base" hidden>$49 standard &middot; $79 with the commercial licence</span>') !== -1, 'bundle plain price');
+  assert.ok(HTML.indexOf('id="recard-bundle-badge"') !== -1, 'bundle badge');
 });
 
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {

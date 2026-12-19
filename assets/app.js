@@ -1025,6 +1025,9 @@
     els.cbWarning = el('cb-warning');
     els.cbLive = el('cb-live');
 
+    els.launchCopy = el('launch-copy');
+    els.launchCopyLive = el('launch-copy-live');
+
     els.svgColor = el('svg-color');
     els.svgColorHex = el('svg-color-hex');
     els.svgSwatches = el('svg-swatches');
@@ -2099,6 +2102,28 @@
     done(fallbackCopy(text));
   }
 
+  function copyLaunchCode() {
+    if (!els.launchCopy) return;
+    var code = els.launchCopy.getAttribute('data-code') || '2027LAUNCH';
+    copyText(code, function (ok) {
+      if (els.launchCopyLive) {
+        els.launchCopyLive.textContent = ok
+          ? 'Copied the code ' + code + '. Paste it at Gumroad checkout for 20% off.'
+          : 'Copying is blocked here. The code is ' + code + '.';
+      }
+      if (!ok || !els.launchCopy) return;
+      els.launchCopy.textContent = 'Copied \u2713';
+      els.launchCopy.setAttribute('data-copied', 'true');
+      if (typeof setTimeout === 'function') {
+        setTimeout(function () {
+          if (!els.launchCopy) return;
+          els.launchCopy.textContent = code;
+          els.launchCopy.setAttribute('data-copied', 'false');
+        }, 1800);
+      }
+    });
+  }
+
   function copySelectedSvg() {
     var icon = findSvgIcon(svgState.selected);
     var cell = cellFor(icon.name);
@@ -2336,7 +2361,8 @@
     { badge: 'recard-estate-badge', promo: 'recard-estate-promo', base: 'recard-estate-base', strike: 'recard-estate-was' },
     { badge: 'rec-contractor-badge', promo: 'rec-contractor-promo', base: 'rec-contractor-base', strike: 'rec-contractor-was' },
     { badge: 'contractor-badge', promo: 'contractor-promo', base: 'contractor-base', strike: 'contractor-strike' },
-    { badge: 'recard-contractor-badge', promo: 'recard-contractor-promo', base: 'recard-contractor-base', strike: 'recard-contractor-was' }
+    { badge: 'recard-contractor-badge', promo: 'recard-contractor-promo', base: 'recard-contractor-base', strike: 'recard-contractor-was' },
+    { badge: 'recard-bundle-badge', promo: 'recard-bundle-promo', base: 'recard-bundle-base', strike: 'recard-bundle-strike', extra: 'recard-bundle-commercial' }
   ];
 
   function expireLaunchOffer() {
@@ -2350,19 +2376,29 @@
       var promo = el(ids.promo);
       var base = el(ids.base);
       var strike = el(ids.strike);
+      var extra = ids.extra ? el(ids.extra) : null;
 
       if (expired) {
         badge.hidden = true;
         if (promo) promo.hidden = true;
         if (strike) strike.hidden = true;
+        if (extra) extra.hidden = true;
         if (base) base.hidden = false;
       } else {
         badge.hidden = false;
         if (promo) promo.hidden = false;
         if (strike) strike.hidden = false;
+        if (extra) extra.hidden = false;
         if (base) base.hidden = true;
       }
     });
+
+    var bar = el('launch-bar');
+    if (bar) {
+      var barRaw = bar.getAttribute('data-expires');
+      var barEnds = barRaw ? Date.parse(barRaw) : NaN;
+      bar.hidden = isFinite(barEnds) && now >= barEnds;
+    }
   }
 
   /* ---------- init ---------- */
@@ -2549,6 +2585,9 @@
         svgState.size = Math.round(clampNumber(els.svgSize.value, 16, 48, 32));
         updateSvg();
       });
+    }
+    if (els.launchCopy) {
+      els.launchCopy.addEventListener('click', copyLaunchCode);
     }
     if (els.svgCopy) {
       els.svgCopy.addEventListener('click', copySelectedSvg);
