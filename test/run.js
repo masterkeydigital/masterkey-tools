@@ -967,7 +967,7 @@ test('page: every Gumroad offer badge carries the code and the Dec 23 deadline',
   assert.equal(badges.length, 26, '25 product badges plus the bundle');
   badges.forEach((badge) => {
     assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
-    assert.ok(badge.indexOf('ends Dec 23</span>') !== -1, badge);
+    assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
     assert.ok(badge.indexOf('data-expires="2026-12-24T00:00:00+09:00"') !== -1, badge);
   });
 });
