@@ -105,6 +105,20 @@ test('전용 페이지 네 개가 모두 있다', () => {
   }
 });
 
+test('/kr/seller/ 심화 글에 1688 구매대행 관부가세 글(1085) 카드가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'seller.html'));
+  const cards = [...docs.seller.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(cards.length, 3, 'seller deep-dive cards');
+  assert.equal(cards[0][1], 'https://ptcmoney.tistory.com/1079', 'first card');
+  assert.equal(cards[1][1], 'https://ptcmoney.tistory.com/1080', 'second card');
+  const last = cards[2];
+  assert.equal(last[1], 'https://ptcmoney.tistory.com/1085', 'third card link');
+  assert.ok(last[2].includes('<span class="deepdive-tag">구매대행 · 관부가세</span>'), 'third card tag');
+  assert.ok(last[2].includes('<strong>1688 구매대행 마진, 관세·수입부가세 빼고 계산하면</strong>'), 'third card title');
+  assert.ok(last[0].includes('target="_blank" rel="noopener"'), 'third card opens in a new tab');
+  assert.ok(template.includes('https://ptcmoney.tistory.com/1085'), 'seller template card');
+});
+
 test('셀러 페이지와 허브 셀러 탭에 구매대행·위탁판매 장부 추천 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'seller.html'));
   const page = docs.seller;
