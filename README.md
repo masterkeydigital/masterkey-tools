@@ -38,7 +38,7 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 
 ## Related MasterKey templates (paid, optional)
 
-The eight tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, sellers, short-term rentals, estate settlement, contractor job costing, one-person beauty shops and SVG icons — available from the store links in the footer. The 4K wallpaper sampler is free.
+The eight tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, debt payoff, sellers, short-term rentals, estate settlement, contractor job costing, one-person beauty shops and SVG icons — available from the store links in the footer. The 4K wallpaper sampler is free.
 
 ## Notes
 

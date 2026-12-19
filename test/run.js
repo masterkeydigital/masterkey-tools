@@ -885,6 +885,30 @@ test('dom: the contractor launch offers hide once their code has expired', () =>
   assert.equal(live.document.getElementById('contractor-base').hidden, true, 'plain price hidden while the code runs');
 });
 
+/* ---------- DOM: the debt payoff planner offers on the fund panel ---------- */
+
+test('dom: ?tool=debt-payoff opens the emergency fund & debt payoff panel with the debt planner card', () => {
+  const linked = buildDom('?tool=debt-payoff');
+  assert.equal(linked.document.getElementById('panel-fund').hidden, false);
+  assert.equal(linked.document.getElementById('panel-subs').hidden, true);
+  assert.equal(linked.document.getElementById('tab-fund').getAttribute('aria-selected'), 'true');
+});
+
+test('dom: the debt payoff planner launch offers hide once their code has expired', () => {
+  const expired = buildDom(null, { expireBadges: ['debt-badge', 'rec-debt-badge', 'recard-debt-badge'] });
+  ['debt-badge', 'rec-debt-badge', 'recard-debt-badge'].forEach((id) => {
+    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+  });
+  assert.equal(expired.document.getElementById('debt-base').hidden, false, 'plain price stays');
+  assert.equal(expired.document.getElementById('debt-promo').hidden, true, 'discount line hidden');
+  assert.equal(expired.document.getElementById('debt-strike').hidden, true, 'struck price hidden');
+  assert.equal(expired.document.getElementById('rec-debt-base').hidden, false, 'result card plain price stays');
+  assert.equal(expired.document.getElementById('recard-debt-base').hidden, false, 'rec card plain price stays');
+  const live = buildDom();
+  assert.equal(live.document.getElementById('debt-badge').hidden, false, 'the code runs until 24 December');
+  assert.equal(live.document.getElementById('debt-base').hidden, true, 'plain price hidden while the code runs');
+});
+
 /* ---------- page wiring: offers, lead magnets, bundle ---------- */
 
 test('page: every lead magnet points straight at the free cheat sheet', () => {
@@ -915,7 +939,8 @@ const KOFI = {
   p5: 'https://ko-fi.com/s/3c629f5e43',
   p6: 'https://ko-fi.com/s/b771461e87',
   p7: 'https://ko-fi.com/s/f501ce0b88',
-  e1: 'https://ko-fi.com/s/e7588d442d'
+  e1: 'https://ko-fi.com/s/e7588d442d',
+  e2: 'https://ko-fi.com/s/ebbc797f4b'
 };
 
 function koFiAnchors() {
@@ -964,7 +989,7 @@ test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on 
 
 test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
   const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
-  assert.equal(badges.length, 26, '25 product badges plus the bundle');
+  assert.equal(badges.length, 28, '27 product badges plus the bundle');
   badges.forEach((badge) => {
     assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
     assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
@@ -981,7 +1006,7 @@ test('page: the bundle card carries the 2027LAUNCH offer and commercial price to
 
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 8, 'eight calculator result cards');
+  assert.equal(resultCards.length, 9, 'nine calculator result cards');
   resultCards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</div>'));
     assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');
@@ -1025,23 +1050,50 @@ test('page: the contractor workbook is linked on Gumroad, Payhip and Ko-fi at $2
   });
 });
 
-test('page: all eleven recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $19.90', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad debt payoff planner');
+  assert.ok(HTML.indexOf('https://payhip.com/b/73r9p') !== -1, 'Payhip debt payoff planner');
+  assert.ok(HTML.indexOf('https://ko-fi.com/s/ebbc797f4b') !== -1, 'Ko-fi debt payoff planner');
+  assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
+  assert.ok(HTML.indexOf('2027 Debt Snowball, Avalanche &amp; Credit Utilization Payoff Planner') !== -1, 'product title');
+  assert.ok(HTML.indexOf('<s id="rec-debt-was">$19.90</s> $15.92') !== -1, 'result card launch price');
+  assert.ok(HTML.indexOf('<s id="debt-strike">$19.90</s> $15.92') !== -1, 'CTA launch price');
+  assert.ok(HTML.indexOf('<s id="recard-debt-was">$19.90</s> $15.92') !== -1, 'rec card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-debt-base" hidden>$19.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="debt-base" hidden>$19.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-debt-base" hidden>$19.90</span>') !== -1, 'rec card plain price');
+  ['rec-debt-badge', 'debt-badge', 'recard-debt-badge'].forEach((id) => {
+    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
+  });
+  const panel = HTML.slice(HTML.indexOf('id="panel-fund"'), HTML.indexOf('id="panel-seller"'));
+  assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the emergency fund & debt payoff panel');
+  assert.ok(panel.indexOf('https://payhip.com/b/73r9p') !== -1, 'Payhip link inside the panel');
+  assert.ok(panel.indexOf('https://ko-fi.com/s/ebbc797f4b') !== -1, 'Ko-fi link inside the panel');
+});
+
+test('page: all twelve recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
   const cards = HTML.split('<article class="rec-card').slice(1);
-  assert.equal(cards.length, 11, 'eleven recommended cards');
+  assert.equal(cards.length, 12, 'twelve recommended cards');
   cards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</article>'));
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
     assert.ok(card.indexOf('hennak6.gumroad.com') !== -1, 'recommended card ' + (i + 1) + ' lost Gumroad');
   });
-  const bundleCard = cards[9];
+  const debtCard = cards[3];
+  assert.ok(debtCard.indexOf('2027 Debt Snowball, Avalanche &amp; Credit Utilization Payoff Planner') !== -1, 'debt planner rec card');
+  assert.ok(debtCard.indexOf('https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner') !== -1, 'debt planner card Gumroad link');
+  assert.ok(debtCard.indexOf('https://payhip.com/b/73r9p') !== -1, 'debt planner card Payhip link');
+  assert.ok(debtCard.indexOf(KOFI.e2) !== -1, 'debt planner card Ko-fi link');
+  const bundleCard = cards[10];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
-  const samplerCard = cards[10];
+  const samplerCard = cards[11];
   [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
-  const estateCard = cards[7];
+  const estateCard = cards[8];
   assert.ok(estateCard.indexOf('2027 Estate Settlement &amp; Probate Workbook') !== -1, 'estate rec card');
   assert.ok(estateCard.indexOf('https://payhip.com/b/vpZRE') !== -1, 'estate card Payhip link');
   assert.ok(estateCard.indexOf(KOFI.e0) !== -1, 'estate card Ko-fi link');
-  const contractorCard = cards[8];
+  const contractorCard = cards[9];
   assert.ok(contractorCard.indexOf('2027 Contractor Job Costing &amp; Progress Billing Workbook') !== -1, 'contractor rec card');
   assert.ok(contractorCard.indexOf('https://hennak6.gumroad.com/l/2027-contractor-job-costing-workbook') !== -1, 'contractor card Gumroad link');
   assert.ok(contractorCard.indexOf('https://payhip.com/b/DmQLf') !== -1, 'contractor card Payhip link');

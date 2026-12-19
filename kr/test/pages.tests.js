@@ -141,6 +141,43 @@ test('셀러 페이지와 허브 셀러 탭에 구매대행·위탁판매 장부
   assert.ok(count >= 4, 'seller page VGqp_ links: ' + count);
 });
 
+test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'beauty.html'));
+  const cards = [...docs.beauty.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(cards.length, 2, 'beauty deep-dive cards');
+  const first = cards[0];
+  assert.equal(first[1], 'https://ptcmoney.tistory.com/1086', 'first card link');
+  assert.ok(first[2].includes('<span class="deepdive-tag">1인샵 · 원가</span>'), 'first card tag');
+  assert.ok(first[2].includes('<strong>네일·피부 1인샵, 시술비 6만 원인데 남는 돈이 적은 이유</strong>'), 'first card title');
+  assert.ok(first[2].includes('47,025원'), 'contribution margin figure');
+  assert.ok(first[2].includes('37,620원'), 'hourly figure');
+  assert.ok(first[0].includes('target="_blank" rel="noopener"'), 'first card opens in a new tab');
+  assert.equal(cards[1][1], 'https://ptcmoney.tistory.com/1079', 'second card link');
+  assert.ok(template.includes('https://ptcmoney.tistory.com/1086'), 'beauty template card');
+});
+
+test('/kr/tax/ 페이지와 허브 1번 탭에 3.3% 원천징수·경비율 판정 장부 카드와 래피드 링크가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
+  const page = docs.tax;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/MgLEb';
+  assert.ok(page.includes('href="' + link + '"'), 'tax page link');
+  assert.ok(template.includes('href="' + link + '"'), 'tax template footer link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub tax panel link');
+  assert.ok(page.includes('2027 프리랜서·유튜버·강사 3.3% 원천징수 환급 &amp; 종합소득세·경비율 자동 판정 장부'), 'tax card title');
+  assert.ok(hub.includes('2027 프리랜서·유튜버·강사 3.3% 원천징수 환급 &amp; 종합소득세·경비율 자동 판정 장부'), 'hub card title');
+  assert.ok(page.includes('19,900원'), 'open price');
+  assert.ok(page.includes('24,900원'), 'list price');
+  const cards = page.split('<div class="result-rec">').slice(1);
+  assert.equal(cards.length, 2, 'tax result cards');
+  const second = cards[1].slice(0, cards[1].indexOf('</div>'));
+  assert.ok(second.includes(link), 'second result card link');
+  assert.ok(second.includes('3.3% 원천징수'), 'second result card title');
+  assert.ok(/<p class="cta-links">[\s\S]*?MgLEb[\s\S]*?<\/p>/.test(page), 'cta links include the new ledger');
+  const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+  assert.ok(count >= 4, 'tax page MgLEb links: ' + count);
+});
+
 test('/kr/beauty/ 페이지와 허브 4번 탭에 1인샵 장부 카드와 래피드 링크가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'beauty.html'));
   const page = docs.beauty;
