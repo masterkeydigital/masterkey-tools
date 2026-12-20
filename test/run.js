@@ -1179,7 +1179,31 @@ test('page: the Gumroad-only 2027LAUNCH code is never attached to Ko-fi links', 
     assert.ok(line.indexOf('promo') === -1, 'promo id on Ko-fi line: ' + line.trim());
   });
   const codeAnchors = HTML.match(/<a[^>]*>[^<]*2027LAUNCH[^<]*<\/a>/g) || [];
-  assert.equal(codeAnchors.length, 0, 'the code belongs in Gumroad badges only');
+  assert.equal(codeAnchors.length, 0, 'the code belongs outside anchor text; keep it in badges and notes');
+});
+
+test('page: every paid Gumroad product link carries the 2027LAUNCH code and free links stay plain', () => {
+  const urls = HTML.match(/https:\/\/hennak6\.gumroad\.com\/l\/[^"'\s<>]+/g) || [];
+  const paid = urls.filter((u) => u.indexOf('/l/free-') === -1);
+  const free = urls.filter((u) => u.indexOf('/l/free-') !== -1);
+  assert.ok(paid.length >= 70, 'paid Gumroad product links, got ' + paid.length);
+  assert.ok(free.length >= 19, 'free Gumroad product links, got ' + free.length);
+  paid.forEach((u) => assert.ok(u.endsWith('?code=2027LAUNCH'), 'paid link without code: ' + u));
+  free.forEach((u) => assert.ok(u.indexOf('?') === -1, 'free link carries a query: ' + u));
+  const storeLinks = HTML.match(/href="https:\/\/hennak6\.gumroad\.com"/g) || [];
+  assert.equal(storeLinks.length, 3, 'store home links stay without a code');
+});
+
+test('page: paid Payhip parallel lines show the 2027LAUNCH price beside the list price', () => {
+  const lines = HTML.split('\n').filter((line) => line.indexOf('class="also-payhip') !== -1 && line.indexOf('payhip.com/b/') !== -1 && line.indexOf('b/tWkoi') === -1);
+  assert.ok(lines.length >= 25, 'paid Payhip lines, got ' + lines.length);
+  lines.forEach((line) => {
+    assert.ok(line.indexOf('2027LAUNCH') !== -1, 'Payhip line without the code: ' + line.trim());
+    assert.ok(line.indexOf('→') !== -1, 'Payhip line without the discounted price: ' + line.trim());
+  });
+  const free = HTML.split('\n').filter((line) => line.indexOf('class="also-payhip') !== -1 && line.indexOf('b/tWkoi') !== -1);
+  assert.equal(free.length, 1, 'one free Payhip sampler line');
+  assert.equal(free[0].indexOf('2027LAUNCH'), -1, 'the free sampler has no code');
 });
 
 test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on the home page', () => {

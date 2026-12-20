@@ -280,6 +280,22 @@ def main():
         if url not in raw:
             errors.append(f"estate workbook link missing: {url}")
 
+    # paid Gumroad product links carry ?code=2027LAUNCH; free ones and store links do not
+    paid_gumroad = [
+        a.get("href", "") for a in parser.links
+        if a.get("href", "").startswith("https://hennak6.gumroad.com/l/")
+        and "/l/free-" not in a.get("href", "")
+    ]
+    if len(paid_gumroad) < 70:
+        errors.append(f"paid Gumroad product links: expected 70+, found {len(paid_gumroad)}")
+    for link in paid_gumroad:
+        if not link.endswith("?code=2027LAUNCH"):
+            errors.append(f"paid Gumroad link missing ?code=2027LAUNCH: {link}")
+    for link in parser.links:
+        href = link.get("href", "")
+        if href.startswith("https://hennak6.gumroad.com/l/free-") and "?" in href:
+            errors.append(f"free Gumroad link carries a query: {href}")
+
     # Korean pages: the new cross-border margin ledger card on /kr/seller/ and the hub
     kr_seller = ROOT / "kr" / "seller" / "index.html"
     kr_hub = ROOT / "kr" / "index.html"
