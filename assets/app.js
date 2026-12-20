@@ -2522,6 +2522,24 @@
     } catch (error) {
       /* file:// or a sandboxed frame: the tab still works without the URL update */
     }
+    syncToolCanonical(TAB_NAMES[idx]);
+  }
+
+  /* A ?tool= link on the hub shows one calculator. Point its canonical at that
+     calculator's own /tools/<slug>/ page so the shared deep link consolidates
+     with the static page. The plain hub (no ?tool=) keeps its own canonical. */
+  function syncToolCanonical(name) {
+    var search = '';
+    try {
+      search = window.location.search || '';
+    } catch (error) {
+      search = '';
+    }
+    if (!/(?:^|[?&])tool=/i.test(search)) return;
+    var link = typeof document.querySelector === 'function' ? document.querySelector('link[rel="canonical"]') : null;
+    if (!link) return;
+    var slug = TAB_SLUGS[name] || TAB_SLUGS.subs;
+    link.setAttribute('href', 'https://masterkeydigital.github.io/masterkey-tools/tools/' + slug + '/');
   }
 
   function tabFromHash(hash) {
@@ -2534,6 +2552,9 @@
 
   function initTabs() {
     var tabs = tabElements();
+    var hasTabList = tabs.some(function (tab) { return !!tab; });
+    /* dedicated /tools/<slug>/ pages carry one panel and no tab list */
+    if (!hasTabList) return;
     tabs.forEach(function (tab, index) {
       if (!tab) return;
       tab.addEventListener('click', function () {
