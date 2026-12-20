@@ -121,7 +121,7 @@ test('FAQ 화면 문구와 FAQPage 스키마가 글자까지 같다', () => {
   });
 });
 
-test('일곱 상품과 스토어 링크가 모두 들어 있다', () => {
+test('여덟 상품과 스토어 링크가 모두 들어 있다', () => {
   const links = attrAll(HTML, 'href');
   const products = [
     'https://www.latpeed.com/products/73lbv',
@@ -130,6 +130,7 @@ test('일곱 상품과 스토어 링크가 모두 들어 있다', () => {
     'https://www.latpeed.com/products/r5sx-',
     'https://www.latpeed.com/products/VGqp_',
     'https://www.latpeed.com/products/oaNQj',
+    'https://www.latpeed.com/products/4-v6g',
     'https://www.latpeed.com/products/DuesR',
     'https://www.latpeed.com/stores/1vTgD'
   ];
@@ -146,6 +147,8 @@ test('가격 표기가 실제 판매가와 같다', () => {
   assert.ok(body.includes('19,900원'));
   assert.ok(body.includes('21,900원'));
   assert.ok(body.includes('27,900원'));
+  assert.ok(body.includes('17,900원'));
+  assert.ok(body.includes('24,900원'));
   assert.ok(!body.includes('11,900원') || body.includes('원가 11,900원'));
 });
 

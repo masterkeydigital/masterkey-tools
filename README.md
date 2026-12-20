@@ -40,7 +40,7 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 
 ## Related MasterKey templates (paid, optional)
 
-The nine tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, debt payoff, sellers, short-term rentals, estate settlement, contractor job costing, small SaaS MRR and runway, one-person beauty shops, cafés and small restaurants, and SVG icons — available from the store links in the footer. The 4K wallpaper sampler is free.
+The nine tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, debt payoff, sellers, short-term rentals, estate settlement, contractor job costing, small SaaS MRR and runway, one-person beauty shops, cafés and small restaurants, and SVG icons — plus two Notion templates: the SaaS OS (MRR, churn and runway, 7 databases · 21 formulas) and the Korean one-person shop & freelancer CRM (clients, bookings, revenue and month-end close) — available from the store links in the footer. The 4K wallpaper sampler is free.
 
 ## Notes
 

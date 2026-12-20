@@ -1027,6 +1027,20 @@ button {
   text-align: center;
 }
 
+.cta-alt {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  text-align: center;
+  color: rgba(241, 238, 228, 0.72);
+}
+
+.cta-alt a {
+  color: #f5f1e6;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ---------- 추천 ---------- */
 
 .recs {

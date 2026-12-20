@@ -334,6 +334,12 @@ def main():
         beauty_text = kr_beauty.read_text(encoding="utf-8")
         if beauty_text.count("https://www.latpeed.com/products/oaNQj") < 4:
             errors.append("the /kr/beauty/ page should link oaNQj in the result card, CTA and footer")
+        if "https://www.latpeed.com/products/4-v6g" not in beauty_text:
+            errors.append("the /kr/beauty/ page should link the Notion CRM template 4-v6g")
+        if "17,900원" not in beauty_text or "24,900원" not in beauty_text:
+            errors.append("the /kr/beauty/ page should show the Notion CRM price 17,900원 (list 24,900원)")
+        if beauty_text.count('class="result-rec"') != 2:
+            errors.append("the /kr/beauty/ page should carry two result-rec cards")
         if "1인샵 시술 원가·시간당 이익 계산기" not in beauty_text:
             errors.append("the /kr/beauty/ page is missing its title")
     if not kr_beauty_template.exists():
@@ -346,7 +352,7 @@ def main():
             errors.append(f"missing oaNQj product link in {path.relative_to(ROOT)}")
     if kr_hub.exists():
         hub_text = kr_hub.read_text(encoding="utf-8")
-        for marker in ('id="panel-beauty"', 'id="tab-beauty"', 'href="beauty/"', "1인샵 시술 원가·시간당 이익 계산기"):
+        for marker in ('id="panel-beauty"', 'id="tab-beauty"', 'href="beauty/"', "1인샵 시술 원가·시간당 이익 계산기", "https://www.latpeed.com/products/4-v6g", "17,900원"):
             if marker not in hub_text:
                 errors.append(f"Korean hub missing beauty marker: {marker}")
     for key in ("tax", "seller", "landlord"):
@@ -383,6 +389,19 @@ def main():
     for badge in ("rec-saas-badge", "saas-badge", "recard-saas-badge"):
         if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
             errors.append(f"SaaS offer badge missing expiry: {badge}")
+
+    # the Notion SaaS OS template is linked on Gumroad and Ko-fi at $19.90
+    for url in (
+        "https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway",
+        "https://ko-fi.com/s/0f82ccac7d",
+    ):
+        if url not in raw:
+            errors.append(f"Notion SaaS OS link missing: {url}")
+    if "SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template" not in raw:
+        errors.append("Notion SaaS OS product title missing")
+    for badge in ("rec-saas-notion-badge", "saas-notion-badge", "recard-saas-notion-badge"):
+        if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
+            errors.append(f"Notion SaaS OS offer badge missing expiry: {badge}")
 
     # Korean cafe calculator: hub panel, dedicated /kr/cafe/ page and the Latpeed product DuesR
     kr_cafe = ROOT / "kr" / "cafe" / "index.html"

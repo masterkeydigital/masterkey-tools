@@ -264,6 +264,31 @@ test('/kr/beauty/ 페이지와 허브 4번 탭에 1인샵 장부 카드와 래�
   assert.ok(hub.includes('href="beauty/"'), 'hub beauty card link');
 });
 
+test('/kr/beauty/ 페이지와 허브 4번 탭에 노션 1인샵 CRM 템플릿 카드와 래피드 링크가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'beauty.html'));
+  const page = docs.beauty;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/4-v6g';
+  const title = '2027 1인샵·프리랜서 올인원 고객 CRM·예약·매출·월말정산 노션 템플릿';
+  assert.ok(page.includes('href="' + link + '"'), 'beauty page Notion link');
+  assert.ok(template.includes('href="' + link + '"'), 'beauty template footer Notion link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub Notion link');
+  assert.ok(page.includes(title), 'beauty Notion card title');
+  assert.ok(hub.includes(title), 'hub Notion card title');
+  assert.ok(page.includes('17,900원'), 'Notion open price');
+  assert.ok(page.includes('24,900원'), 'Notion list price');
+  assert.ok(page.includes('노션으로 고객·예약·매출 한 번에 관리하기'), 'beauty Notion kicker');
+  assert.equal((page.match(/<div class="result-rec">/g) || []).length, 2, 'beauty page has two result cards');
+  assert.ok(/<p class="cta-links">[\s\S]*?4-v6g[\s\S]*?<\/p>/.test(page), 'beauty cta links include Notion');
+  assert.ok(/<p class="cta-alt">[\s\S]*?4-v6g[\s\S]*?<\/p>/.test(page), 'beauty cta alt includes Notion');
+  const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+  assert.ok(count >= 5, 'beauty page 4-v6g links: ' + count);
+  const hubRec = hub.slice(hub.indexOf('id="recommended"'));
+  assert.ok(hubRec.includes('href="' + link + '"'), 'hub recommended card Notion link');
+  assert.ok(hubRec.includes(title), 'hub recommended card Notion title');
+  assert.ok(hubRec.includes('17,900원'), 'hub recommended card Notion price');
+});
+
 test('허브 패널과 전용 페이지 패널이 같은 마크업이다', () => {
   for (const page of PAGES) {
     const hub = panelInner(HUB_HTML, page.key);

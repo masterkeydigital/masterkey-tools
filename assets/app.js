@@ -2610,6 +2610,9 @@
     { badge: 'rec-saas-badge', promo: 'rec-saas-promo', base: 'rec-saas-base', strike: 'rec-saas-was' },
     { badge: 'saas-badge', promo: 'saas-promo', base: 'saas-base', strike: 'saas-strike' },
     { badge: 'recard-saas-badge', promo: 'recard-saas-promo', base: 'recard-saas-base', strike: 'recard-saas-was' },
+    { badge: 'rec-saas-notion-badge', promo: 'rec-saas-notion-promo', base: 'rec-saas-notion-base', strike: 'rec-saas-notion-was' },
+    { badge: 'saas-notion-badge', promo: 'saas-notion-promo', base: 'saas-notion-base', strike: 'saas-notion-was' },
+    { badge: 'recard-saas-notion-badge', promo: 'recard-saas-notion-promo', base: 'recard-saas-notion-base', strike: 'recard-saas-notion-was' },
     { badge: 'recard-bundle-badge', promo: 'recard-bundle-promo', base: 'recard-bundle-base', strike: 'recard-bundle-strike', extra: 'recard-bundle-commercial' }
   ];
 

@@ -1073,8 +1073,8 @@ test('dom: the SaaS tab is reachable by hash and by short aliases', () => {
 });
 
 test('dom: the SaaS launch offers hide once their code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['saas-badge', 'rec-saas-badge', 'recard-saas-badge'] });
-  ['saas-badge', 'rec-saas-badge', 'recard-saas-badge'].forEach((id) => {
+  const expired = buildDom(null, { expireBadges: ['saas-badge', 'rec-saas-badge', 'recard-saas-badge', 'saas-notion-badge', 'rec-saas-notion-badge', 'recard-saas-notion-badge'] });
+  ['saas-badge', 'rec-saas-badge', 'recard-saas-badge', 'saas-notion-badge', 'rec-saas-notion-badge', 'recard-saas-notion-badge'].forEach((id) => {
     assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
   });
   assert.equal(expired.document.getElementById('saas-base').hidden, false, 'plain price stays');
@@ -1082,9 +1082,15 @@ test('dom: the SaaS launch offers hide once their code has expired', () => {
   assert.equal(expired.document.getElementById('saas-strike').hidden, true, 'struck price hidden');
   assert.equal(expired.document.getElementById('rec-saas-base').hidden, false, 'result card plain price stays');
   assert.equal(expired.document.getElementById('recard-saas-base').hidden, false, 'rec card plain price stays');
+  assert.equal(expired.document.getElementById('saas-notion-base').hidden, false, 'Notion CTA plain price stays');
+  assert.equal(expired.document.getElementById('saas-notion-promo').hidden, true, 'Notion CTA discount line hidden');
+  assert.equal(expired.document.getElementById('rec-saas-notion-base').hidden, false, 'Notion result card plain price stays');
+  assert.equal(expired.document.getElementById('recard-saas-notion-base').hidden, false, 'Notion rec card plain price stays');
   const live = buildDom();
   assert.equal(live.document.getElementById('saas-badge').hidden, false, 'the code runs until 24 December');
   assert.equal(live.document.getElementById('saas-base').hidden, true, 'plain price hidden while the code runs');
+  assert.equal(live.document.getElementById('saas-notion-badge').hidden, false, 'the Notion badge runs until 24 December');
+  assert.equal(live.document.getElementById('saas-notion-base').hidden, true, 'Notion plain price hidden while the code runs');
 });
 
 /* ---------- DOM: the debt payoff planner offers on the fund panel ---------- */
@@ -1142,7 +1148,8 @@ const KOFI = {
   p6: 'https://ko-fi.com/s/b771461e87',
   p7: 'https://ko-fi.com/s/f501ce0b88',
   e1: 'https://ko-fi.com/s/e7588d442d',
-  e2: 'https://ko-fi.com/s/ebbc797f4b'
+  e2: 'https://ko-fi.com/s/ebbc797f4b',
+  e3: 'https://ko-fi.com/s/0f82ccac7d'
 };
 
 function koFiAnchors() {
@@ -1191,7 +1198,7 @@ test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on 
 
 test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
   const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
-  assert.equal(badges.length, 31, '30 product badges plus the bundle');
+  assert.equal(badges.length, 34, '33 product badges plus the bundle');
   badges.forEach((badge) => {
     assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
     assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
@@ -1208,7 +1215,7 @@ test('page: the bundle card carries the 2027LAUNCH offer and commercial price to
 
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 10, 'ten calculator result cards');
+  assert.equal(resultCards.length, 11, 'eleven result cards: ten calculators plus the Notion SaaS OS');
   resultCards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</div>'));
     assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');
@@ -1274,6 +1281,29 @@ test('page: the SaaS financial model is linked on Gumroad, Payhip and Ko-fi at $
   assert.ok(panel.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'Ko-fi link inside the panel');
 });
 
+test('page: the Notion SaaS OS template is linked on Gumroad and Ko-fi at $19.90', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Notion SaaS OS');
+  assert.ok(HTML.indexOf(KOFI.e3) !== -1, 'Ko-fi Notion SaaS OS');
+  assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
+  assert.ok(HTML.indexOf('SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template') !== -1, 'product title');
+  assert.ok(HTML.indexOf('All-in-one SaaS OS (7 DBs · 21 Formulas)') !== -1, 'Notion card descriptor');
+  assert.ok(HTML.indexOf('Prefer Notion?') !== -1, 'Notion prompt');
+  assert.ok(HTML.indexOf('<s id="rec-saas-notion-was">$19.90</s> $15.92') !== -1, 'result card launch price');
+  assert.ok(HTML.indexOf('<s id="saas-notion-was">$19.90</s> $15.92') !== -1, 'CTA launch price');
+  assert.ok(HTML.indexOf('<s id="recard-saas-notion-was">$19.90</s> $15.92') !== -1, 'rec card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-notion-base" hidden>$19.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-notion-base" hidden>$19.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-saas-notion-base" hidden>$19.90</span>') !== -1, 'rec card plain price');
+  ['rec-saas-notion-badge', 'saas-notion-badge', 'recard-saas-notion-badge'].forEach((id) => {
+    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
+  });
+  const panel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
+  assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
+  assert.ok(panel.indexOf(KOFI.e3) !== -1, 'Ko-fi link inside the SaaS panel');
+  assert.ok(panel.indexOf('Prefer Notion?') !== -1, 'Prefer Notion prompt inside the SaaS panel');
+});
+
 test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $19.90', () => {
   const gumroad = 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner';
   assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad debt payoff planner');
@@ -1296,9 +1326,9 @@ test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $1
   assert.ok(panel.indexOf('https://ko-fi.com/s/ebbc797f4b') !== -1, 'Ko-fi link inside the panel');
 });
 
-test('page: all thirteen recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+test('page: all fourteen recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
   const cards = HTML.split('<article class="rec-card').slice(1);
-  assert.equal(cards.length, 13, 'thirteen recommended cards');
+  assert.equal(cards.length, 14, 'fourteen recommended cards');
   cards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</article>'));
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
@@ -1314,9 +1344,14 @@ test('page: all thirteen recommended cards carry a Ko-fi link and keep Gumroad a
   assert.ok(saasCard.indexOf('https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model') !== -1, 'SaaS card Gumroad link');
   assert.ok(saasCard.indexOf('https://payhip.com/b/M5WGw') !== -1, 'SaaS card Payhip link');
   assert.ok(saasCard.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'SaaS card Ko-fi link');
-  const bundleCard = cards[11];
+  const notionSaasCard = cards[11];
+  assert.ok(notionSaasCard.indexOf('SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template') !== -1, 'Notion SaaS rec card');
+  assert.ok(notionSaasCard.indexOf('https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway') !== -1, 'Notion SaaS card Gumroad link');
+  assert.ok(notionSaasCard.indexOf(KOFI.e3) !== -1, 'Notion SaaS card Ko-fi link');
+  assert.ok(notionSaasCard.indexOf('<s id="recard-saas-notion-was">$19.90</s> $15.92') !== -1, 'Notion SaaS card launch price');
+  const bundleCard = cards[12];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
-  const samplerCard = cards[12];
+  const samplerCard = cards[13];
   [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
   const estateCard = cards[8];
   assert.ok(estateCard.indexOf('2027 Estate Settlement &amp; Probate Workbook') !== -1, 'estate rec card');
