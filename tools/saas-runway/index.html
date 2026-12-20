@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SaaS MRR, Churn & Cash Runway Calculator | MasterKey</title>
+<meta name="description" content="Enter customers, ARPU, churn, margin, CAC and cash to see MRR movement, LTV:CAC, CAC payback, net monthly burn and the months of runway left.">
+<meta name="keywords" content="saas mrr calculator, runway calculator, saas cash runway, CAC payback, LTV CAC ratio, MRR churn, SaaS financial model, net burn">
+<meta name="author" content="MasterKey">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />
+<meta name="theme-color" content="#f5f1e6">
+
+<link rel="canonical" href="https://masterkeydigital.github.io/masterkey-tools/tools/saas-runway/">
+<link rel="alternate" hreflang="en" href="https://masterkeydigital.github.io/masterkey-tools/tools/saas-runway/">
+<link rel="alternate" hreflang="x-default" href="https://masterkeydigital.github.io/masterkey-tools/tools/saas-runway/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasterKey">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/tools/saas-runway/">
+<meta property="og:title" content="Small SaaS MRR &amp; Runway Calculator">
+<meta property="og:description" content="Enter customers, ARPU, churn, margin, CAC and cash to see MRR movement, LTV:CAC, CAC payback, net monthly burn and the months of runway left.">
+<meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Small SaaS MRR &amp; Runway Calculator — MasterKey free calculator.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Small SaaS MRR &amp; Runway Calculator">
+<meta name="twitter:description" content="Enter customers, ARPU, churn, margin, CAC and cash to see MRR movement, LTV:CAC, CAC payback, net monthly burn and the months of runway left.">
+<meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/assets/og-image.png">
+
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+
+<link rel="preload" href="../../assets/fonts/playfair-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Small SaaS MRR & Runway Calculator",
+  "url": "https://masterkeydigital.github.io/masterkey-tools/tools/saas-runway/",
+  "description": "Enter customers, ARPU, churn, margin, CAC and cash to see MRR movement, LTV:CAC, CAC payback, net monthly burn and the months of runway left.",
+  "applicationCategory": "FinanceApplication",
+  "applicationSubCategory": "Calculator",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "SaaS MRR, new and churned MRR and net MRR growth from customers, ARPU, new customers and monthly churn",
+    "LTV from ARPU, gross margin and churn, with LTV:CAC ratio and CAC payback months",
+    "Monthly net burn and cash runway months from operating costs, acquisition spend and gross profit",
+    "Runway verdict from Cash-flow positive to Critical against 18, 12 and 6 month thresholds"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "MasterKey",
+    "url": "https://hennak6.gumroad.com"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#tool">Skip to the calculator</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../../" aria-label="MasterKey, home">
+      <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+      <span class="brand-name">MasterKey</span>
+      <span class="brand-sub">Free tools</span>
+    </a>
+    <nav class="header-nav" aria-label="Page">
+      <a href="../../#calculators">All 9 tools</a>
+      <a class="nav-guides" href="../../#guides">Guides</a>
+      <a href="../../#recommended">Recommended</a>
+      <a href="https://hennak6.gumroad.com" target="_blank" rel="noopener">Gumroad</a>
+      <a class="nav-kr" href="../../kr/" hreflang="ko" lang="ko">KR Tools</a>
+    </nav>
+  </div>
+</header>
+
+<div class="launch-bar" id="launch-bar" data-expires="2026-12-24T00:00:00+09:00">
+  <div class="container launch-bar-in">
+    <p class="launch-bar-copy">
+      <span class="launch-bar-tag">2027 Launch</span>
+      <span><strong>20% off</strong> every paid MasterKey download on Gumroad with code</span>
+      <button class="launch-code" id="launch-copy" type="button" data-code="2027LAUNCH" aria-label="Copy discount code 2027LAUNCH">2027LAUNCH</button>
+      <span class="launch-bar-deadline">Ends Dec 23, 10:00 ET &middot; 12/24 00:00 KST</span>
+      <span class="visually-hidden" role="status" aria-live="polite" id="launch-copy-live"></span>
+    </p>
+    <a class="launch-bar-link" href="https://hennak6.gumroad.com" target="_blank" rel="noopener">Shop on Gumroad &rarr;</a>
+  </div>
+</div>
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <div class="container">
+    <ol>
+      <li><a href="../../">MasterKey</a></li>
+      <li><a href="../../#calculators">Free tools</a></li>
+      <li><span aria-current="page">SaaS MRR &amp; runway</span></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">SaaS MRR · Churn · Runway</p>
+        <h1>See what one month of growth does to <em>the bank</em>.</h1>
+        <p class="lede">Enter your customers, ARPU, new customers and churn, then add gross margin, CAC, monthly operating costs and the cash in the bank. The page returns MRR movement, LTV, LTV:CAC, CAC payback, net monthly burn and how many months of runway are left.</p>
+      </div>
+      <div class="hero-side">
+        <ol class="hero-steps">
+          <li><span class="n">01</span><span><strong>Start from the customers you have today</strong> and the ARPU you actually bill, not the list price.</span></li>
+          <li><span class="n">02</span><span><strong>Put churn in every month.</strong> 4% monthly churn is roughly 39% of customers gone in a year; check it against your own cancellations.</span></li>
+          <li><span class="n">03</span><span><strong>Read the runway before the growth rate.</strong> LTV:CAC above 3× and payback under 12 months are healthy; a runway under 6 months is the emergency.</span></li>
+        </ol>
+        <p class="privacy-note">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" aria-hidden="true"><path d="M6.5 1 11 2.6v4.1c0 2.9-1.9 5.3-4.5 6.3-2.6-1-4.5-3.4-4.5-6.3V2.6L6.5 1Z" stroke="#5f7259" stroke-width="1.1"/></svg>
+          <span>Nothing is sent anywhere: no account, no cookie, no tracking script. Close the tab and it is gone.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="tool">
+    <div class="container">
+      <section class="panel panel-standalone" id="panel-saas" aria-label="Small SaaS MRR &amp; Runway Calculator">
+        <div class="panel-head">
+          <h2>Small SaaS MRR &amp; Runway Calculator</h2>
+          <p class="panel-sub">See what one month of growth does to the bank. Enter your customers, ARPU, new customers and churn, then add gross margin, CAC, monthly operating costs and the cash in the bank. The page returns MRR movement, LTV:CAC, CAC payback, net burn and how many months of runway are left.</p>
+        </div>
+
+        <div class="workbench">
+          <div>
+            <noscript><p class="empty">This calculator needs JavaScript. The formulas are written out further down the page if you would rather do the maths yourself.</p></noscript>
+
+            <div class="block">
+              <h3 class="block-title">Customers &amp; revenue</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="saas-customers">Active customers <span class="unit">today</span></label>
+                  <div class="input-wrap">
+                    <input id="saas-customers" type="number" min="0" max="10000000" step="1" inputmode="decimal" value="140">
+                  </div>
+                  <span class="hint">Paying accounts at the start of the month.</span>
+                </div>
+                <div class="field">
+                  <label for="saas-arpu">ARPU <span class="unit">per month</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="saas-arpu" type="number" min="0" max="10000000" step="1" inputmode="decimal" value="39">
+                  </div>
+                  <span class="hint">Average revenue per customer each month. Use what you actually bill, not the list price.</span>
+                </div>
+                <div class="field">
+                  <label for="saas-new">New customers <span class="unit">per month</span></label>
+                  <div class="input-wrap">
+                    <input id="saas-new" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="30">
+                  </div>
+                  <span class="hint">New logos you add in one month.</span>
+                </div>
+                <div class="field">
+                  <label for="saas-churn">Monthly churn <span class="unit">of customers</span></label>
+                  <div class="input-wrap">
+                    <input id="saas-churn" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="4">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">Share of active customers who cancel each month. 4% a month is about 39% a year.</span>
+                </div>
+                <div class="field" style="justify-content:flex-end">
+                  <button class="btn btn-quiet" type="button" id="saas-reset">Reset to the example</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="block">
+              <h3 class="block-title">Unit economics &amp; cash</h3>
+              <div class="fields">
+                <div class="field">
+                  <label for="saas-margin">Gross margin <span class="unit">after hosting and support</span></label>
+                  <div class="input-wrap">
+                    <input id="saas-margin" type="number" min="0" max="100" step="1" inputmode="decimal" value="82">
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="hint">Share of MRR left after cost of goods sold. The rest pays for growth and operating costs.</span>
+                </div>
+                <div class="field">
+                  <label for="saas-cac">CAC <span class="unit">to win one customer</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="saas-cac" type="number" min="0" max="100000000" step="5" inputmode="decimal" value="150">
+                  </div>
+                  <span class="hint">Sales and marketing spend divided by the new customers it brought.</span>
+                </div>
+                <div class="field">
+                  <label for="saas-opex">Monthly operating costs <span class="unit">team, tools, rent</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="saas-opex" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="9500">
+                  </div>
+                  <span class="hint">Fixed costs that run every month whether or not a customer signs: payroll, software, rent.</span>
+                </div>
+                <div class="field">
+                  <label for="saas-cash">Cash in the bank <span class="unit">today</span></label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input class="has-prefix" id="saas-cash" type="number" min="0" max="10000000000" step="1000" inputmode="decimal" value="150000">
+                  </div>
+                  <span class="hint">Unrestricted cash available to cover the monthly burn.</span>
+                </div>
+              </div>
+              <p class="warning" id="saas-warning" hidden></p>
+            </div>
+          </div>
+
+          <aside aria-label="SaaS MRR and runway results">
+            <div class="result">
+              <p class="result-label" id="saas-headline-label">Cash runway</p>
+              <p class="result-big" id="saas-headline">15.8 months</p>
+              <p class="result-sub" id="saas-headline-line">$9,523 net monthly burn · LTV:CAC 5.3× · net MRR growth 17.4%</p>
+
+              <ul class="stats" style="margin-top:16px">
+                <li>
+                  <span class="k">Starting MRR<span class="note" id="saas-mrr-note">140 customers × $39 ARPU</span></span>
+                  <span class="v" id="saas-mrr">$5,460</span>
+                </li>
+                <li>
+                  <span class="k">New MRR<span class="note" id="saas-new-mrr-note">30 new customers × $39 ARPU</span></span>
+                  <span class="v" id="saas-new-mrr">$1,170</span>
+                </li>
+                <li>
+                  <span class="k">Churned MRR<span class="note" id="saas-churned-mrr-note">4.0% of $5,460 MRR</span></span>
+                  <span class="v" id="saas-churned-mrr">$218</span>
+                </li>
+                <li class="row-strong">
+                  <span class="k">Net new MRR<span class="note" id="saas-net-new-note">New $1,170 − churned $218</span></span>
+                  <span class="v" id="saas-net-new">$952</span>
+                </li>
+                <li>
+                  <span class="k">Net MRR growth<span class="note" id="saas-growth-note">Net new MRR ÷ $5,460 starting MRR</span></span>
+                  <span class="v" id="saas-growth">17.4%</span>
+                </li>
+                <li>
+                  <span class="k">Customers next month<span class="note" id="saas-customers-next-note">140 less 4.0% churn + 30 new</span></span>
+                  <span class="v" id="saas-customers-next">164.4</span>
+                </li>
+                <li>
+                  <span class="k">LTV<span class="note" id="saas-ltv-note">$39 ARPU × 82% margin ÷ 4.0% churn</span></span>
+                  <span class="v" id="saas-ltv">$800</span>
+                </li>
+                <li>
+                  <span class="k">LTV:CAC<span class="note" id="saas-ltv-cac-note">$800 LTV ÷ $150 CAC · healthy from 3.0×</span></span>
+                  <span class="v" id="saas-ltv-cac">5.3×</span>
+                </li>
+                <li>
+                  <span class="k">CAC payback<span class="note" id="saas-payback-note">$150 CAC ÷ $31.98 gross profit a month</span></span>
+                  <span class="v" id="saas-payback">4.7 mo</span>
+                </li>
+                <li>
+                  <span class="k">Monthly gross profit<span class="note" id="saas-gross-profit-note">MRR $5,460 × 82% margin</span></span>
+                  <span class="v" id="saas-gross-profit">$4,477</span>
+                </li>
+                <li>
+                  <span class="k">Net monthly burn<span class="note" id="saas-burn-note">Opex $9,500 + new CAC $4,500 − gross profit $4,477</span></span>
+                  <span class="v" id="saas-burn">$9,523</span>
+                </li>
+                <li class="row-strong">
+                  <span class="k">Cash runway<span class="note" id="saas-runway-note">$150,000 cash ÷ $9,523 net burn</span></span>
+                  <span class="v" id="saas-runway">15.8 months</span>
+                </li>
+                <li>
+                  <span class="k">Runway verdict<span class="note" id="saas-verdict-note">Strong ≥ 18 mo · Watch ≥ 12 · Tight ≥ 6 · Critical &lt; 6</span></span>
+                  <span class="v" id="saas-verdict">Watch</span>
+                </li>
+              </ul>
+
+              <div class="result-rec">
+                <p class="result-rec-kicker">Recommended next step</p>
+                <a class="result-rec-title" href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH" target="_blank" rel="noopener">2027 Small SaaS, Digital Product &amp; Subscription MRR, Churn, Cohort &amp; Runway Financial Model</a>
+                <p class="result-rec-note">Twelve linked sheets for a bootstrapped SaaS or subscription product: a signed MRR event ledger, a 24-month MRR bridge, churn and NRR, 14-cohort retention, LTV:CAC and payback, a P&amp;L with cash runway, and Base / Upside / Downside scenarios.</p>
+                <p class="offer-line">
+                  <span class="offer-now" id="rec-saas-promo"><s id="rec-saas-was">$24.90</s> $19.92 <span class="offer-with">with code</span></span>
+                  <span class="offer-base" id="rec-saas-base" hidden>$24.90</span>
+                  <span class="badge badge-light" id="rec-saas-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code&nbsp;2027LAUNCH · ends&nbsp;Dec&nbsp;23</span>
+                </p>
+                <a class="btn" href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH" target="_blank" rel="noopener">Get the SaaS financial model</a>
+                <p class="also-payhip">Also on Payhip: <a href="https://payhip.com/b/M5WGw" target="_blank" rel="noopener">$24.90 → $19.92</a> with code 2027LAUNCH · PayPal or card</p>
+                <p class="also-kofi"><a href="https://ko-fi.com/s/24fa79daf9" target="_blank" rel="noopener">Buy on Ko-fi</a> · $24.90 · PayPal or card</p>
+              </div>
+
+              <div class="result-rec">
+                <p class="result-rec-kicker">Prefer Notion?</p>
+                <a class="result-rec-title" href="https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway?code=2027LAUNCH" target="_blank" rel="noopener">SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template</a>
+                <p class="result-rec-note">All-in-one SaaS OS (7 DBs · 21 Formulas): 81 sample rows. A live Customers CRM, signed MRR event ledger, monthly KPI log, churn reasons, growth experiments, 2027 scenarios and an investor update — the same drivers and headline numbers as the 2027 SaaS financial model, inside Notion.</p>
+                <p class="offer-line">
+                  <span class="offer-now" id="rec-saas-notion-promo"><s id="rec-saas-notion-was">$19.90</s> $15.92 <span class="offer-with">with code</span></span>
+                  <span class="offer-base" id="rec-saas-notion-base" hidden>$19.90</span>
+                  <span class="badge badge-light" id="rec-saas-notion-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code&nbsp;2027LAUNCH · ends&nbsp;Dec&nbsp;23</span>
+                </p>
+                <a class="btn" href="https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway?code=2027LAUNCH" target="_blank" rel="noopener">Get the Notion SaaS OS</a>
+                <p class="also-payhip">Also on Payhip: <a href="https://payhip.com/b/f4T3k" target="_blank" rel="noopener">$19.90 → $15.92</a> with code 2027LAUNCH · PayPal or card</p>
+                <p class="also-kofi"><a href="https://ko-fi.com/s/0f82ccac7d" target="_blank" rel="noopener">Buy on Ko-fi</a> · $19.90 · PayPal or card</p>
+              </div>
+
+              <p class="visually-hidden" role="status" aria-live="polite" id="saas-live"></p>
+            </div>
+
+            <a class="lead-magnet" href="https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet" data-lead-url="en" target="_blank" rel="noopener">
+              <span class="lead-magnet-kicker">Free &middot; one page</span>
+              <span class="lead-magnet-title">The 2027 Freelancer &amp; Seller Profit Cheat Sheet</span>
+              <span class="lead-magnet-note">Five profit leaks to check and the break-even ROAS formula, on one printable page. $0, no signup.</span>
+              <span class="lead-magnet-go">Get the cheat sheet</span>
+            </a>
+            <p class="lead-kofi">Also free on the <a href="https://ko-fi.com/s/528a2be54e" target="_blank" rel="noopener">Ko-fi Shop · get the cheat sheet</a></p>
+          </aside>
+        </div>
+
+        <div class="cta">
+          <div>
+            <p class="eyebrow">The next step</p>
+            <h3>One month is a snapshot. Twenty-four months are a plan.</h3>
+            <p>This calculator runs one month. The 2027 SaaS MRR, Churn, Cohort &amp; Runway Financial Model keeps 24 months in one connected file: a signed MRR event ledger, an MRR bridge with NRR and gross revenue churn, 14-cohort retention, unit economics with LTV:CAC and payback, a P&amp;L with cash runway, and Base, Upside and Downside scenarios — plus 162 sample accounts and seven integrity checks.</p>
+            <p class="cta-meta">
+              <span class="cta-price">
+                <span class="offer-now" id="saas-promo"><s id="saas-strike">$24.90</s> $19.92 <span class="offer-with">with code</span></span>
+                <span class="offer-base" id="saas-base" hidden>$24.90</span>
+              </span>
+              <span class="badge" id="saas-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code&nbsp;2027LAUNCH · ends&nbsp;Dec&nbsp;23</span>
+              <span>12 sheets · Excel, Google Sheets, LibreOffice</span>
+              <span>Instant download</span>
+            </p>
+            <p class="cta-links">
+              <a href="https://hennak6.gumroad.com/l/2027-contractor-job-costing-workbook?code=2027LAUNCH" target="_blank" rel="noopener">Contractor Job Costing Workbook</a>
+              <a href="https://hennak6.gumroad.com/l/2027-seller-profit-fee-ledger?code=2027LAUNCH" target="_blank" rel="noopener">Seller Profit, Fee &amp; Pricing Ledger</a>
+              <a href="https://hennak6.gumroad.com/l/2027-freelancer-business-ledger?code=2027LAUNCH" target="_blank" rel="noopener">Freelancer &amp; Solo Business Ledger</a>
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH" target="_blank" rel="noopener">Get the SaaS financial model</a>
+            <p class="also-payhip">Also on Payhip: <a href="https://payhip.com/b/M5WGw" target="_blank" rel="noopener">$24.90 → $19.92</a> with code 2027LAUNCH · PayPal or card</p>
+            <p class="also-kofi"><a href="https://ko-fi.com/s/24fa79daf9" target="_blank" rel="noopener">Buy on Ko-fi</a> · $24.90 · PayPal or card</p>
+            <p class="also-kofi">Prefer Notion? <a href="https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway?code=2027LAUNCH" target="_blank" rel="noopener">SaaS OS · Notion</a> · <span class="offer-now" id="saas-notion-promo"><s id="saas-notion-was">$19.90</s> $15.92 <span class="offer-with">with code</span></span><span class="offer-base" id="saas-notion-base" hidden>$19.90</span> <span class="badge" id="saas-notion-badge" data-expires="2026-12-24T00:00:00+09:00">20% off · code&nbsp;2027LAUNCH · ends&nbsp;Dec&nbsp;23</span></p>
+            <p class="also-payhip">Also on Payhip: <a href="https://payhip.com/b/f4T3k" target="_blank" rel="noopener">SaaS OS Notion template</a> · $19.90 → $15.92 with code 2027LAUNCH</p>
+            <p class="also-kofi"><a href="https://ko-fi.com/s/0f82ccac7d" target="_blank" rel="noopener">Notion SaaS OS on Ko-fi</a> · $19.90 · PayPal or card</p>
+            <p class="cta-fine">Digital download, all sales final</p>
+          </div>
+        </div>
+      
+      </section>
+    </div>
+  </section>
+
+  <section class="calc-index" id="calculators" aria-labelledby="calc-index-title">
+    <div class="container">
+      <div class="calc-index-head">
+        <h2 id="calc-index-title">All nine free calculators — dedicated pages</h2>
+        <a href="../../">All nine on one screen</a>
+      </div>
+      <div class="calc-index-grid">
+        <a class="calc-card" href="../subscriptions/">
+          <span class="n">01</span>
+          <strong>Subscriptions</strong>
+          <span class="desc">Tick what you pay for and see the yearly bill, the five biggest leaks and what cutting 20% saves.</span>
+          <span class="go">Subscription leak calculator →</span>
+        </a>
+        <a class="calc-card" href="../freelance-rate/">
+          <span class="n">02</span>
+          <strong>Freelance rate</strong>
+          <span class="desc">Start from the take-home pay you need and get the hourly floor, revenue target and monthly tax to set aside.</span>
+          <span class="go">Freelance rate calculator →</span>
+        </a>
+        <a class="calc-card" href="../emergency-fund/">
+          <span class="n">03</span>
+          <strong>Emergency fund &amp; debt</strong>
+          <span class="desc">Size the safety net in months of essentials, see the month it fills, and what clearing high-interest debt first saves.</span>
+          <span class="go">Emergency fund calculator →</span>
+        </a>
+        <a class="calc-card" href="../seller-margin/">
+          <span class="n">04</span>
+          <strong>Seller margin</strong>
+          <span class="desc">Etsy, Gumroad, Payhip, Shopify or custom fees — fees, payout, net profit and the list price for a target margin.</span>
+          <span class="go">Seller margin calculator →</span>
+        </a>
+        <a class="calc-card" href="../svg-colorizer/">
+          <span class="n">05</span>
+          <strong>SVG icon colorizer</strong>
+          <span class="desc">Recolour 24 sample icons, set stroke width and size, then copy the SVG code or download the .svg.</span>
+          <span class="go">SVG icon colorizer →</span>
+        </a>
+        <a class="calc-card" href="../airbnb-profit/">
+          <span class="n">06</span>
+          <strong>Rental profit</strong>
+          <span class="desc">Nightly rate, occupancy and running costs to net profit — and the occupancy you need just to break even.</span>
+          <span class="go">Rental profit calculator →</span>
+        </a>
+        <a class="calc-card" href="../estate-distribution/">
+          <span class="n">07</span>
+          <strong>Estate split</strong>
+          <span class="desc">Probate assets, debts, admin costs and prior advances in; the distributable residue and each heir's share out.</span>
+          <span class="go">Estate distribution estimator →</span>
+        </a>
+        <a class="calc-card" href="../contractor-bid/">
+          <span class="n">08</span>
+          <strong>Contractor bid</strong>
+          <span class="desc">Hours, burdened labor, materials, subs, contingency and overhead in; total cost, recommended bid and a margin verdict out.</span>
+          <span class="go">Contractor bid calculator →</span>
+        </a>
+        <a class="calc-card" href="../saas-runway/" aria-current="page">
+          <span class="n">09</span>
+          <strong>SaaS MRR &amp; runway</strong>
+          <span class="desc">Customers, ARPU, churn and cash in; MRR movement, LTV:CAC, CAC payback, net burn and runway out.</span>
+          <span class="go">SaaS runway calculator →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../../" style="margin-bottom:14px">
+          <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+          <span class="brand-name">MasterKey</span>
+        </a>
+        <p class="footer-note">Small spreadsheets and plain calculators for money that is easy to lose track of. Built in Seoul, sold through Gumroad, Payhip and Ko-fi.</p>
+
+        <a class="lead-magnet lead-magnet-footer" href="https://hennak6.gumroad.com/l/free-freelancer-seller-profit-cheat-sheet" data-lead-url="en" target="_blank" rel="noopener">
+          <span class="lead-magnet-kicker">Free &middot; one page</span>
+          <span class="lead-magnet-title">The 2027 Freelancer &amp; Seller Profit Cheat Sheet</span>
+          <span class="lead-magnet-note">Five profit leaks and the break-even ROAS formula on one printable page.</span>
+          <span class="lead-magnet-go">Get the cheat sheet</span>
+        </a>
+        <p class="lead-kofi">Also free on the <a href="https://ko-fi.com/s/528a2be54e" target="_blank" rel="noopener">Ko-fi Shop · get the cheat sheet</a></p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="https://hennak6.gumroad.com" target="_blank" rel="noopener">All products on Gumroad</a></li>
+        <li><a href="https://payhip.com/Masterkeydegital" target="_blank" rel="noopener">All products on Payhip</a></li>
+        <li><a href="https://ko-fi.com/masterkeydigital/shop" target="_blank" rel="noopener">All products on Ko-fi Shop</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-subscription-fixed-cost-tracker?code=2027LAUNCH" target="_blank" rel="noopener">2027 Subscription &amp; Fixed Cost Tracker</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-freelancer-business-ledger?code=2027LAUNCH" target="_blank" rel="noopener">2027 Freelancer &amp; Solo Business Ledger</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-minimalist-weekly-habit-planner?code=2027LAUNCH" target="_blank" rel="noopener">2027 Minimalist Weekly &amp; Habit Planner</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/minimalist-notion-cover-icon-pack?code=2027LAUNCH" target="_blank" rel="noopener">Minimalist Notion Cover &amp; Icon Pack</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-seller-profit-fee-ledger?code=2027LAUNCH" target="_blank" rel="noopener">2027 Seller Profit, Fee &amp; Pricing Ledger</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-airbnb-str-profit-ledger?code=2027LAUNCH" target="_blank" rel="noopener">2027 Airbnb &amp; Short-Term Rental Profit Ledger</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-estate-settlement-probate-workbook?code=2027LAUNCH" target="_blank" rel="noopener">2027 Estate Settlement &amp; Probate Workbook</a></li>
+        <li><a href="https://payhip.com/b/vpZRE" target="_blank" rel="noopener">Estate workbook on Payhip</a></li>
+        <li><a href="https://ko-fi.com/s/75d77b980f" target="_blank" rel="noopener">Estate workbook on Ko-fi</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-contractor-job-costing-workbook?code=2027LAUNCH" target="_blank" rel="noopener">2027 Contractor Job Costing &amp; Progress Billing Workbook</a></li>
+        <li><a href="https://payhip.com/b/DmQLf" target="_blank" rel="noopener">Contractor workbook on Payhip</a></li>
+        <li><a href="https://ko-fi.com/s/e7588d442d" target="_blank" rel="noopener">Contractor workbook on Ko-fi</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH" target="_blank" rel="noopener">2027 Small SaaS, Digital Product &amp; Subscription MRR, Churn, Cohort &amp; Runway Financial Model</a></li>
+        <li><a href="https://payhip.com/b/M5WGw" target="_blank" rel="noopener">SaaS financial model on Payhip</a></li>
+        <li><a href="https://ko-fi.com/s/24fa79daf9" target="_blank" rel="noopener">SaaS financial model on Ko-fi</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway?code=2027LAUNCH" target="_blank" rel="noopener">SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/clientflow-os-freelancer-agency?code=2027LAUNCH" target="_blank" rel="noopener">ClientFlow OS — Freelancer &amp; Agency Client Portal &amp; Invoices (2027) · Notion Template</a></li>
+        <li><a href="https://ko-fi.com/s/0f82ccac7d" target="_blank" rel="noopener">SaaS OS Notion template on Ko-fi</a></li>
+        <li><a href="https://payhip.com/b/f4T3k" target="_blank" rel="noopener">SaaS OS Notion template on Payhip</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner?code=2027LAUNCH" target="_blank" rel="noopener">2027 Debt Snowball, Avalanche &amp; Credit Utilization Payoff Planner</a></li>
+        <li><a href="https://payhip.com/b/73r9p" target="_blank" rel="noopener">Debt payoff planner on Payhip</a></li>
+        <li><a href="https://ko-fi.com/s/ebbc797f4b" target="_blank" rel="noopener">Debt payoff planner on Ko-fi</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/2027-masterkey-business-bundle?code=2027LAUNCH" target="_blank" rel="noopener">2027 Complete Business &amp; Finance Bundle (4-in-1)</a></li>
+        <li><a href="https://payhip.com/b/GXZtz" target="_blank" rel="noopener">Bundle on Payhip</a></li>
+        <li><a href="https://ko-fi.com/s/07695e860c" target="_blank" rel="noopener">Bundle on Ko-fi</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/300-minimalist-svg-icons-tokens?code=2027LAUNCH" target="_blank" rel="noopener">300 Minimalist Vector SVG Icons + 24 UI Colour Themes</a></li>
+        <li><a href="https://hennak6.gumroad.com/l/free-4k-wallpaper-sampler" target="_blank" rel="noopener">Free 4K Minimalist Wallpaper Sampler</a></li>
+        <li><a href="https://ko-fi.com/s/f501ce0b88" target="_blank" rel="noopener">Free 4K Wallpaper Sampler on Ko-fi</a></li>
+      </ul>
+    </div>
+    <p class="legal">Estimated figures for planning only, not financial, tax or legal advice. Prices are the list prices shown on Gumroad, Payhip and Ko-fi at the time of writing. MasterKey is an independent seller; Gumroad, Payhip and Ko-fi handle checkout and delivery. © 2026 MasterKey. Last updated 20 December 2026.</p>
+  </div>
+</footer>
+
+<script src="../../assets/app.js?v=20261220c" defer></script>
+</body>
+</html>
