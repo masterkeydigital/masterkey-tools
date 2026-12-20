@@ -11,15 +11,15 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 
 | # | Tool | What it answers | Open |
 |---|------|-----------------|------|
-| 01 | **2027 Subscription Leak Calculator** | Tick what you pay for (streaming, apps, cloud, memberships) and see the yearly cost of a monthly leak. | [?tool=subscriptions](https://masterkeydigital.github.io/masterkey-tools/?tool=subscriptions) |
-| 02 | **Freelance Hourly Rate & Tax Reserve Calculator** | Start from the take-home pay you want and work back to the hourly rate and the tax you should set aside. | [?tool=freelance-rate](https://masterkeydigital.github.io/masterkey-tools/?tool=freelance-rate) |
-| 03 | **2027 Emergency Fund & Debt Payoff Calculator** | Size the safety net you need, how many months it takes to fill, and what paying high-interest debt first saves. | [?tool=emergency-fund](https://masterkeydigital.github.io/masterkey-tools/?tool=emergency-fund) |
-| 04 | **Seller Margin & Fee Reverse Calculator** | Marketplace fees, ad spend and discounts out; what each sale really leaves — or the list price for a target margin. | [?tool=seller-margin](https://masterkeydigital.github.io/masterkey-tools/?tool=seller-margin) |
-| 05 | **Free SVG Icon Colorizer & Previewer** | Recolour 24 sample icons (300-icon set), change stroke width and size, copy SVG code or download `.svg`. | [?tool=svg-colorizer](https://masterkeydigital.github.io/masterkey-tools/?tool=svg-colorizer) |
-| 06 | **Airbnb & Short-Term Rental Profit Calculator** | Nightly rate, occupancy and running costs to net profit — and the occupancy you need just to break even. | [?tool=airbnb-profit](https://masterkeydigital.github.io/masterkey-tools/?tool=airbnb-profit) |
-| 07 | **Estate & Probate Distribution Estimator** | Probate assets, debts, admin costs and prior advances in; distributable residue and each heir's share out. | [?tool=estate-distribution](https://masterkeydigital.github.io/masterkey-tools/?tool=estate-distribution) |
-| 08 | **Contractor Bid & Job Margin Calculator** | Estimated hours, burdened labor, materials, subs, other costs, contingency and overhead in; total cost, recommended bid and a Strong / On target / Below target / Loss verdict out. | [?tool=contractor-bid](https://masterkeydigital.github.io/masterkey-tools/?tool=contractor-bid) |
-| 09 | **Small SaaS MRR & Runway Calculator** | Customers, ARPU, new customers and churn in; MRR movement, net MRR growth, LTV, LTV:CAC, CAC payback, net monthly burn and cash runway out, with a Cash-flow positive / Strong / Watch / Tight / Critical verdict. | [?tool=saas-runway](https://masterkeydigital.github.io/masterkey-tools/?tool=saas-runway) |
+| 01 | **2027 Subscription Leak Calculator** | Tick what you pay for (streaming, apps, cloud, memberships) and see the yearly cost of a monthly leak. | [/tools/subscriptions/](https://masterkeydigital.github.io/masterkey-tools/tools/subscriptions/) |
+| 02 | **Freelance Hourly Rate & Tax Reserve Calculator** | Start from the take-home pay you want and work back to the hourly rate and the tax you should set aside. | [/tools/freelance-rate/](https://masterkeydigital.github.io/masterkey-tools/tools/freelance-rate/) |
+| 03 | **2027 Emergency Fund & Debt Payoff Calculator** | Size the safety net you need, how many months it takes to fill, and what paying high-interest debt first saves. | [/tools/emergency-fund/](https://masterkeydigital.github.io/masterkey-tools/tools/emergency-fund/) |
+| 04 | **Seller Margin & Fee Reverse Calculator** | Marketplace fees, ad spend and discounts out; what each sale really leaves — or the list price for a target margin. | [/tools/seller-margin/](https://masterkeydigital.github.io/masterkey-tools/tools/seller-margin/) |
+| 05 | **Free SVG Icon Colorizer & Previewer** | Recolour 24 sample icons (300-icon set), change stroke width and size, copy SVG code or download `.svg`. | [/tools/svg-colorizer/](https://masterkeydigital.github.io/masterkey-tools/tools/svg-colorizer/) |
+| 06 | **Airbnb & Short-Term Rental Profit Calculator** | Nightly rate, occupancy and running costs to net profit — and the occupancy you need just to break even. | [/tools/airbnb-profit/](https://masterkeydigital.github.io/masterkey-tools/tools/airbnb-profit/) |
+| 07 | **Estate & Probate Distribution Estimator** | Probate assets, debts, admin costs and prior advances in; distributable residue and each heir's share out. | [/tools/estate-distribution/](https://masterkeydigital.github.io/masterkey-tools/tools/estate-distribution/) |
+| 08 | **Contractor Bid & Job Margin Calculator** | Estimated hours, burdened labor, materials, subs, other costs, contingency and overhead in; total cost, recommended bid and a Strong / On target / Below target / Loss verdict out. | [/tools/contractor-bid/](https://masterkeydigital.github.io/masterkey-tools/tools/contractor-bid/) |
+| 09 | **Small SaaS MRR & Runway Calculator** | Customers, ARPU, new customers and churn in; MRR movement, net MRR growth, LTV, LTV:CAC, CAC payback, net monthly burn and cash runway out, with a Cash-flow positive / Strong / Watch / Tight / Critical verdict. | [/tools/saas-runway/](https://masterkeydigital.github.io/masterkey-tools/tools/saas-runway/) |
 
 ## 한국어 계산기 (Korean)
 
@@ -45,6 +45,7 @@ The nine tools stay free. For the twelve-month version, the site links MasterKey
 ## Notes
 
 - Static site: plain HTML, CSS and JavaScript, published with GitHub Pages.
-- Deep links like `?tool=contractor-bid` (or `#contractor-bid`) open a specific calculator directly.
+- Each English calculator has its own page at `/tools/<slug>/` (built by `build/make_tool_pages.py` from the hub panels), with its own title, canonical and JSON-LD; the hub at `/` keeps all nine in tabs.
+- Deep links like `?tool=contractor-bid` (or `#contractor-bid`) still open a specific calculator on the hub; a `?tool=` view points its canonical at that calculator's `/tools/<slug>/` page.
 - Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/`, `/kr/beauty/` and `/kr/cafe/`.
 - This repository holds the site source. It is not affiliated with any bank, marketplace or tax authority; calculators are for estimates, not financial or legal advice.
