@@ -1281,11 +1281,14 @@ test('page: the SaaS financial model is linked on Gumroad, Payhip and Ko-fi at $
   assert.ok(panel.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'Ko-fi link inside the panel');
 });
 
-test('page: the Notion SaaS OS template is linked on Gumroad and Ko-fi at $19.90', () => {
+test('page: the Notion SaaS OS template is linked on Gumroad, Payhip and Ko-fi at $19.90', () => {
   const gumroad = 'https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway';
+  const payhip = 'https://payhip.com/b/f4T3k';
   assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Notion SaaS OS');
+  assert.ok(HTML.indexOf(payhip) !== -1, 'Payhip Notion SaaS OS');
   assert.ok(HTML.indexOf(KOFI.e3) !== -1, 'Ko-fi Notion SaaS OS');
   assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
+  assert.ok((HTML.match(new RegExp(payhip.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 4, 'Payhip link in result card, CTA, rec card, footer');
   assert.ok(HTML.indexOf('SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template') !== -1, 'product title');
   assert.ok(HTML.indexOf('All-in-one SaaS OS (7 DBs · 21 Formulas)') !== -1, 'Notion card descriptor');
   assert.ok(HTML.indexOf('Prefer Notion?') !== -1, 'Notion prompt');
@@ -1300,6 +1303,7 @@ test('page: the Notion SaaS OS template is linked on Gumroad and Ko-fi at $19.90
   });
   const panel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
   assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
+  assert.ok(panel.indexOf(payhip) !== -1, 'Payhip link inside the SaaS panel');
   assert.ok(panel.indexOf(KOFI.e3) !== -1, 'Ko-fi link inside the SaaS panel');
   assert.ok(panel.indexOf('Prefer Notion?') !== -1, 'Prefer Notion prompt inside the SaaS panel');
 });
@@ -1347,6 +1351,7 @@ test('page: all fourteen recommended cards carry a Ko-fi link and keep Gumroad a
   const notionSaasCard = cards[11];
   assert.ok(notionSaasCard.indexOf('SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template') !== -1, 'Notion SaaS rec card');
   assert.ok(notionSaasCard.indexOf('https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway') !== -1, 'Notion SaaS card Gumroad link');
+  assert.ok(notionSaasCard.indexOf('https://payhip.com/b/f4T3k') !== -1, 'Notion SaaS card Payhip link');
   assert.ok(notionSaasCard.indexOf(KOFI.e3) !== -1, 'Notion SaaS card Ko-fi link');
   assert.ok(notionSaasCard.indexOf('<s id="recard-saas-notion-was">$19.90</s> $15.92') !== -1, 'Notion SaaS card launch price');
   const bundleCard = cards[12];

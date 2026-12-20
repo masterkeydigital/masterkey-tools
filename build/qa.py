@@ -390,9 +390,10 @@ def main():
         if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
             errors.append(f"SaaS offer badge missing expiry: {badge}")
 
-    # the Notion SaaS OS template is linked on Gumroad and Ko-fi at $19.90
+    # the Notion SaaS OS template is linked on Gumroad, Payhip and Ko-fi at $19.90
     for url in (
         "https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway",
+        "https://payhip.com/b/f4T3k",
         "https://ko-fi.com/s/0f82ccac7d",
     ):
         if url not in raw:
