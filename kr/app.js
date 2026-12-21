@@ -810,7 +810,7 @@
       kicker: '내 숫자 · 다음 단계',
       title: title,
       line: '방금 계산된 ' + saveLine + ' 절감 — ' + (result.topName ? '가장 큰 항목은 ' + result.topName + '(' + won(result.topAmount) + ')' : '항목별 절감액') + ', 3년 운용 시 약 ' + manwon1(result.threeYearGrown) + '입니다.',
-      note: KMONG_FIXED.name + '(' + KMONG_FIXED.price + ', 엑셀 5시트 + PDF 가이드 10p)의 고정비 다이어트 시트는 통신비·구독·보험·대출이자·공과금을 정리하면 항목별 연간 누적액과 절감 후 금액이 자동으로 계산됩니다. 월 1회 10분 결산 루틴으로 1년 내내 지키게 해 줍니다.',
+      note: '엑셀 5시트 + PDF 가이드 10p. 고정비 다이어트 시트는 통신비·구독·보험·대출이자·공과금을 정리하면 항목별 연간 누적액과 절감 후 금액이 자동으로 계산됩니다. 월 1회 10분 결산 루틴으로 1년 내내 지키게 해 줍니다.',
       ctaLabel: '크몽에서 고정비 절약 가계부 받기 · ' + KMONG_FIXED.price,
       product: KMONG_FIXED.name,
       url: KMONG_FIXED.url

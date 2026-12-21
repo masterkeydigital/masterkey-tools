@@ -1964,6 +1964,45 @@ button {
   .print-report a::after {
     content: none !important;
   }
+
+  .print-report-doc {
+    padding: 6px 0;
+  }
+
+  .print-report-doc h1 {
+    font-size: 21px;
+  }
+
+  .print-report-sub {
+    margin-bottom: 12px;
+  }
+
+  .print-report-doc h2 {
+    margin: 12px 0 5px;
+  }
+
+  .print-report-doc table {
+    font-size: 11px;
+  }
+
+  .print-report-doc th,
+  .print-report-doc td {
+    padding: 4px 6px;
+  }
+
+  .print-report-next {
+    margin-top: 12px;
+    padding: 9px 12px;
+  }
+
+  .print-report-next p {
+    font-size: 11.5px;
+    margin-bottom: 4px;
+  }
+
+  .print-report-foot {
+    margin-top: 12px;
+  }
 }
 
 @media print {
