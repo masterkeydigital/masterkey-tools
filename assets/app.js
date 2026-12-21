@@ -2987,6 +2987,8 @@
     { badge: 'rec-apify2-badge', promo: 'rec-apify2-promo', base: 'rec-apify2-base', strike: 'rec-apify2-was' },
     { badge: 'rec-saas-apify1-badge', promo: 'rec-saas-apify1-promo', base: 'rec-saas-apify1-base', strike: 'rec-saas-apify1-was' },
     { badge: 'rec-apify1-badge', promo: 'rec-apify1-promo', base: 'rec-apify1-base', strike: 'rec-apify1-was' },
+    { badge: 'rec-antileak-badge', promo: 'rec-antileak-promo', base: 'rec-antileak-base', strike: 'rec-antileak-was', extra: 'rec-antileak-pro' },
+    { badge: 'recard-antileak-badge', promo: 'recard-antileak-promo', base: 'recard-antileak-base', strike: 'recard-antileak-was', extra: 'recard-antileak-pro' },
     { badge: 'seller-badge', promo: 'seller-promo', base: 'seller-base', strike: 'seller-strike' },
     { badge: 'rec-svg-badge', promo: 'rec-svg-promo', base: 'rec-svg-base', strike: 'rec-svg-was' },
     { badge: 'svg-badge', promo: 'svg-promo', base: 'svg-base', strike: 'svg-strike' },

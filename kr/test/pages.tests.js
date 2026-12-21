@@ -225,7 +225,7 @@ test('셀러 페이지와 허브 셀러 탭에 구매대행·위탁판매 장부
   assert.ok(page.includes('19,900원'), 'open price');
   assert.ok(page.includes('24,900원'), 'list price');
   const cards = page.split('<div class="result-rec">').slice(1);
-  assert.equal(cards.length, 4, 'seller result cards');
+  assert.equal(cards.length, 5, 'seller result cards');
   const second = cards[1].slice(0, cards[1].indexOf('</div>'));
   assert.ok(second.includes(link), 'second result card link');
   assert.ok(second.includes('구매대행·위탁판매 통합 마진 장부'), 'second result card title');
@@ -272,18 +272,47 @@ test('/kr/seller/ 페이지와 허브 셀러 탭·추천 카드에 Apify 1호 SE
   assert.ok(page.includes('오픈 39,000원') && page.includes('정가 49,000원'), 'bundle prices');
   assert.ok(page.includes('SEO 감사 번들 보기'), 'bundle card button');
   const cards = page.split('<div class="result-rec">').slice(1);
-  assert.equal(cards.length, 4, 'seller result cards');
+  assert.equal(cards.length, 5, 'seller result cards');
   const fourth = cards[3].slice(0, cards[3].indexOf('</div>'));
   assert.ok(fourth.includes(link), 'fourth result card link');
   assert.ok(fourth.includes(title), 'fourth result card title');
   assert.ok(fourth.includes('오픈 39,000원'), 'fourth result card open price');
   assert.ok(fourth.includes('정가 49,000원'), 'fourth result card list price');
-  assert.ok(/<div class="result-rec">(?:(?!<\/div>)[\s\S])*EEXmK[\s\S]*?<\/div>\s*\n\s*<p class="visually-hidden" role="status" aria-live="polite" id="seller-live">/.test(page), 'Apify 1 card sits right before the lead magnet');
+  assert.ok(page.indexOf('EEXmK') < page.indexOf('TiCU4'), 'Apify 1 card sits before the Anti-Leak Scanner card');
   const hubSeller = hub.slice(hub.indexOf('id="panel-seller"'), hub.indexOf('id="panel-landlord"'));
   assert.ok(hubSeller.includes(link), 'hub seller panel carries the bundle link');
   const recs = hub.slice(hub.indexOf('<div class="recs-grid">'), hub.indexOf('<p class="recs-store">'));
   assert.ok(recs.includes('href="' + link + '"'), 'hub recommended grid carries the bundle card');
   assert.ok(recs.includes('셀러·랜딩 페이지 점검'), 'hub recommended card tag');
+});
+
+test('/kr/seller/ 페이지와 허브 셀러 탭·추천 카드에 유출 감시 스캐너 카드가 있다', () => {
+  const page = docs.seller;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/TiCU4';
+  const title = '마스터키 디지털 상품 유출 감시 스캐너 + DMCA·저작권법 중단요청서 팩 (2027)';
+  assert.ok(page.includes('href="' + link + '"'), 'seller page scanner link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub scanner link');
+  assert.ok(page.includes(title), 'seller page scanner card title');
+  assert.ok(hub.includes(title), 'hub scanner card title');
+  assert.ok(page.includes('내 템플릿·전자책이 어디서 무료로 공유되고 있는지'), 'scanner card kicker');
+  assert.ok(page.includes('스탠다드 29,000원'), 'standard price');
+  assert.ok(page.includes('프로·대행 69,000원'), 'pro price');
+  assert.ok(page.includes('유출 감시 스캐너 보기'), 'scanner card button');
+  const cards = page.split('<div class="result-rec">').slice(1);
+  assert.equal(cards.length, 5, 'seller result cards');
+  const fifth = cards[4].slice(0, cards[4].indexOf('</div>'));
+  assert.ok(fifth.includes(link), 'fifth result card link');
+  assert.ok(fifth.includes(title), 'fifth result card title');
+  assert.ok(fifth.includes('스탠다드 29,000원'), 'fifth result card standard price');
+  assert.ok(fifth.includes('프로·대행 69,000원'), 'fifth result card pro price');
+  assert.ok(/<div class="result-rec">(?:(?!<\/div>)[\s\S])*TiCU4[\s\S]*?<\/div>\s*\n\s*<p class="visually-hidden" role="status" aria-live="polite" id="seller-live">/.test(page), 'scanner card sits right before the lead magnet');
+  const hubSeller = hub.slice(hub.indexOf('id="panel-seller"'), hub.indexOf('id="panel-landlord"'));
+  assert.ok(hubSeller.includes(link), 'hub seller panel carries the scanner link');
+  assert.ok(hubSeller.includes('내 템플릿·전자책이 어디서 무료로 공유되고 있는지'), 'hub seller panel carries the scanner kicker');
+  const recs = hub.slice(hub.indexOf('<div class="recs-grid">'), hub.indexOf('<p class="recs-store">'));
+  assert.ok(recs.includes('href="' + link + '"'), 'hub recommended grid carries the scanner card');
+  assert.ok(recs.includes('디지털 상품 유출 감시'), 'hub recommended card tag');
 });
 
 test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다', () => {

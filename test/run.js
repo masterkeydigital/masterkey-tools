@@ -830,6 +830,25 @@ test('dom: the Apify 1 and 2 bundle offer badges hide once the code has expired'
   });
 });
 
+test('dom: the Anti-Leak Scanner offer badges hide once the code has expired', () => {
+  const prefixes = ['rec-antileak', 'recard-antileak'];
+  const expired = buildDom(null, { expireBadges: prefixes.map((prefix) => prefix + '-badge') });
+  prefixes.forEach((prefix) => {
+    assert.equal(expired.document.getElementById(prefix + '-badge').hidden, true, prefix + ' badge still shown');
+    assert.equal(expired.document.getElementById(prefix + '-promo').hidden, true, prefix + ' promo still shown');
+    assert.equal(expired.document.getElementById(prefix + '-was').hidden, true, prefix + ' strike still shown');
+    assert.equal(expired.document.getElementById(prefix + '-pro').hidden, true, prefix + ' Pro price still shown');
+    assert.equal(expired.document.getElementById(prefix + '-base').hidden, false, prefix + ' plain price hidden');
+  });
+  const live = buildDom();
+  prefixes.forEach((prefix) => {
+    assert.equal(live.document.getElementById(prefix + '-badge').hidden, false, prefix + ' badge hidden while the code runs');
+    assert.equal(live.document.getElementById(prefix + '-promo').hidden, false, prefix + ' promo hidden while the code runs');
+    assert.equal(live.document.getElementById(prefix + '-pro').hidden, false, prefix + ' Pro price hidden while the code runs');
+    assert.equal(live.document.getElementById(prefix + '-base').hidden, true, prefix + ' plain price shown while the code runs');
+  });
+});
+
 test('dom: the launch code button copies the code and names it in the live status', () => {
   const live = buildDom();
   const btn = live.document.getElementById('launch-copy');
@@ -1394,7 +1413,7 @@ test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on 
 
 test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
   const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
-  assert.equal(badges.length, 37, '36 product badges plus the bundle');
+  assert.equal(badges.length, 39, '38 product badges plus the bundle');
   badges.forEach((badge) => {
     assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
     assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
@@ -1448,9 +1467,36 @@ test('page: the Apify 1 SEO audit bundle is linked on Gumroad, Payhip and Ko-fi 
   assert.ok(sellerPanel.indexOf('Does your product page show a price, schema and a buy button?') !== -1, 'Apify 1 card kicker inside the seller panel');
 });
 
+test('page: the Anti-Leak Scanner is linked on Gumroad, Payhip and Ko-fi at $29 Standard / $79 Pro', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack?code=2027LAUNCH';
+  const title = 'Digital Product Anti-Leak Scanner &amp; DMCA Takedown Pack (2027)';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Anti-Leak Scanner');
+  assert.ok(HTML.indexOf('https://payhip.com/b/krwS7') !== -1, 'Payhip Anti-Leak Scanner');
+  assert.ok(HTML.indexOf('https://ko-fi.com/s/56af52ce62') !== -1, 'Ko-fi Anti-Leak Scanner');
+  assert.equal(HTML.split(title).length - 1, 2, 'Anti-Leak Scanner title on the seller panel card and the recommended card');
+  assert.ok(HTML.indexOf('<s id="rec-antileak-was">$29</s> $23.20') !== -1, 'seller panel result card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-antileak-base" hidden>$29 Standard · $79 Pro</span>') !== -1, 'seller panel plain price');
+  assert.ok(HTML.indexOf('<span class="offer-extra" id="rec-antileak-pro">Pro: <s>$79</s> $63.20 with code</span>') !== -1, 'seller panel Pro price');
+  assert.ok(new RegExp('id="rec-antileak-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-antileak-badge expiry');
+  assert.ok(HTML.indexOf('<s id="recard-antileak-was">$29</s> $23.20') !== -1, 'recommended card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-antileak-base" hidden>$29 Standard · $79 Pro</span>') !== -1, 'recommended card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-extra" id="recard-antileak-pro">Pro: <s>$79</s> $63.20 with code</span>') !== -1, 'recommended card Pro price');
+  assert.ok(new RegExp('id="recard-antileak-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'recard-antileak-badge expiry');
+  const sellerPanel = HTML.slice(HTML.indexOf('id="panel-seller"'), HTML.indexOf('id="panel-svg"'));
+  assert.ok(sellerPanel.indexOf(gumroad) !== -1, 'linked inside the seller panel');
+  assert.ok(sellerPanel.indexOf('https://payhip.com/b/krwS7') !== -1, 'Payhip link inside the seller panel');
+  assert.ok(sellerPanel.indexOf('https://ko-fi.com/s/56af52ce62') !== -1, 'Ko-fi link inside the seller panel');
+  assert.ok(sellerPanel.indexOf('Is your template or e-book being shared for free somewhere?') !== -1, 'scanner card kicker inside the seller panel');
+  const recs = HTML.slice(HTML.indexOf('<div class="recs-grid">'));
+  assert.ok(recs.indexOf(gumroad) !== -1, 'linked inside the recommended grid');
+  assert.ok(recs.indexOf('https://payhip.com/b/krwS7') !== -1, 'Payhip link inside the recommended grid');
+  assert.ok(recs.indexOf('https://ko-fi.com/s/56af52ce62') !== -1, 'Ko-fi link inside the recommended grid');
+  assert.ok(recs.indexOf('For digital product sellers') !== -1, 'recommended card tag');
+});
+
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 14, 'fourteen result cards: eleven calculator cards, the Notion SaaS OS, the Apify 2 bundle and the two Apify 1 bundle cards');
+  assert.equal(resultCards.length, 15, 'fifteen result cards: eleven calculator cards, the Notion SaaS OS, the Apify 2 bundle, the two Apify 1 bundle cards and the Anti-Leak Scanner');
   const apifyCards = resultCards.filter((block) => block.slice(0, block.indexOf('</div>')).indexOf('apify2-seller-margin-bundle') !== -1);
   assert.equal(apifyCards.length, 1, 'one Apify 2 bundle result card');
   const apify1Cards = resultCards.filter((block) => block.slice(0, block.indexOf('</div>')).indexOf('apify1-seo-audit-bundle') !== -1);
@@ -1569,9 +1615,9 @@ test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $1
   assert.ok(panel.indexOf('https://ko-fi.com/s/ebbc797f4b') !== -1, 'Ko-fi link inside the panel');
 });
 
-test('page: all fourteen recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
+test('page: all fifteen recommended cards carry a Ko-fi link and keep Gumroad and Payhip', () => {
   const cards = HTML.split('<article class="rec-card').slice(1);
-  assert.equal(cards.length, 14, 'fourteen recommended cards');
+  assert.equal(cards.length, 15, 'fifteen recommended cards');
   cards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</article>'));
     assert.ok(card.indexOf('ko-fi.com') !== -1, 'recommended card ' + (i + 1) + ' has no Ko-fi link');
@@ -1595,7 +1641,13 @@ test('page: all fourteen recommended cards carry a Ko-fi link and keep Gumroad a
   assert.ok(notionSaasCard.indexOf('<s id="recard-saas-notion-was">$19.90</s> $15.92') !== -1, 'Notion SaaS card launch price');
   const bundleCard = cards[12];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
-  const samplerCard = cards[13];
+  const antiLeakCard = cards[13];
+  assert.ok(antiLeakCard.indexOf('Digital Product Anti-Leak Scanner &amp; DMCA Takedown Pack (2027)') !== -1, 'Anti-Leak Scanner rec card');
+  assert.ok(antiLeakCard.indexOf('https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack?code=2027LAUNCH') !== -1, 'Anti-Leak Scanner card Gumroad link');
+  assert.ok(antiLeakCard.indexOf('https://payhip.com/b/krwS7') !== -1, 'Anti-Leak Scanner card Payhip link');
+  assert.ok(antiLeakCard.indexOf('https://ko-fi.com/s/56af52ce62') !== -1, 'Anti-Leak Scanner card Ko-fi link');
+  assert.ok(antiLeakCard.indexOf('For digital product sellers') !== -1, 'Anti-Leak Scanner card tag');
+  const samplerCard = cards[14];
   [KOFI.p7, KOFI.p1, KOFI.p6].forEach((url) => assert.ok(samplerCard.indexOf(url) !== -1, 'sampler card missing ' + url));
   const estateCard = cards[8];
   assert.ok(estateCard.indexOf('2027 Estate Settlement &amp; Probate Workbook') !== -1, 'estate rec card');

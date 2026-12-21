@@ -134,6 +134,7 @@ test('여덟 상품과 스토어 링크가 모두 들어 있다', () => {
     'https://www.latpeed.com/products/DuesR',
     'https://www.latpeed.com/products/xG7fh',
     'https://www.latpeed.com/products/EEXmK',
+    'https://www.latpeed.com/products/TiCU4',
     'https://kmong.com/gig/913775',
     'https://www.latpeed.com/stores/1vTgD'
   ];
@@ -153,6 +154,8 @@ test('가격 표기가 실제 판매가와 같다', () => {
   assert.ok(body.includes('17,900원'));
   assert.ok(body.includes('24,900원'));
   assert.ok(body.includes('9,000원'));
+  assert.ok(body.includes('29,000원'));
+  assert.ok(body.includes('69,000원'));
   assert.ok(!body.includes('11,900원') || body.includes('원가 11,900원'));
 });
 

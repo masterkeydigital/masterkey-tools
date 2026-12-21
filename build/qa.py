@@ -312,8 +312,8 @@ def main():
         seller_text = kr_seller.read_text(encoding="utf-8")
         if seller_text.count("https://www.latpeed.com/products/VGqp_") < 4:
             errors.append("the /kr/seller/ page should link VGqp_ in the result card, CTA and footer")
-        if seller_text.count('class="result-rec"') != 4:
-            errors.append("the /kr/seller/ page should carry four result-rec cards")
+        if seller_text.count('class="result-rec"') != 5:
+            errors.append("the /kr/seller/ page should carry five result-rec cards")
         if "https://www.latpeed.com/products/xG7fh" not in seller_text:
             errors.append("the /kr/seller/ page should link the Apify 2 + seller margin bundle (xG7fh)")
         if "2027 셀러 가격·재고 무인 모니터 + 마진 자동 계산 번들" not in seller_text:
@@ -324,6 +324,12 @@ def main():
             errors.append("the /kr/seller/ page is missing the Apify 1 bundle card title")
         if seller_text.index("https://www.latpeed.com/products/EEXmK") < seller_text.index("https://www.latpeed.com/products/xG7fh"):
             errors.append("the Apify 1 bundle card should follow the Apify 2 bundle card on /kr/seller/")
+        if "https://www.latpeed.com/products/TiCU4" not in seller_text:
+            errors.append("the /kr/seller/ page should link the Anti-Leak Scanner (TiCU4)")
+        if "마스터키 디지털 상품 유출 감시 스캐너 + DMCA·저작권법 중단요청서 팩 (2027)" not in seller_text:
+            errors.append("the /kr/seller/ page is missing the Anti-Leak Scanner card title")
+        if seller_text.index("https://www.latpeed.com/products/TiCU4") < seller_text.index("https://www.latpeed.com/products/EEXmK"):
+            errors.append("the Anti-Leak Scanner card should follow the Apify 1 bundle card on /kr/seller/")
     if kr_hub.exists():
         hub_seller_text = kr_hub.read_text(encoding="utf-8")
         if "https://www.latpeed.com/products/xG7fh" not in hub_seller_text:
@@ -334,6 +340,10 @@ def main():
         recs_end = hub_seller_text.find('<p class="recs-store">')
         if recs_start == -1 or recs_end == -1 or "https://www.latpeed.com/products/EEXmK" not in hub_seller_text[recs_start:recs_end]:
             errors.append("the Korean hub recommended grid should carry the Apify 1 bundle card (EEXmK)")
+        if "https://www.latpeed.com/products/TiCU4" not in hub_seller_text:
+            errors.append("the Korean hub should link the Anti-Leak Scanner (TiCU4)")
+        if recs_start == -1 or recs_end == -1 or "https://www.latpeed.com/products/TiCU4" not in hub_seller_text[recs_start:recs_end]:
+            errors.append("the Korean hub recommended grid should carry the Anti-Leak Scanner card (TiCU4)")
 
     # the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and Ko-fi on the English site
     for url in (
@@ -370,6 +380,28 @@ def main():
         errors.append("the Apify 1 bundle cards should show the $49 → $39.20 launch price")
     if "<span class=\"offer-base\" id=\"rec-saas-apify1-base\" hidden>$49</span>" not in raw or "<span class=\"offer-base\" id=\"rec-apify1-base\" hidden>$49</span>" not in raw:
         errors.append("the Apify 1 bundle cards should carry the plain $49 price")
+
+    # the Anti-Leak Scanner is linked on Gumroad, Payhip and Ko-fi on the English site
+    for url in (
+        "https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack?code=2027LAUNCH",
+        "https://payhip.com/b/krwS7",
+        "https://ko-fi.com/s/56af52ce62",
+    ):
+        if url not in raw:
+            errors.append(f"Anti-Leak Scanner link missing: {url}")
+    if raw.count("Digital Product Anti-Leak Scanner &amp; DMCA Takedown Pack (2027)") < 2:
+        errors.append("the Anti-Leak Scanner card title is missing on index.html (seller panel and recommended grid)")
+    for prefix in ("rec-antileak", "recard-antileak"):
+        if not re.search(r'id="' + prefix + r'-badge"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
+            errors.append(f"the Anti-Leak Scanner offer badge is missing its expiry: {prefix}")
+        for suffix in ("promo", "base", "was", "pro"):
+            target = prefix + "-" + suffix
+            if f'id="{target}"' not in raw:
+                errors.append(f"the Anti-Leak Scanner offer is missing id={target}")
+    if "<s id=\"rec-antileak-was\">$29</s> $23.20" not in raw or "<s id=\"recard-antileak-was\">$29</s> $23.20" not in raw:
+        errors.append("the Anti-Leak Scanner cards should show the $29 to $23.20 launch price")
+    if "<span class=\"offer-base\" id=\"rec-antileak-base\" hidden>$29 Standard · $79 Pro</span>" not in raw or "<span class=\"offer-base\" id=\"recard-antileak-base\" hidden>$29 Standard · $79 Pro</span>" not in raw:
+        errors.append("the Anti-Leak Scanner cards should carry the plain $29 Standard · $79 Pro price")
 
     # contractor bid & job margin calculator (tab 8)
     contractor_ids = [
