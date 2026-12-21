@@ -11,6 +11,7 @@ const suites = [
   ['DOM (화면)', './dom.tests.js'],
   ['딥링크 (?tool=)', './deeplink.tests.js'],
   ['전용 페이지 (/kr/tax/ 등)', './pages.tests.js'],
+  ['AEO 진단 페이지 (/kr/aeo/)', './aeo.tests.js'],
   ['구조 QA', './qa.tests.js']
 ];
 

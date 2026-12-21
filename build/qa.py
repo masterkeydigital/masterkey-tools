@@ -542,6 +542,38 @@ def main():
     if not kr_fixed_template.exists():
         errors.append("missing Korean template: kr/build/pages/fixed-cost.html")
 
+    # Korean AEO readiness diagnostic page: /kr/aeo/ + hub banner + sitemap + K-AEO Data links
+    kr_aeo = ROOT / "kr" / "aeo" / "index.html"
+    if not kr_aeo.exists():
+        errors.append("missing Korean page: kr/aeo/index.html")
+    else:
+        aeo_text = kr_aeo.read_text(encoding="utf-8")
+        for marker in (
+            'id="panel-aeo"', 'id="aeo-headline"', 'id="aeo-csv"', 'id="aeo-print"',
+            'id="aeo-dynamic-title"', 'id="aeo-dynamic-link"', 'id="aeo-cta-dynamic"',
+            "https://masterkeydigital.github.io/k-aeo-data/#diagnose",
+            "https://masterkeydigital.github.io/k-aeo-data/#pricing",
+            "https://apify.com/masterkeydigital/naver-ai-visibility",
+            "내 브랜드가 실제 네이버 AI 검색에서 몇 번 인용되는지 실측하려면?",
+        ):
+            if marker not in aeo_text:
+                errors.append(f"the /kr/aeo/ page is missing marker: {marker}")
+        if aeo_text.count("https://masterkeydigital.github.io/k-aeo-data/") < 3:
+            errors.append("the /kr/aeo/ page should link K-AEO Data in the dynamic CTA, bottom CTA and deep-dive cards")
+        if aeo_text.count("https://apify.com/masterkeydigital/naver-ai-visibility") < 3:
+            errors.append("the /kr/aeo/ page should link the Apify Actor in the dynamic CTA, bottom CTA and deep-dive cards")
+    if not (ROOT / "kr" / "aeo" / "app.js").exists():
+        errors.append("missing Korean script: kr/aeo/app.js")
+    if kr_hub.exists():
+        hub_text = kr_hub.read_text(encoding="utf-8")
+        for marker in ('href="aeo/"', 'class="aeo-banner"', "AI 검색 노출 준비도 무료 진단"):
+            if marker not in hub_text:
+                errors.append(f"Korean hub missing AEO marker: {marker}")
+    if sitemap_path.exists():
+        sitemap_text = sitemap_path.read_text(encoding="utf-8")
+        if "https://masterkeydigital.github.io/masterkey-tools/kr/aeo/" not in sitemap_text:
+            errors.append("sitemap.xml is missing /kr/aeo/")
+
     print(f"ids: {len(ids)}, classes in HTML: {len(html_classes)}, CSS selectors: {len(css)}")
     print(f"headings: {len(parser.headings)}, images: {len(parser.imgs)}, links: {len(parser.links)}, inputs: {len(parser.inputs)}")
     print(f"title: {title} ({len(title)} chars)")

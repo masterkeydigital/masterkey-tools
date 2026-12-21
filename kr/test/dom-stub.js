@@ -130,6 +130,7 @@ function buildDocument(html) {
     if (!id || !registry.has(id)) continue;
     const el = registry.get(id);
     el.value = attr(attrs, 'value') || '';
+    el.checked = /\schecked\b/.test(attrs);
   }
 
   const selectPattern = /<select\b([^>]*)>([\s\S]*?)<\/select>/g;
@@ -178,12 +179,12 @@ function buildDocument(html) {
   return { document, ids: [...registry.keys()] };
 }
 
-function createFrom(html, search) {
+function createWith(html, scriptSource, pathname, search, filename) {
   const { document, ids } = buildDocument(html);
   const calls = [];
   const window = {
     document,
-    location: { pathname: '/masterkey-tools/kr/', search: search || '', hash: '' },
+    location: { pathname: pathname || '/masterkey-tools/kr/', search: search || '', hash: '' },
     history: {
       replaceState(state, title, url) {
         calls.push(url);
@@ -193,12 +194,16 @@ function createFrom(html, search) {
     }
   };
   const context = vm.createContext({ document, window, console, location: window.location, history: window.history });
-  vm.runInContext(APP, context, { filename: 'kr/app.js' });
+  vm.runInContext(scriptSource, context, { filename: filename || 'kr/app.js' });
   return { document, window, ids, calls, context };
+}
+
+function createFrom(html, search) {
+  return createWith(html, APP, '/masterkey-tools/kr/', search, 'kr/app.js');
 }
 
 function createPage(search) {
   return createFrom(HTML, search);
 }
 
-module.exports = { createPage, createFrom, HTML, APP, ROOT };
+module.exports = { createPage, createFrom, createWith, HTML, APP, ROOT };

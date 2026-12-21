@@ -32,6 +32,7 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 | 카페·베이커리·소형 음식점 원가·손익분기 계산기 | 메뉴 판매가에서 레시피 원가·로스율·배달앱 수수료·포장비를 빼고 건당 공헌이익, 월 고정비 기준 손익분기 잔수·매출과 목표 이익 반영 잔수를 계산합니다. | [/kr/cafe/](https://masterkeydigital.github.io/masterkey-tools/kr/cafe/) |
 | 2027 고정비 절약 계산기 | 통신비·구독·보험·대출이자·공과금 월 고정비를 넣고 절감률만큼 줄이면 월·연 절감액과 3년 운용 누적액을 계산합니다. | [/kr/fixed-cost/](https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/) |
 | 한국어 계산기 모음 | 세금·마진·시술 원가·카페 원가·고정비 절약 계산기 6종 한 화면. | [/kr/](https://masterkeydigital.github.io/masterkey-tools/kr/) |
+| 브랜드 AI 검색(AEO·GEO) 노출 준비도 무료 진단기 | 브랜드명·키워드 1~3개·보유 채널을 체크하면 AI 크롤러(GPTBot·Yeti·PerplexityBot)·llms.txt·Organization/Product/FAQPage JSON-LD·비교표·숫자 근거·네이버 생태계 인용 신호를 100점 만점으로 채점하고 맞춤 개선 액션·CSV·인쇄 리포트를 무료로 보여 줍니다. 결과 화면에서 K-AEO Data 무료 5문항 실측 진단과 Apify Actor로 연결됩니다. | [/kr/aeo/](https://masterkeydigital.github.io/masterkey-tools/kr/aeo/) |
 
 ### Personalised report export & dynamic CTA
 
@@ -52,5 +53,5 @@ The nine tools stay free. For the twelve-month version, the site links MasterKey
 - Static site: plain HTML, CSS and JavaScript, published with GitHub Pages.
 - Each English calculator has its own page at `/tools/<slug>/` (built by `build/make_tool_pages.py` from the hub panels), with its own title, canonical and JSON-LD; the hub at `/` keeps all nine in tabs.
 - Deep links like `?tool=contractor-bid` (or `#contractor-bid`) still open a specific calculator on the hub; a `?tool=` view points its canonical at that calculator's `/tools/<slug>/` page.
-- Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/`, `/kr/beauty/`, `/kr/cafe/` and `/kr/fixed-cost/`.
+- Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/`, `/kr/beauty/`, `/kr/cafe/`, `/kr/fixed-cost/` and the AEO readiness diagnostic at `/kr/aeo/` (its own script `kr/aeo/app.js`, tested by `kr/test/aeo.tests.js`).
 - This repository holds the site source. It is not affiliated with any bank, marketplace or tax authority; calculators are for estimates, not financial or legal advice.
