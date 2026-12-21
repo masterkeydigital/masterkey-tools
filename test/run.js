@@ -813,6 +813,23 @@ test('dom: the launch bar and the bundle offer hide once the code has expired', 
   assert.equal(live.document.getElementById('recard-bundle-commercial').hidden, false, 'bundle commercial promo live');
 });
 
+test('dom: the Apify 1 and 2 bundle offer badges hide once the code has expired', () => {
+  const prefixes = ['rec-saas-apify1', 'rec-apify1', 'rec-apify2'];
+  const expired = buildDom(null, { expireBadges: prefixes.map((prefix) => prefix + '-badge') });
+  prefixes.forEach((prefix) => {
+    assert.equal(expired.document.getElementById(prefix + '-badge').hidden, true, prefix + ' badge still shown');
+    assert.equal(expired.document.getElementById(prefix + '-promo').hidden, true, prefix + ' promo still shown');
+    assert.equal(expired.document.getElementById(prefix + '-was').hidden, true, prefix + ' strike still shown');
+    assert.equal(expired.document.getElementById(prefix + '-base').hidden, false, prefix + ' plain price hidden');
+  });
+  const live = buildDom();
+  prefixes.forEach((prefix) => {
+    assert.equal(live.document.getElementById(prefix + '-badge').hidden, false, prefix + ' badge hidden while the code runs');
+    assert.equal(live.document.getElementById(prefix + '-promo').hidden, false, prefix + ' promo hidden while the code runs');
+    assert.equal(live.document.getElementById(prefix + '-base').hidden, true, prefix + ' plain price shown while the code runs');
+  });
+});
+
 test('dom: the launch code button copies the code and names it in the live status', () => {
   const live = buildDom();
   const btn = live.document.getElementById('launch-copy');
@@ -1377,7 +1394,7 @@ test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on 
 
 test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
   const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
-  assert.equal(badges.length, 35, '34 product badges plus the bundle');
+  assert.equal(badges.length, 37, '36 product badges plus the bundle');
   badges.forEach((badge) => {
     assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
     assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
@@ -1407,11 +1424,37 @@ test('page: the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and 
   assert.ok(panel.indexOf('Apify Price Monitor + Seller Margin Automation Bundle') !== -1, 'bundle title inside the seller panel');
 });
 
+test('page: the Apify 1 SEO audit bundle is linked on Gumroad, Payhip and Ko-fi at $49', () => {
+  const gumroad = 'https://hennak6.gumroad.com/l/apify1-seo-audit-bundle?code=2027LAUNCH';
+  assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Apify 1 bundle');
+  assert.ok(HTML.indexOf('https://payhip.com/b/k06Kt') !== -1, 'Payhip Apify 1 bundle');
+  assert.ok(HTML.indexOf('https://ko-fi.com/s/d1a13c9543') !== -1, 'Ko-fi Apify 1 bundle');
+  assert.ok(HTML.indexOf('Apify SEO, Open Graph &amp; Pricing Page Audit Bundle') !== -1, 'bundle title');
+  assert.ok(HTML.indexOf('<s id="rec-saas-apify1-was">$49</s> $39.20') !== -1, 'SaaS panel result card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-apify1-base" hidden>$49</span>') !== -1, 'SaaS panel result card plain price');
+  assert.ok(new RegExp('id="rec-saas-apify1-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-saas-apify1-badge expiry');
+  assert.ok(HTML.indexOf('<s id="rec-apify1-was">$49</s> $39.20') !== -1, 'seller panel result card launch price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-apify1-base" hidden>$49</span>') !== -1, 'seller panel result card plain price');
+  assert.ok(new RegExp('id="rec-apify1-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-apify1-badge expiry');
+  const saasPanel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
+  assert.ok(saasPanel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
+  assert.ok(saasPanel.indexOf('https://payhip.com/b/k06Kt') !== -1, 'Payhip link inside the SaaS panel');
+  assert.ok(saasPanel.indexOf('https://ko-fi.com/s/d1a13c9543') !== -1, 'Ko-fi link inside the SaaS panel');
+  assert.ok(saasPanel.indexOf('Is your pricing page sending the right signals?') !== -1, 'Apify 1 card kicker inside the SaaS panel');
+  const sellerPanel = HTML.slice(HTML.indexOf('id="panel-seller"'), HTML.indexOf('id="panel-svg"'));
+  assert.ok(sellerPanel.indexOf(gumroad) !== -1, 'linked inside the seller panel');
+  assert.ok(sellerPanel.indexOf('https://payhip.com/b/k06Kt') !== -1, 'Payhip link inside the seller panel');
+  assert.ok(sellerPanel.indexOf('https://ko-fi.com/s/d1a13c9543') !== -1, 'Ko-fi link inside the seller panel');
+  assert.ok(sellerPanel.indexOf('Does your product page show a price, schema and a buy button?') !== -1, 'Apify 1 card kicker inside the seller panel');
+});
+
 test('page: every result card and CTA keeps Gumroad and adds a Ko-fi option', () => {
   const resultCards = HTML.split('<div class="result-rec">').slice(1);
-  assert.equal(resultCards.length, 12, 'twelve result cards: ten calculators, the Notion SaaS OS and the Apify 2 bundle');
+  assert.equal(resultCards.length, 14, 'fourteen result cards: eleven calculator cards, the Notion SaaS OS, the Apify 2 bundle and the two Apify 1 bundle cards');
   const apifyCards = resultCards.filter((block) => block.slice(0, block.indexOf('</div>')).indexOf('apify2-seller-margin-bundle') !== -1);
   assert.equal(apifyCards.length, 1, 'one Apify 2 bundle result card');
+  const apify1Cards = resultCards.filter((block) => block.slice(0, block.indexOf('</div>')).indexOf('apify1-seo-audit-bundle') !== -1);
+  assert.equal(apify1Cards.length, 2, 'two Apify 1 bundle result cards (SaaS runway and seller margin)');
   resultCards.forEach((block, i) => {
     const card = block.slice(0, block.indexOf('</div>'));
     assert.ok(card.indexOf('hennak6.gumroad.com/l/') !== -1, 'result card ' + (i + 1) + ' lost Gumroad');

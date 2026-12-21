@@ -133,6 +133,7 @@ test('여덟 상품과 스토어 링크가 모두 들어 있다', () => {
     'https://www.latpeed.com/products/4-v6g',
     'https://www.latpeed.com/products/DuesR',
     'https://www.latpeed.com/products/xG7fh',
+    'https://www.latpeed.com/products/EEXmK',
     'https://kmong.com/gig/913775',
     'https://www.latpeed.com/stores/1vTgD'
   ];

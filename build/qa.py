@@ -312,16 +312,28 @@ def main():
         seller_text = kr_seller.read_text(encoding="utf-8")
         if seller_text.count("https://www.latpeed.com/products/VGqp_") < 4:
             errors.append("the /kr/seller/ page should link VGqp_ in the result card, CTA and footer")
-        if seller_text.count('class="result-rec"') != 3:
-            errors.append("the /kr/seller/ page should carry three result-rec cards")
+        if seller_text.count('class="result-rec"') != 4:
+            errors.append("the /kr/seller/ page should carry four result-rec cards")
         if "https://www.latpeed.com/products/xG7fh" not in seller_text:
             errors.append("the /kr/seller/ page should link the Apify 2 + seller margin bundle (xG7fh)")
         if "2027 셀러 가격·재고 무인 모니터 + 마진 자동 계산 번들" not in seller_text:
             errors.append("the /kr/seller/ page is missing the Apify 2 bundle card title")
+        if "https://www.latpeed.com/products/EEXmK" not in seller_text:
+            errors.append("the /kr/seller/ page should link the Apify 1 SEO audit bundle (EEXmK)")
+        if "2027 SEO·OG·가격 페이지 무인 감사 번들 (Apify 1호 + 체크리스트·대시보드)" not in seller_text:
+            errors.append("the /kr/seller/ page is missing the Apify 1 bundle card title")
+        if seller_text.index("https://www.latpeed.com/products/EEXmK") < seller_text.index("https://www.latpeed.com/products/xG7fh"):
+            errors.append("the Apify 1 bundle card should follow the Apify 2 bundle card on /kr/seller/")
     if kr_hub.exists():
         hub_seller_text = kr_hub.read_text(encoding="utf-8")
         if "https://www.latpeed.com/products/xG7fh" not in hub_seller_text:
             errors.append("the Korean hub seller panel should link the Apify 2 bundle (xG7fh)")
+        if "https://www.latpeed.com/products/EEXmK" not in hub_seller_text:
+            errors.append("the Korean hub should link the Apify 1 SEO audit bundle (EEXmK)")
+        recs_start = hub_seller_text.find('<div class="recs-grid">')
+        recs_end = hub_seller_text.find('<p class="recs-store">')
+        if recs_start == -1 or recs_end == -1 or "https://www.latpeed.com/products/EEXmK" not in hub_seller_text[recs_start:recs_end]:
+            errors.append("the Korean hub recommended grid should carry the Apify 1 bundle card (EEXmK)")
 
     # the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and Ko-fi on the English site
     for url in (
@@ -335,6 +347,29 @@ def main():
         errors.append("the Apify 2 bundle card title is missing on index.html")
     if not re.search(r'id="rec-apify2-badge"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
         errors.append("the Apify 2 bundle offer badge is missing its expiry")
+
+    # the Apify 1 SEO audit bundle is linked on Gumroad, Payhip and Ko-fi on the English site
+    for url in (
+        "https://hennak6.gumroad.com/l/apify1-seo-audit-bundle?code=2027LAUNCH",
+        "https://payhip.com/b/k06Kt",
+        "https://ko-fi.com/s/d1a13c9543",
+    ):
+        if url not in raw:
+            errors.append(f"Apify 1 bundle link missing: {url}")
+    if raw.count("Apify SEO, Open Graph &amp; Pricing Page Audit Bundle") < 2:
+        errors.append("the Apify 1 bundle card title is missing on index.html (SaaS and seller panels)")
+    for badge in ("rec-saas-apify1-badge", "rec-apify1-badge"):
+        if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
+            errors.append(f"the Apify 1 bundle offer badge is missing its expiry: {badge}")
+    for prefix in ("rec-saas-apify1", "rec-apify1"):
+        for suffix in ("promo", "base", "was"):
+            target = prefix + "-" + suffix
+            if f'id="{target}"' not in raw:
+                errors.append(f"the Apify 1 bundle offer is missing id={target}")
+    if "<s id=\"rec-saas-apify1-was\">$49</s> $39.20" not in raw or "<s id=\"rec-apify1-was\">$49</s> $39.20" not in raw:
+        errors.append("the Apify 1 bundle cards should show the $49 → $39.20 launch price")
+    if "<span class=\"offer-base\" id=\"rec-saas-apify1-base\" hidden>$49</span>" not in raw or "<span class=\"offer-base\" id=\"rec-apify1-base\" hidden>$49</span>" not in raw:
+        errors.append("the Apify 1 bundle cards should carry the plain $49 price")
 
     # contractor bid & job margin calculator (tab 8)
     contractor_ids = [
