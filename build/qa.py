@@ -312,8 +312,29 @@ def main():
         seller_text = kr_seller.read_text(encoding="utf-8")
         if seller_text.count("https://www.latpeed.com/products/VGqp_") < 4:
             errors.append("the /kr/seller/ page should link VGqp_ in the result card, CTA and footer")
-        if seller_text.count('class="result-rec"') != 2:
-            errors.append("the /kr/seller/ page should carry two result-rec cards")
+        if seller_text.count('class="result-rec"') != 3:
+            errors.append("the /kr/seller/ page should carry three result-rec cards")
+        if "https://www.latpeed.com/products/xG7fh" not in seller_text:
+            errors.append("the /kr/seller/ page should link the Apify 2 + seller margin bundle (xG7fh)")
+        if "2027 셀러 가격·재고 무인 모니터 + 마진 자동 계산 번들" not in seller_text:
+            errors.append("the /kr/seller/ page is missing the Apify 2 bundle card title")
+    if kr_hub.exists():
+        hub_seller_text = kr_hub.read_text(encoding="utf-8")
+        if "https://www.latpeed.com/products/xG7fh" not in hub_seller_text:
+            errors.append("the Korean hub seller panel should link the Apify 2 bundle (xG7fh)")
+
+    # the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and Ko-fi on the English site
+    for url in (
+        "https://hennak6.gumroad.com/l/apify2-seller-margin-bundle?code=2027LAUNCH",
+        "https://payhip.com/b/7Jw4A",
+        "https://ko-fi.com/s/d0ccf08489",
+    ):
+        if url not in raw:
+            errors.append(f"Apify 2 bundle link missing: {url}")
+    if "Apify Price Monitor + Seller Margin Automation Bundle" not in raw:
+        errors.append("the Apify 2 bundle card title is missing on index.html")
+    if not re.search(r'id="rec-apify2-badge"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
+        errors.append("the Apify 2 bundle offer badge is missing its expiry")
 
     # contractor bid & job margin calculator (tab 8)
     contractor_ids = [

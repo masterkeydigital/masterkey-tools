@@ -225,13 +225,35 @@ test('셀러 페이지와 허브 셀러 탭에 구매대행·위탁판매 장부
   assert.ok(page.includes('19,900원'), 'open price');
   assert.ok(page.includes('24,900원'), 'list price');
   const cards = page.split('<div class="result-rec">').slice(1);
-  assert.equal(cards.length, 2, 'seller result cards');
+  assert.equal(cards.length, 3, 'seller result cards');
   const second = cards[1].slice(0, cards[1].indexOf('</div>'));
   assert.ok(second.includes(link), 'second result card link');
   assert.ok(second.includes('구매대행·위탁판매 통합 마진 장부'), 'second result card title');
+  const third = cards[2].slice(0, cards[2].indexOf('</div>'));
+  assert.ok(third.includes('https://www.latpeed.com/products/xG7fh'), 'third result card link');
+  assert.ok(third.includes('2027 셀러 가격·재고 무인 모니터 + 마진 자동 계산 번들'), 'third result card title');
+  assert.ok(third.includes('오픈 39,000원'), 'third result card open price');
+  assert.ok(third.includes('대행·멀티스토어 79,000원'), 'third result card agency price');
   assert.ok(/<p class="cta-links">[\s\S]*?VGqp_[\s\S]*?<\/p>/.test(page), 'cta links include the new ledger');
   const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
   assert.ok(count >= 4, 'seller page VGqp_ links: ' + count);
+});
+
+test('/kr/seller/ 페이지와 허브 셀러 탭에 Apify 2호 번들 업셀 카드가 있다', () => {
+  const page = docs.seller;
+  const hub = HUB_HTML;
+  const link = 'https://www.latpeed.com/products/xG7fh';
+  assert.ok(page.includes('href="' + link + '"'), 'seller page bundle link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub seller panel bundle link');
+  assert.ok(page.includes('2027 셀러 가격·재고 무인 모니터 + 마진 자동 계산 번들'), 'bundle card title');
+  assert.ok(hub.includes('2027 셀러 가격·재고 무인 모니터 + 마진 자동 계산 번들'), 'hub bundle card title');
+  assert.ok(page.includes('경쟁가 변동을 매일 자동으로'), 'bundle card kicker');
+  assert.ok(page.includes('오픈 39,000원') && page.includes('정가 49,000원'), 'bundle prices');
+  assert.ok(page.includes('가격 모니터 번들 보기'), 'bundle card button');
+  assert.ok(/<div class="result-rec">[\s\S]*?xG7fh[\s\S]*?<\/div>\s*\n\s*<p class="visually-hidden" role="status" aria-live="polite" id="seller-live">/.test(page), 'bundle card sits after the second result card, before the lead magnet');
+  assert.ok(page.includes('data-lead-url="kr"') && page.includes('https://www.latpeed.com/products/TeXQn'), 'lead magnet stays on TeXQn');
+  const hubSeller = hub.slice(hub.indexOf('id="panel-seller"'), hub.indexOf('id="panel-landlord"'));
+  assert.ok(hubSeller.includes(link), 'hub seller panel carries the bundle link');
 });
 
 test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다', () => {
