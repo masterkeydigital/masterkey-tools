@@ -28,6 +28,7 @@ test('첫 탭은 부가세·3.3%이고 결과가 바로 계산된다', () => {
   assert.equal(page.document.getElementById('panel-landlord').hidden, true);
   assert.equal(page.document.getElementById('panel-beauty').hidden, true);
   assert.equal(page.document.getElementById('panel-cafe').hidden, true);
+  assert.equal(page.document.getElementById('panel-fixed-cost').hidden, true);
   assert.equal(text(page, 'tax-headline'), '환급 643,500원');
   assert.ok(text(page, 'tax-headline-sub').includes('기납부 1,980,000원'));
   assert.ok(text(page, 'tax-headline-sub').includes('예상 종소세 1,336,500원'));
@@ -101,10 +102,13 @@ test('키보드 화살표로 탭을 옮긴다', () => {
   assert.equal(page.document.getElementById('panel-cafe').hidden, false);
   assert.equal(page.document.getElementById('tab-cafe').getAttribute('aria-selected'), 'true');
   page.document.getElementById('tab-cafe').dispatchKey('ArrowRight');
+  assert.equal(page.document.getElementById('panel-fixed-cost').hidden, false);
+  assert.equal(page.document.getElementById('tab-fixed-cost').getAttribute('aria-selected'), 'true');
+  page.document.getElementById('tab-fixed-cost').dispatchKey('ArrowRight');
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
-  page.document.getElementById('tab-cafe').dispatchKey('End');
-  assert.equal(page.document.getElementById('panel-cafe').hidden, false);
-  page.document.getElementById('tab-cafe').dispatchKey('Home');
+  page.document.getElementById('tab-fixed-cost').dispatchKey('End');
+  assert.equal(page.document.getElementById('panel-fixed-cost').hidden, false);
+  page.document.getElementById('tab-fixed-cost').dispatchKey('Home');
   assert.equal(page.document.getElementById('panel-tax').hidden, false);
 });
 
@@ -387,6 +391,92 @@ test('1번 탭 결과가 단위 계산과 일치한다', () => {
     deduction: 1500000
   });
   assert.equal(text(page, 'tax-headline'), '환급 ' + KRCalc.won(expected.balance));
+});
+
+
+
+/* ---------- 동적 CTA·개인화 리포트 ---------- */
+
+test('부가세 탭 동적 CTA가 환급액을 문장에 담고 세무 장부로 연결한다', () => {
+  assert.ok(text(page, 'tax-dynamic-title').includes('환급 643,500원'), text(page, 'tax-dynamic-title'));
+  assert.ok(text(page, 'tax-dynamic-title').includes('환급은 신고해야 받습니다'));
+  assert.equal(page.document.getElementById('tax-dynamic-link').getAttribute('href'), 'https://www.latpeed.com/products/73lbv');
+  assert.ok(text(page, 'tax-dynamic-link').includes('12,900원'));
+  assert.ok(text(page, 'tax-cta-dynamic').includes('643,500원'));
+  setValue(page, 'tax-withholding', 0);
+  assert.ok(text(page, 'tax-dynamic-title').startsWith('5월에 더 낼 세금'), text(page, 'tax-dynamic-title'));
+  assert.ok(text(page, 'tax-dynamic-title').includes('매달 떼어 둘 돈은'), text(page, 'tax-dynamic-title'));
+  page.document.getElementById('tax-reset').dispatch('click');
+  assert.ok(text(page, 'tax-dynamic-title').includes('환급 643,500원'), text(page, 'tax-dynamic-title'));
+});
+
+test('부가세 CSV·인쇄 버튼이 리포트를 만들고 오류 없이 동작한다', () => {
+  let printed = 0;
+  page.window.print = function () { printed += 1; };
+  page.document.getElementById('tax-print').dispatch('click');
+  assert.equal(printed, 1);
+  const box = page.document.body.children.filter((n) => n.className === 'print-report')[0];
+  assert.ok(box, '인쇄 리포트 컨테이너');
+  assert.ok(box.innerHTML.includes('2027 부가세·종합소득세·3.3% 정산 리포트'));
+  assert.ok(box.innerHTML.includes('643,500원'));
+  page.document.getElementById('tax-csv').dispatch('click');
+});
+
+test('고정비 절약 탭: 기본 예시 결과와 통계 행이 채워진다', () => {
+  assert.equal(text(page, 'fixed-headline'), '156,000원');
+  assert.ok(text(page, 'fixed-headline-sub').includes('780,000원 × 20%'));
+  assert.ok(text(page, 'fixed-headline-sub').includes('1,872,000원'));
+  assert.equal(text(page, 'fixed-monthly-total'), '780,000원');
+  assert.equal(text(page, 'fixed-annual-total'), '9,360,000원');
+  assert.equal(text(page, 'fixed-monthly-save'), '156,000원');
+  assert.equal(text(page, 'fixed-annual-save'), '1,872,000원');
+  assert.equal(text(page, 'fixed-after-monthly'), '624,000원');
+  assert.equal(text(page, 'fixed-three-year'), '5,616,000원');
+  assert.equal(text(page, 'fixed-one-year-fv'), '1,906,077원');
+  assert.equal(text(page, 'fixed-three-year-fv'), '5,950,010원');
+  assert.equal(text(page, 'fixed-top'), '보험료');
+  assert.ok(text(page, 'fixed-top-note').includes('28.2%'));
+});
+
+test('고정비 절약 동적 CTA가 방금 계산된 월·연 절감액을 담아 크몽으로 직결한다', () => {
+  assert.ok(text(page, 'fixed-dynamic-title').includes('월 15.6만원(연 187.2만원)'), text(page, 'fixed-dynamic-title'));
+  assert.ok(text(page, 'fixed-dynamic-title').includes('→ 2027 고정비 절약 엑셀 자동 가계부 (크몽 9,000원)'));
+  assert.equal(page.document.getElementById('fixed-dynamic-link').getAttribute('href'), 'https://kmong.com/gig/913775');
+  assert.ok(text(page, 'fixed-dynamic-link').includes('9,000원'));
+  assert.ok(text(page, 'fixed-cta-dynamic').includes('15.6만원'));
+  setValue(page, 'fixed-insurance', 220000 + 200000);
+  assert.ok(text(page, 'fixed-dynamic-title').includes('월 19.6만원'), text(page, 'fixed-dynamic-title'));
+  assert.ok(text(page, 'fixed-dynamic-title').includes('연 235.2만원'), text(page, 'fixed-dynamic-title'));
+  assert.equal(text(page, 'fixed-top'), '보험료');
+  assert.ok(text(page, 'fixed-top-note').includes('420,000원'));
+  setValue(page, 'fixed-cut', 10);
+  assert.ok(text(page, 'fixed-dynamic-title').includes('월 9.8만원'), text(page, 'fixed-dynamic-title'));
+  page.document.getElementById('fixed-reset').dispatch('click');
+  assert.equal(page.document.getElementById('fixed-insurance').value, '220000');
+  assert.ok(text(page, 'fixed-dynamic-title').includes('월 15.6만원'));
+  setValue(page, 'fixed-telecom', 0);
+  setValue(page, 'fixed-sub', 0);
+  setValue(page, 'fixed-insurance', 0);
+  setValue(page, 'fixed-debt', 0);
+  setValue(page, 'fixed-utility', 0);
+  assert.equal(text(page, 'fixed-headline'), '금액을 입력하세요');
+  assert.ok(text(page, 'fixed-dynamic-title').includes('금액을 넣으면'));
+  page.document.getElementById('fixed-reset').dispatch('click');
+  assert.equal(text(page, 'fixed-headline'), '156,000원');
+});
+
+test('고정비 CSV·인쇄 버튼이 내 숫자 리포트를 만든다', () => {
+  let printed = 0;
+  page.window.print = function () { printed += 1; };
+  page.document.getElementById('fixed-print').dispatch('click');
+  assert.equal(printed, 1);
+  const boxes = page.document.body.children.filter((n) => n.className === 'print-report');
+  assert.ok(boxes.length >= 1);
+  const box = boxes[boxes.length - 1];
+  assert.ok(box.innerHTML.includes('2027 고정비 절약 계획'));
+  assert.ok(box.innerHTML.includes('156,000'));
+  assert.ok(box.innerHTML.includes('보험료'));
+  page.document.getElementById('fixed-csv').dispatch('click');
 });
 
 module.exports = true;

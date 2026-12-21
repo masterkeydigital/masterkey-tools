@@ -55,6 +55,14 @@ const PAGES = [
     product: 'https://www.latpeed.com/products/DuesR',
     headline: '1,968원',
     word: '원가'
+  },
+  {
+    dir: 'fixed-cost',
+    key: 'fixed-cost',
+    url: ORIGIN + '/kr/fixed-cost/',
+    product: 'https://kmong.com/gig/913775',
+    headline: '156,000원',
+    word: '고정비'
   }
 ];
 
@@ -107,7 +115,7 @@ for (const page of PAGES) {
   docs[page.key] = read(path.join(ROOT, page.dir, 'index.html'));
 }
 
-test('전용 페이지 다섯 개가 모두 있다', () => {
+test('전용 페이지 여섯 개가 모두 있다', () => {
   for (const page of PAGES) {
     assert.ok(docs[page.key].length > 4000, page.dir);
   }
@@ -136,21 +144,58 @@ test('/kr/cafe/ 페이지와 허브 5번 탭에 카페 장부 카드와 래피�
   assert.ok(page.includes('https://www.latpeed.com/products/TeXQn'), 'TeXQn lead magnet link');
 });
 
-test('허브와 전용 페이지의 수량 표기가 5종으로 맞다', () => {
-  for (const html of [HUB_HTML, docs.tax, docs.seller, docs.landlord, docs.beauty, docs.cafe]) {
+test('허브와 전용 페이지의 수량 표기가 6종으로 맞다', () => {
+  for (const html of [HUB_HTML, docs.tax, docs.seller, docs.landlord, docs.beauty, docs.cafe, docs['fixed-cost']]) {
     assert.ok(!html.includes('계산기 4종'), '4종 표기가 남아 있습니다');
     assert.ok(!html.includes('네 계산기'), '네 계산기 표기가 남아 있습니다');
+    assert.ok(!html.includes('계산기 5종'), '5종 표기가 남아 있습니다');
+    assert.ok(!html.includes('다섯 계산기'), '다섯 계산기 표기가 남아 있습니다');
   }
-  assert.ok(HUB_HTML.includes('무료 계산기 5종'), 'hub hero count');
-  assert.ok(HUB_HTML.includes('계산기 5종 — 전용 페이지'), 'hub calc index');
-  assert.ok(HUB_HTML.includes('다섯 계산기는 계속 무료입니다'), 'hub recs lede');
+  assert.ok(HUB_HTML.includes('무료 계산기 6종'), 'hub hero count');
+  assert.ok(HUB_HTML.includes('계산기 6종 — 전용 페이지'), 'hub calc index');
+  assert.ok(HUB_HTML.includes('여섯 계산기는 계속 무료입니다'), 'hub recs lede');
   assert.ok(HUB_HTML.includes('href="https://www.latpeed.com/products/pxWxG"'), 'hub bundle card link');
   assert.ok(HUB_HTML.includes('올인원 팩 보기'), 'hub bundle card button');
   for (const page of PAGES) {
     if (page.key !== 'cafe') assert.ok(docs[page.key].includes('../cafe/'), page.key + ' → cafe');
-    assert.ok(docs[page.key].includes('다섯 계산기 한 화면에서 보기'), page.key + ' index count');
-    assert.ok(docs[page.key].includes('한국형 계산기 5종'), page.key + ' footer count');
+    if (page.key !== 'fixed-cost') assert.ok(docs[page.key].includes('../fixed-cost/'), page.key + ' → fixed-cost');
+    assert.ok(docs[page.key].includes('여섯 계산기 한 화면에서 보기'), page.key + ' index count');
+    assert.ok(docs[page.key].includes('한국형 계산기 6종'), page.key + ' footer count');
   }
+});
+
+test('/kr/fixed-cost/ 페이지와 허브 6번 탭에 크몽 #913775 고정비 가계부 카드와 링크가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'fixed-cost.html'));
+  const page = docs['fixed-cost'];
+  const hub = HUB_HTML;
+  const link = 'https://kmong.com/gig/913775';
+  assert.ok(page.includes('href="' + link + '"'), 'fixed-cost page link');
+  assert.ok(template.includes('href="' + link + '"'), 'fixed-cost template link');
+  assert.ok(hub.includes('href="' + link + '"'), 'hub fixed-cost panel link');
+  assert.ok(page.includes('2027 고정비 절약 엑셀 자동 가계부 템플릿'), 'fixed-cost card title');
+  assert.ok(hub.includes('2027 고정비 절약 엑셀 자동 가계부 템플릿'), 'hub card title');
+  assert.ok(page.includes('9,000원'), 'price');
+  assert.ok(page.includes('크몽 #913775'), 'kmong id');
+  assert.ok(page.includes('id="fixed-csv"') && page.includes('id="fixed-print"'), 'report buttons');
+  assert.ok(page.includes('id="fixed-dynamic-title"') && page.includes('id="fixed-dynamic-link"'), 'dynamic CTA');
+  assert.ok(/<div class="dynamic-cta" id="fixed-dynamic-cta">[\s\S]*?https:\/\/kmong\.com\/gig\/913775/.test(page), 'dynamic CTA links to kmong');
+  assert.ok(/<div class="result-rec">[\s\S]*?https:\/\/kmong\.com\/gig\/913775/.test(page), 'result card links to kmong');
+  assert.ok(/<div class="cta-actions">[\s\S]*?https:\/\/kmong\.com\/gig\/913775/.test(page), 'bottom CTA links to kmong');
+  const count = (page.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+  assert.ok(count >= 4, 'fixed-cost page kmong links: ' + count);
+  assert.ok(page.includes('data-lead-url="kr"'), 'lead magnet stays on TeXQn');
+  assert.ok(hub.includes('id="panel-fixed-cost"'), 'hub fixed-cost panel');
+  assert.ok(hub.includes('id="tab-fixed-cost"'), 'hub fixed-cost tab');
+  assert.ok(hub.includes('href="fixed-cost/"'), 'hub fixed-cost card link');
+});
+
+test('/kr/tax/ 페이지에 개인화 CSV·인쇄 버튼과 동적 CTA가 있다', () => {
+  const page = docs.tax;
+  const hub = HUB_HTML;
+  assert.ok(page.includes('id="tax-csv"') && page.includes('id="tax-print"'), 'report buttons');
+  assert.ok(page.includes('id="tax-dynamic-cta"') && page.includes('id="tax-dynamic-link"'), 'dynamic CTA');
+  assert.ok(page.includes('id="tax-cta-dynamic"'), 'bottom CTA dynamic line');
+  assert.ok(hub.includes('id="tax-csv"') && hub.includes('id="tax-dynamic-cta"'), 'hub tax panel carries the same blocks');
 });
 
 test('/kr/seller/ 심화 글에 1688 구매대행 관부가세 글(1085) 카드가 있다', () => {
@@ -340,7 +385,7 @@ test('canonical·og:url 이 자기 주소를 가리킨다', () => {
   }
 });
 
-test('구글 서치콘솔 인증 태그가 네 페이지 모두에 있다', () => {
+test('구글 서치콘솔 인증 태그가 모든 페이지에 있다', () => {
   const tag = '<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />';
   assert.ok(HUB_HTML.includes(tag), 'kr/index.html');
   for (const page of PAGES) assert.ok(docs[page.key].includes(tag), page.key);
@@ -451,7 +496,7 @@ test('CSS 가 전용 페이지의 클래스를 모두 정의한다', () => {
 test('전용 페이지에서도 기본 예시 결과가 계산된다', () => {
   for (const page of PAGES) {
     const dom = createFrom(docs[page.key], '');
-    const headlineIds = { tax: 'tax-headline', seller: 'seller-headline', landlord: 'rent-headline', beauty: 'beauty-hourly', cafe: 'cafe-headline' };
+    const headlineIds = { tax: 'tax-headline', seller: 'seller-headline', landlord: 'rent-headline', beauty: 'beauty-hourly', cafe: 'cafe-headline', 'fixed-cost': 'fixed-headline' };
     const headlineId = headlineIds[page.key];
     assert.equal(dom.document.getElementById(headlineId).textContent, page.headline, page.key + ' 결과');
   }
@@ -462,13 +507,13 @@ test('전용 페이지에는 탭이 없고 자기 패널만 보인다', () => {
     const html = docs[page.key];
     assert.ok(!/id="tabs"/.test(html), page.key + ' 탭 목록');
     assert.ok(!/role="tabpanel"/.test(html), page.key + ' tabpanel 역할');
-    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord|beauty|cafe)"/g)].map((m) => m[1]);
+    const panels = [...html.matchAll(/id="panel-(tax|seller|landlord|beauty|cafe|fixed-cost)"/g)].map((m) => m[1]);
     assert.deepEqual(panels, [page.key], page.key + ' 패널');
     assert.ok(!/class="panel panel-standalone" id="panel-[a-z]+"[^>]*\shidden/.test(html), page.key + ' hidden 패널');
   }
 });
 
-test('sitemap.xml 이 다섯 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
+test('sitemap.xml 이 여섯 전용 주소를 담고 ?tool= 쿼리는 싣지 않는다', () => {
   const locs = attrAll(SITEMAP, 'loc').concat([...SITEMAP.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
   const unique = [...new Set(locs)];
   for (const page of PAGES) {
@@ -483,7 +528,7 @@ test('sitemap.xml 이 다섯 전용 주소를 담고 ?tool= 쿼리는 싣지 않
   assert.ok(SITEMAP.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
 });
 
-test('허브가 다섯 전용 페이지로 가는 링크를 제공한다', () => {
+test('허브가 여섯 전용 페이지로 가는 링크를 제공한다', () => {
   const hrefs = attrAll(HUB_HTML, 'href');
   for (const page of PAGES) {
     assert.ok(hrefs.includes(page.dir + '/'), '허브 → ' + page.dir);

@@ -443,18 +443,48 @@ def main():
             errors.append(f"missing DuesR product link in {path.relative_to(ROOT)}")
     if kr_hub.exists():
         hub_text = kr_hub.read_text(encoding="utf-8")
-        for marker in ('id="panel-cafe"', 'id="tab-cafe"', 'href="cafe/"', "카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기", "무료 계산기 5종", "계산기 5종 — 전용 페이지"):
+        for marker in ('id="panel-cafe"', 'id="tab-cafe"', 'href="cafe/"', "카페·베이커리·소형 음식점 메뉴 원가·손익분기 계산기", "무료 계산기 6종", "계산기 6종 — 전용 페이지"):
             if marker not in hub_text:
                 errors.append(f"Korean hub missing cafe marker: {marker}")
         if "4종" in hub_text or "네 계산기" in hub_text:
             errors.append("Korean hub still carries a 4종 / 네 계산기 count")
-    for key in ("tax", "seller", "landlord", "beauty"):
+        for marker in ('id="panel-fixed-cost"', 'id="tab-fixed-cost"', 'href="fixed-cost/"', "2027 고정비 절약 계산기", "https://kmong.com/gig/913775"):
+            if marker not in hub_text:
+                errors.append(f"Korean hub missing fixed-cost marker: {marker}")
+    for key in ("tax", "seller", "landlord", "beauty", "cafe"):
         page_path = ROOT / "kr" / key / "index.html"
-        if page_path.exists() and 'href="../cafe/"' not in page_path.read_text(encoding="utf-8"):
-            errors.append(f"/kr/{key}/ should link the cafe calculator")
+        if page_path.exists():
+            page_text = page_path.read_text(encoding="utf-8")
+            if key != "cafe" and 'href="../cafe/"' not in page_text:
+                errors.append(f"/kr/{key}/ should link the cafe calculator")
+            if key != "fixed-cost" and 'href="../fixed-cost/"' not in page_text:
+                errors.append(f"/kr/{key}/ should link the fixed-cost calculator")
     sitemap_path = ROOT / "sitemap.xml"
-    if sitemap_path.exists() and "https://masterkeydigital.github.io/masterkey-tools/kr/cafe/" not in sitemap_path.read_text(encoding="utf-8"):
-        errors.append("sitemap.xml is missing /kr/cafe/")
+    if sitemap_path.exists():
+        sitemap_text = sitemap_path.read_text(encoding="utf-8")
+        if "https://masterkeydigital.github.io/masterkey-tools/kr/cafe/" not in sitemap_text:
+            errors.append("sitemap.xml is missing /kr/cafe/")
+        if "https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/" not in sitemap_text:
+            errors.append("sitemap.xml is missing /kr/fixed-cost/")
+
+    # Korean fixed-cost savings calculator: hub panel, dedicated /kr/fixed-cost/ page and the Kmung #913775 template
+    kr_fixed = ROOT / "kr" / "fixed-cost" / "index.html"
+    kr_fixed_template = ROOT / "kr" / "build" / "pages" / "fixed-cost.html"
+    if not kr_fixed.exists():
+        errors.append("missing Korean page: kr/fixed-cost/index.html")
+    else:
+        fixed_text = kr_fixed.read_text(encoding="utf-8")
+        if fixed_text.count("https://kmong.com/gig/913775") < 4:
+            errors.append("the /kr/fixed-cost/ page should link kmong #913775 in the result card, CTA and footer")
+        if "2027 고정비 절약 계산기" not in fixed_text:
+            errors.append("the /kr/fixed-cost/ page is missing its title")
+        if "2027 고정비 절약 엑셀 자동 가계부 템플릿" not in fixed_text:
+            errors.append("the /kr/fixed-cost/ page is missing the Kmung product title")
+        for target in ("fixed-csv", "fixed-print", "fixed-dynamic-title", "fixed-headline", "fixed-three-year-fv"):
+            if f'id="{target}"' not in fixed_text:
+                errors.append(f"the /kr/fixed-cost/ page is missing id={target}")
+    if not kr_fixed_template.exists():
+        errors.append("missing Korean template: kr/build/pages/fixed-cost.html")
 
     print(f"ids: {len(ids)}, classes in HTML: {len(html_classes)}, CSS selectors: {len(css)}")
     print(f"headings: {len(parser.headings)}, images: {len(parser.imgs)}, links: {len(parser.links)}, inputs: {len(parser.inputs)}")

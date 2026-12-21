@@ -26,6 +26,7 @@ PAGES = {
     "landlord": "임대소득세",
     "beauty": "1인샵 원가",
     "cafe": "카페 원가",
+    "fixed-cost": "고정비 절약",
 }
 
 PLACEHOLDER = "{{PANEL}}"

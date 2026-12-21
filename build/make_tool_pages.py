@@ -19,8 +19,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HUB = ROOT / "index.html"
 SITE = "https://masterkeydigital.github.io/masterkey-tools/"
-CSS_VERSION = "20261220a"
-JS_VERSION = "20261220c"
+CSS_VERSION = "20261221a"
+JS_VERSION = "20261221a"
 
 PLACEHOLDER_PANEL_LINK = re.compile(r'[ \t]*<p class="panel-link">.*?</p>\n?', re.S)
 

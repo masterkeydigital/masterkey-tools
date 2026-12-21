@@ -807,3 +807,97 @@ test('임의 입력 200건: 카페 공헌이익과 손익분기 잔수가 구성
     }
   }
 });
+
+/* ---------- 6. 고정비 절약 ---------- */
+
+test('fixedCost: 기본 예시(월 78만원 · 20% · 연 4%)', () => {
+  const r = KRCalc.fixedCost({
+    telecom: 140000, subscription: 60000, insurance: 220000, debt: 200000, utility: 160000,
+    cutRate: 20, annualReturn: 4
+  });
+  assert.equal(r.monthlyTotal, 780000);
+  assert.equal(r.annualTotal, 9360000);
+  near(r.monthlySave, 156000);
+  near(r.annualSave, 1872000);
+  near(r.afterMonthly, 624000);
+  near(r.threeYearSimple, 5616000);
+  near(r.oneYearGrown, 1906076.6, 'one year future value', 1);
+  near(r.threeYearGrown, 5950010, 'three year future value', 5);
+  assert.equal(r.topName, '보험료');
+  near(r.topShare, 220000 / 780000, 'top share');
+});
+
+test('fixedCost: 절감률·운용수익률 0이면 그만큼만 계산한다', () => {
+  const zero = KRCalc.fixedCost({ telecom: 100000, cutRate: 20, annualReturn: 0 });
+  near(zero.monthlySave, 20000);
+  near(zero.oneYearGrown, 240000);
+  near(zero.threeYearGrown, 720000);
+  const none = KRCalc.fixedCost({ telecom: 100000, cutRate: 0, annualReturn: 4 });
+  near(none.monthlySave, 0);
+  near(none.threeYearGrown, 0);
+});
+
+test('fixedCost: 금액이 없으면 경고하고 가장 큰 항목은 없다', () => {
+  const r = KRCalc.fixedCost({});
+  assert.equal(r.monthlyTotal, 0);
+  assert.equal(r.topName, '');
+  assert.ok(r.warnings.length >= 1);
+});
+
+test('fixedCta: 방금 계산된 월·연 절감액을 문장에 담고 크몽 9,000원으로 연결한다', () => {
+  const r = KRCalc.fixedCost({ telecom: 140000, subscription: 60000, insurance: 220000, debt: 200000, utility: 160000, cutRate: 20, annualReturn: 4 });
+  const cta = KRCalc.fixedCta(r);
+  assert.equal(cta.title, '방금 계산된 월 15.6만원(연 187.2만원) 절감을 1년 내내 자동으로 지키려면 → 2027 고정비 절약 엑셀 자동 가계부 (크몽 9,000원)');
+  assert.equal(cta.url, 'https://kmong.com/gig/913775');
+  assert.ok(cta.ctaLabel.includes('9,000원'));
+  assert.ok(cta.line.includes('가장 큰 항목은 보험료(220,000원)'));
+  const empty = KRCalc.fixedCta(KRCalc.fixedCost({}));
+  assert.ok(empty.title.includes('금액을 넣으면'));
+});
+
+test('fixedReport: CSV는 UTF-8 BOM으로 시작하고 입력·결과·다음 단계가 들어간다', () => {
+  const r = KRCalc.fixedCost({ telecom: 140000, subscription: 60000, insurance: 220000, debt: 200000, utility: 160000, cutRate: 20, annualReturn: 4 });
+  const report = KRCalc.fixedReport(r);
+  assert.equal(report.csv.charCodeAt(0), 0xFEFF, 'BOM');
+  ['입력,통신비,140000', '입력,보험료,220000', '입력,목표 절감률,20', '결과,월 고정비 합계,780000',
+    '결과,월 절감액,156000', '결과,연 절감액,1872000', '결과,3년 운용 누적,5950010',
+    '다음 단계,2027 고정비 절약 엑셀 자동 가계부 템플릿,', 'https://kmong.com/gig/913775'].forEach((row) => {
+    assert.ok(report.csv.includes(row), 'missing row: ' + row);
+  });
+  assert.equal(report.filename, 'masterkey-2027-fixed-cost-plan.csv');
+  const html = KRCalc.reportHtml(report);
+  assert.ok(html.includes('2027 고정비 절약 계획'));
+  assert.ok(html.includes('156,000원'));
+  assert.ok(html.includes('https://kmong.com/gig/913775'));
+});
+
+test('taxCta: 환급·추가납부·매달 떼어 둘 돈을 문장에 담는다', () => {
+  const refund = KRCalc.taxpayer({ type: 'freelance', sales: 5000000, purchases: 800000, expenseRate: 70, withholdingRate: 3.3, deduction: 1500000 });
+  const cta = KRCalc.taxCta(refund);
+  assert.ok(cta.title.includes('환급 643,500원'), cta.title);
+  assert.ok(cta.title.includes('환급은 신고해야 받습니다'));
+  assert.equal(cta.url, 'https://www.latpeed.com/products/73lbv');
+  const extra = KRCalc.taxpayer({ type: 'freelance', sales: 5000000, purchases: 800000, expenseRate: 70, withholdingRate: 0, deduction: 1500000 });
+  const extraCta = KRCalc.taxCta(extra);
+  assert.ok(extraCta.title.startsWith('5월에 더 낼 세금'), extraCta.title);
+  assert.ok(extraCta.title.includes('매달 떼어 둘 돈은'), extraCta.title);
+  const general = KRCalc.taxpayer({ type: 'general', sales: 5000000, purchases: 800000, expenseRate: 70, withholdingRate: 3.3 });
+  assert.ok(KRCalc.taxCta(general).title.includes('부가세'), 'VAT mentioned for general taxpayers');
+});
+
+test('taxReport: CSV는 UTF-8 BOM으로 시작하고 매출·환급·세금 항목이 들어간다', () => {
+  const r = KRCalc.taxpayer({ type: 'freelance', sales: 5000000, purchases: 800000, expenseRate: 70, withholdingRate: 3.3, deduction: 1500000 });
+  const report = KRCalc.taxReport(r);
+  assert.equal(report.csv.charCodeAt(0), 0xFEFF, 'BOM');
+  ['입력,과세 유형,프리랜서(3.3% 인적용역)', '입력,월 매출,5000000', '입력,경비율,70',
+    '결과,종합소득세 + 지방소득세,1336500', '결과,기납부 3.3%,1980000', '결과,5월 정산(환급 + / 추가납부 −),643500',
+    '다음 단계,2027 1인 사업자·프리랜서 부가세·종소세·경비 자동 관리 장부,'].forEach((row) => {
+    assert.ok(report.csv.includes(row), 'missing row: ' + row);
+  });
+  assert.equal(report.filename, 'masterkey-2027-tax-refund-plan.csv');
+  assert.ok(KRCalc.reportHtml(report).includes('643,500원'));
+});
+
+test('buildCsv: 쉼표와 따옴표를 이스케이프한다', () => {
+  assert.equal(KRCalc.buildCsv([['a,b', 'say "hi"', '보통']]), '\uFEFF"a,b","say ""hi""",보통\r\n');
+});

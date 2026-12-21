@@ -149,6 +149,17 @@ test('the plain hub keeps the root canonical', function () {
   }
 });
 
+test('dedicated emergency-fund and saas-runway pages carry the report export and dynamic CTA blocks', function () {
+  const pairs = [['emergency-fund', 'ef'], ['saas-runway', 'saas']];
+  pairs.forEach(function (pair) {
+    const html = fs.readFileSync(path.join(ROOT, 'tools', pair[0], 'index.html'), 'utf8');
+    ['-csv', '-print', '-dynamic-title', '-dynamic-link', '-cta-dynamic'].forEach(function (suffix) {
+      if (html.indexOf('id="' + pair[1] + suffix + '"') === -1) throw new Error(pair[0] + ' missing ' + pair[1] + suffix);
+    });
+    if (html.indexOf('dynamic-cta') === -1) throw new Error(pair[0] + ' missing dynamic CTA block');
+  });
+});
+
 for (const failure of failures) console.log('  FAIL ' + failure);
 console.log('전용 툴 페이지 테스트: ' + passed + '/' + (passed + failures.length) + ' 통과');
 process.exit(failures.length === 0 ? 0 : 1);

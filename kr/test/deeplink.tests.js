@@ -5,7 +5,7 @@ const { test, assert } = require('./harness');
 const { createPage } = require('./dom-stub');
 
 function activePanel(page) {
-  const keys = ['tax', 'seller', 'landlord', 'beauty', 'cafe'];
+  const keys = ['tax', 'seller', 'landlord', 'beauty', 'cafe', 'fixed-cost'];
   return keys.filter((key) => !page.document.getElementById('panel-' + key).hidden);
 }
 
@@ -43,6 +43,13 @@ test('?tool=cafe → 5번 탭', () => {
   assert.equal(page.document.getElementById('tab-beauty').getAttribute('aria-selected'), 'false');
   assert.equal(page.document.getElementById('cafe-headline').textContent, '1,968원');
   assert.equal(page.document.getElementById('cafe-verdict').textContent, '양호');
+});
+
+test('?tool=fixed-cost → 6번 탭', () => {
+  const page = createPage('?tool=fixed-cost');
+  assert.deepEqual(activePanel(page), ['fixed-cost']);
+  assert.equal(page.document.getElementById('tab-fixed-cost').getAttribute('aria-selected'), 'true');
+  assert.equal(page.document.getElementById('fixed-headline').textContent, '156,000원');
 });
 
 test('?tool= 값이 대소문자·오타여도 안전하다', () => {

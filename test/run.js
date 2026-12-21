@@ -571,6 +571,83 @@ test('regression: seller margin', () => {
   near(p.netProfit, 8.39, 'net profit per sale', 0.01);
 });
 
+/* ---------- unit: personalised report (CSV) and dynamic CTA ---------- */
+
+test('report: the emergency fund CSV carries a UTF-8 BOM and the visitor\'s own numbers', () => {
+  const p = Calc.emergencyPlan({ expenses: 3200, cover: 6, saved: 4000, monthly: 600, debtBalance: 5000, debtApr: 22 });
+  const r = Calc.emergencyReport(p);
+  assert.equal(r.csv.charCodeAt(0), 0xFEFF, 'BOM first');
+  assert.ok(r.csv.indexOf('\r\n') !== -1, 'CRLF line endings');
+  ['Essential monthly expenses,3200', 'Current emergency fund,4000', 'Monthly amount set aside,600',
+    'High-interest debt balance,5000', 'Target emergency fund,19200', 'Still to save,15200',
+    'Time to reach the target,26', 'Debt paid off in,10', 'Debt interest saved by paying debt first,3678',
+    'Next step,'].forEach((row) => assert.ok(r.csv.indexOf(row) !== -1, 'missing row: ' + row));
+  assert.equal(r.filename, 'masterkey-2027-emergency-fund-plan.csv');
+  assert.ok(r.nextStep.url.indexOf('?code=2027LAUNCH') !== -1, 'Gumroad link keeps the launch code');
+  const html = Calc.reportHtml(r);
+  assert.ok(html.indexOf('$19,200') !== -1, 'print report shows the target');
+  assert.ok(html.indexOf('$3,678') !== -1, 'print report shows the interest saved');
+  assert.ok(html.indexOf('<table>') !== -1 && html.indexOf('</article>') !== -1, 'print report is a clean table');
+});
+
+test('report: CSV cells escape commas and quotes', () => {
+  const csv = Calc.buildCsv([['a,b', 'say "hi"', 'plain']]);
+  assert.equal(csv, '\uFEFF"a,b","say ""hi""",plain\r\n');
+});
+
+test('report: the SaaS CSV carries the input figures, runway and verdict', () => {
+  const p = Calc.saasPlan({ customers: 140, arpu: 39, newCustomers: 30, churnPct: 4, grossMarginPct: 82, cac: 150, opex: 9500, cash: 150000 });
+  const r = Calc.saasReport(p);
+  assert.equal(r.csv.charCodeAt(0), 0xFEFF, 'BOM first');
+  ['Active customers,140', 'ARPU,39', 'Monthly churn,4', 'Cash in the bank,150000',
+    'Starting MRR,5460', 'Net new MRR,952', 'Net MRR growth,17.4', 'LTV:CAC,5.3',
+    'Cash runway,15.8', 'Runway verdict,Watch'].forEach((row) => assert.ok(r.csv.indexOf(row) !== -1, 'missing row: ' + row));
+  assert.equal(r.filename, 'masterkey-2027-saas-runway-plan.csv');
+  assert.ok(Calc.reportHtml(r).indexOf('15.8 months runway (Watch)') !== -1, 'print subtitle');
+});
+
+test('dynamic CTA: emergency fund projects the visitor\'s own interest savings and payoff months', () => {
+  const p = Calc.emergencyPlan({ expenses: 3200, cover: 6, saved: 4000, monthly: 600, debtBalance: 5000, debtApr: 22 });
+  const cta = Calc.emergencyCta(p);
+  assert.equal(cta.kind, 'debt');
+  assert.ok(cta.title.indexOf('$3,678 interest savings') !== -1, cta.title);
+  assert.ok(cta.title.indexOf('10-month payoff') !== -1, cta.title);
+  assert.ok(cta.note.indexOf('22% APR') !== -1, cta.note);
+  assert.ok(cta.urls.gumroad.endsWith('?code=2027LAUNCH'), 'Gumroad launch code');
+  assert.equal(cta.urls.payhip, 'https://payhip.com/b/73r9p');
+  assert.equal(cta.urls.kofi, 'https://ko-fi.com/s/ebbc797f4b');
+  assert.ok(cta.offer.indexOf('$19.90 → $15.92') !== -1, cta.offer);
+});
+
+test('dynamic CTA: emergency fund falls back to the habit planner without debt and to help when inputs are empty', () => {
+  const noDebt = Calc.emergencyPlan({ expenses: 3200, cover: 6, saved: 4000, monthly: 600, debtBalance: 0, debtApr: 0 });
+  const fund = Calc.emergencyCta(noDebt);
+  assert.equal(fund.kind, 'fund');
+  assert.ok(fund.title.indexOf('$15,200 more') !== -1, fund.title);
+  assert.ok(fund.title.indexOf('26 months') !== -1, fund.title);
+  assert.ok(fund.urls.gumroad.indexOf('minimalist-weekly-habit-planner?code=2027LAUNCH') !== -1, fund.urls.gumroad);
+  const funded = Calc.emergencyPlan({ expenses: 3200, cover: 6, saved: 25000, monthly: 600, debtBalance: 0, debtApr: 0 });
+  assert.ok(Calc.emergencyCta(funded).title.indexOf('already covered') !== -1);
+  const bad = Calc.emergencyPlan({ expenses: 0, cover: 6, saved: 4000, monthly: 600, debtBalance: 0, debtApr: 0 });
+  const idle = Calc.emergencyCta(bad);
+  assert.equal(idle.kind, 'idle');
+  assert.ok(idle.title.indexOf('essential monthly expenses') !== -1);
+});
+
+test('dynamic CTA: SaaS runway reflects burn, runway months and cash-flow-positive state', () => {
+  const p = Calc.saasPlan({ customers: 140, arpu: 39, newCustomers: 30, churnPct: 4, grossMarginPct: 82, cac: 150, opex: 9500, cash: 150000 });
+  const cta = Calc.saasCta(p);
+  assert.ok(cta.title.indexOf('$9,523 net monthly burn') !== -1, cta.title);
+  assert.ok(cta.title.indexOf('15.8 months of runway') !== -1, cta.title);
+  assert.ok(cta.title.indexOf('Watch') !== -1, cta.title);
+  assert.ok(cta.urls.gumroad.indexOf('2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH') !== -1, cta.urls.gumroad);
+  assert.equal(cta.urls.payhip, 'https://payhip.com/b/M5WGw');
+  const positive = Calc.saasPlan({ customers: 140, arpu: 39, newCustomers: 0, churnPct: 4, grossMarginPct: 82, cac: 150, opex: 1000, cash: 150000 });
+  const pos = Calc.saasCta(positive);
+  assert.ok(pos.title.indexOf('cash-flow positive') !== -1, pos.title);
+  assert.ok(pos.title.indexOf('$3,477') !== -1, pos.title);
+});
+
 /* ---------- DOM: the Airbnb panel renders ---------- */
 
 function htmlIds() {
@@ -1102,6 +1179,60 @@ test('dom: ?tool=debt-payoff opens the emergency fund & debt payoff panel with t
   assert.equal(linked.document.getElementById('tab-fund').getAttribute('aria-selected'), 'true');
 });
 
+test('dom: the emergency fund dynamic CTA follows the visitor\'s numbers', () => {
+  const c = buildDom();
+  const t = (id) => c.document.getElementById(id).textContent;
+  assert.ok(t('ef-dynamic-title').indexOf('$3,678 interest savings') !== -1, t('ef-dynamic-title'));
+  assert.ok(t('ef-dynamic-title').indexOf('10-month payoff') !== -1, t('ef-dynamic-title'));
+  assert.ok(t('ef-dynamic-link').indexOf('10-month payoff') !== -1, t('ef-dynamic-link'));
+  assert.ok(c.document.getElementById('ef-dynamic-link').getAttribute('href').endsWith('?code=2027LAUNCH'));
+  assert.ok(c.document.getElementById('ef-dynamic-kofi').getAttribute('href').indexOf('ko-fi.com') !== -1);
+  assert.ok(t('ef-cta-dynamic').indexOf('$3,678') !== -1, t('ef-cta-dynamic'));
+  c.document.getElementById('ef-debt-balance').value = '0';
+  c.document.getElementById('ef-debt-balance').dispatch('input');
+  assert.ok(t('ef-dynamic-title').indexOf('$15,200 more') !== -1, t('ef-dynamic-title'));
+  assert.ok(c.document.getElementById('ef-dynamic-link').getAttribute('href').indexOf('minimalist-weekly-habit-planner') !== -1);
+  assert.ok(t('ef-dynamic-offer').indexOf('$9.90 → $7.92') !== -1, t('ef-dynamic-offer'));
+  c.document.getElementById('ef-reset').dispatch('click');
+  assert.ok(t('ef-dynamic-title').indexOf('$3,678 interest savings') !== -1, t('ef-dynamic-title'));
+});
+
+test('dom: the report buttons build a print report and run CSV download without errors', () => {
+  const c = buildDom();
+  let printed = 0;
+  c.window.print = function () { printed += 1; };
+  c.document.getElementById('ef-print').dispatch('click');
+  assert.equal(printed, 1, 'window.print called');
+  const box = c.document.body.children.filter((n) => n.className === 'print-report')[0];
+  assert.ok(box, 'print report container created');
+  assert.ok(box.innerHTML.indexOf('2027 Emergency Fund &amp; Debt Payoff Plan') !== -1, 'print report title');
+  assert.ok(box.innerHTML.indexOf('$3,678') !== -1, 'print report includes the dynamic next step');
+  assert.ok(c.document.body.className.indexOf('is-printing-report') !== -1, 'print class on body');
+  c.document.getElementById('ef-csv').dispatch('click');
+  c.document.getElementById('saas-csv').dispatch('click');
+  c.document.getElementById('saas-print').dispatch('click');
+  assert.equal(printed, 2, 'SaaS print report');
+  const boxes = c.document.body.children.filter((n) => n.className === 'print-report');
+  assert.ok(boxes[boxes.length - 1].innerHTML.indexOf('2027 SaaS MRR &amp; Runway Plan') !== -1, 'SaaS print report title');
+});
+
+test('dom: the SaaS dynamic CTA follows burn, runway and the cash-flow-positive switch', () => {
+  const c = buildDom();
+  const t = (id) => c.document.getElementById(id).textContent;
+  assert.ok(t('saas-dynamic-title').indexOf('$9,523 net monthly burn') !== -1, t('saas-dynamic-title'));
+  assert.ok(t('saas-dynamic-title').indexOf('15.8 months of runway') !== -1, t('saas-dynamic-title'));
+  assert.ok(c.document.getElementById('saas-dynamic-link').getAttribute('href').indexOf('2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH') !== -1);
+  assert.ok(t('saas-cta-dynamic').indexOf('15.8 months') !== -1, t('saas-cta-dynamic'));
+  c.document.getElementById('saas-opex').value = '1000';
+  c.document.getElementById('saas-opex').dispatch('input');
+  c.document.getElementById('saas-new').value = '0';
+  c.document.getElementById('saas-new').dispatch('input');
+  assert.ok(t('saas-dynamic-title').indexOf('cash-flow positive') !== -1, t('saas-dynamic-title'));
+  assert.ok(t('saas-dynamic-title').indexOf('$3,477') !== -1, t('saas-dynamic-title'));
+  c.document.getElementById('saas-reset').dispatch('click');
+  assert.ok(t('saas-dynamic-title').indexOf('15.8 months of runway') !== -1, t('saas-dynamic-title'));
+});
+
 test('dom: the debt payoff planner launch offers hide once their code has expired', () => {
   const expired = buildDom(null, { expireBadges: ['debt-badge', 'rec-debt-badge', 'recard-debt-badge'] });
   ['debt-badge', 'rec-debt-badge', 'recard-debt-badge'].forEach((id) => {
@@ -1118,6 +1249,30 @@ test('dom: the debt payoff planner launch offers hide once their code has expire
 });
 
 /* ---------- page wiring: offers, lead magnets, bundle ---------- */
+
+test('page: emergency fund and SaaS panels carry CSV / print export and dynamic CTA blocks', () => {
+  ['ef', 'saas'].forEach((prefix) => {
+    ['-csv', '-print', '-dynamic-kicker', '-dynamic-title', '-dynamic-note', '-dynamic-link', '-dynamic-offer', '-cta-dynamic'].forEach((suffix) => {
+      assert.ok(HTML.indexOf('id="' + prefix + suffix + '"') !== -1, prefix + suffix);
+    });
+  });
+  assert.ok(/id="ef-dynamic-offer"[^>]*data-expires="2026-12-24T00:00:00\+09:00"/.test(HTML), 'emergency dynamic offer expiry');
+  assert.ok(/id="saas-dynamic-offer"[^>]*data-expires="2026-12-24T00:00:00\+09:00"/.test(HTML), 'SaaS dynamic offer expiry');
+  assert.ok(HTML.indexOf('id="ef-dynamic-link" href="https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner?code=2027LAUNCH"') !== -1, 'emergency dynamic link');
+  assert.ok(HTML.indexOf('id="saas-dynamic-link" href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH"') !== -1, 'SaaS dynamic link');
+  assert.ok(HTML.indexOf('href="https://payhip.com/b/73r9p" target="_blank" rel="noopener">Payhip</a> · <a id="ef-dynamic-kofi"') !== -1, 'emergency dynamic Payhip link');
+  assert.ok(HTML.indexOf('href="https://payhip.com/b/M5WGw" target="_blank" rel="noopener">Payhip</a> · <a id="saas-dynamic-kofi"') !== -1, 'SaaS dynamic Payhip link');
+});
+
+test('dom: the dynamic offer lines hide once the 2027LAUNCH code has expired', () => {
+  const expired = buildDom(null, { expireBadges: ['ef-dynamic-offer', 'saas-dynamic-offer'] });
+  assert.equal(expired.document.getElementById('ef-dynamic-offer').hidden, true);
+  assert.equal(expired.document.getElementById('saas-dynamic-offer').hidden, true);
+  const live = buildDom();
+  assert.equal(live.document.getElementById('ef-dynamic-offer').hidden, false);
+  assert.equal(live.document.getElementById('saas-dynamic-offer').hidden, false);
+});
+
 
 test('page: every lead magnet points straight at the free cheat sheet', () => {
   const anchors = HTML.match(/<a[^>]*data-lead-url="en"[^>]*>/g) || [];

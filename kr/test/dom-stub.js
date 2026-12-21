@@ -92,6 +92,23 @@ El.prototype.querySelector = function () {
   return null;
 };
 
+El.prototype.appendChild = function (child) {
+  child.parentNode = this;
+  this.children.push(child);
+  return child;
+};
+
+El.prototype.removeChild = function (child) {
+  const index = this.children.indexOf(child);
+  if (index !== -1) this.children.splice(index, 1);
+  child.parentNode = null;
+  return child;
+};
+
+El.prototype.click = function () {
+  this.clicked = true;
+};
+
 function attr(attrs, name) {
   const match = attrs.match(new RegExp('\\s' + name + '="([^"]*)"'));
   return match ? match[1] : null;

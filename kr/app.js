@@ -47,6 +47,17 @@
     return comma(rounded) + '만원';
   }
 
+  /* 소수 한 자리를 살려 15.6만원처럼 읽히게 한다 (동적 CTA·리포트용). */
+  function manwon1(v) {
+    if (!isFinite(v)) return '–';
+    var sign = v < 0 ? '−' : '';
+    var rounded = Math.round((Math.abs(v) / 10000) * 10) / 10;
+    var whole = Math.floor(rounded);
+    var frac = Math.round((rounded - whole) * 10);
+    var wholeText = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return sign + wholeText + (frac ? '.' + frac : '') + '만원';
+  }
+
   /* ---------- 종합소득세 기본세율 (2026년 귀속, 소득세법 §55) ---------- */
 
   var TAX_BRACKETS = [
@@ -559,6 +570,291 @@
     };
   }
 
+  /* ---------- 6. 2027 고정비 절약 ----------
+     월 고정비 합계 × 절감률 = 월 절감액, × 12 = 연 절감액.
+     3년 단순 누적 = 연 절감액 × 3.
+     운용 누적 = 매달 월 절감액을 연 운용수익률의 월 환산 복리로 적립한 미래가치.
+     기본값(월 78만원 · 절감률 20% · 연 4%)에서는 월 15.6만원, 연 187.2만원, 3년 운용 약 600만원이 나온다. */
+
+  var FIXED_CATEGORIES = [
+    { key: 'telecom', id: 'fixed-telecom', name: '통신비', hint: '휴대폰·인터넷·TV' },
+    { key: 'subscription', id: 'fixed-sub', name: '구독·멤버십', hint: 'OTT·음악·앱·정기배송' },
+    { key: 'insurance', id: 'fixed-insurance', name: '보험료', hint: '중복·불필요 점검' },
+    { key: 'debt', id: 'fixed-debt', name: '대출·카드 이자', hint: '고금리·할부' },
+    { key: 'utility', id: 'fixed-utility', name: '공과금·정기결제', hint: '관리비 고정분·헬스장' }
+  ];
+
+  function futureValue(pmt, annualRate, months) {
+    if (pmt <= 0) return 0;
+    if (annualRate <= 0) return pmt * months;
+    var monthlyRate = Math.pow(1 + annualRate, 1 / 12) - 1;
+    return pmt * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+  }
+
+  function fixedCost(options) {
+    var o = options || {};
+    var items = [];
+    var monthlyTotal = 0;
+    var i;
+    for (i = 0; i < FIXED_CATEGORIES.length; i++) {
+      var cat = FIXED_CATEGORIES[i];
+      var amount = Math.round(clamp(num(o[cat.key]), 0, 1e9));
+      monthlyTotal += amount;
+      items.push({ key: cat.key, name: cat.name, amount: amount, save: 0, share: 0 });
+    }
+    var cutRate = clamp(num(o.cutRate, 20), 0, 100) / 100;
+    var annualReturn = clamp(num(o.annualReturn, 4), 0, 30) / 100;
+
+    var monthlySave = monthlyTotal * cutRate;
+    var annualSave = monthlySave * 12;
+    var annualTotal = monthlyTotal * 12;
+    var afterMonthly = monthlyTotal - monthlySave;
+    var threeYearSimple = annualSave * 3;
+    var oneYearGrown = futureValue(monthlySave, annualReturn, 12);
+    var threeYearGrown = futureValue(monthlySave, annualReturn, 36);
+
+    var top = null;
+    for (i = 0; i < items.length; i++) {
+      items[i].share = monthlyTotal > 0 ? items[i].amount / monthlyTotal : 0;
+      items[i].save = items[i].amount * cutRate;
+      if (!top || items[i].amount > top.amount) top = items[i];
+    }
+    var topItem = top && top.amount > 0 ? top : null;
+
+    var warnings = [];
+    if (monthlyTotal <= 0) {
+      warnings.push('월 고정비 항목에 금액을 넣으면 절감액을 계산합니다.');
+    }
+    if (cutRate <= 0 && monthlyTotal > 0) {
+      warnings.push('절감률이 0%면 절감액도 0원입니다. 목표 절감률을 넣어 보세요.');
+    }
+
+    return {
+      items: items,
+      monthlyTotal: monthlyTotal,
+      annualTotal: annualTotal,
+      cutRate: cutRate,
+      annualReturn: annualReturn,
+      monthlySave: monthlySave,
+      annualSave: annualSave,
+      afterMonthly: afterMonthly,
+      threeYearSimple: threeYearSimple,
+      oneYearGrown: oneYearGrown,
+      threeYearGrown: threeYearGrown,
+      topKey: topItem ? topItem.key : '',
+      topName: topItem ? topItem.name : '',
+      topAmount: topItem ? topItem.amount : 0,
+      topShare: topItem ? topItem.share : 0,
+      warnings: warnings
+    };
+  }
+
+  /* ---------- 개인화 리포트 (CSV·인쇄)와 동적 CTA ----------
+     모두 브라우저 안에서 방금 입력한 숫자로 만든다. 서버로 보내는 값은 없다.
+     CSV는 엑셀에서 한글이 깨지지 않도록 UTF-8 BOM을 붙이고 CRLF로 줄을 바꾼다. */
+
+  var TAX_LEDGER = {
+    name: '2027 1인 사업자·프리랜서 부가세·종소세·경비 자동 관리 장부',
+    shortName: '2027 세무 장부',
+    price: '12,900원',
+    url: 'https://www.latpeed.com/products/73lbv'
+  };
+
+  var KMONG_FIXED = {
+    name: '2027 고정비 절약 엑셀 자동 가계부 템플릿',
+    shortName: '2027 고정비 절약 엑셀 자동 가계부',
+    price: '9,000원',
+    url: 'https://kmong.com/gig/913775'
+  };
+
+  function csvCell(value) {
+    var s = value === null || value === undefined ? '' : String(value);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildCsv(rows) {
+    var lines = [];
+    for (var i = 0; i < rows.length; i++) {
+      var cells = [];
+      for (var j = 0; j < rows[i].length; j++) cells.push(csvCell(rows[i][j]));
+      lines.push(cells.join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function reportTableHtml(rows) {
+    var html = '<table><thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead><tbody>';
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      html += '<tr><td>' + escapeHtml(row[0]) + '</td><td>' + escapeHtml(row[1]) +
+        '</td><td>' + escapeHtml(row[2] || '') + '</td></tr>';
+    }
+    return html + '</tbody></table>';
+  }
+
+  function reportHtml(report) {
+    var html = '<article class="print-report-doc">';
+    html += '<p class="print-report-brand">MasterKey · 무료 계산기 · 브라우저 안에서만 계산, 서버 전송 없음</p>';
+    html += '<h1>' + escapeHtml(report.title) + '</h1>';
+    html += '<p class="print-report-sub">' + escapeHtml(report.subtitle) + '</p>';
+    html += '<h2>내가 입력한 숫자</h2>' + reportTableHtml(report.inputs);
+    html += '<h2>계산 결과</h2>' + reportTableHtml(report.results);
+    if (report.nextStep) {
+      html += '<div class="print-report-next"><h2>다음 단계</h2><p>' + escapeHtml(report.nextStep.text) +
+        '</p><p class="print-report-url">' + escapeHtml(report.nextStep.url) + '</p></div>';
+    }
+    html += '<p class="print-report-foot">참고용 추정이며 세무·재무 조언이 아닙니다. 출처: ' +
+      escapeHtml(report.source) + '</p>';
+    html += '</article>';
+    return html;
+  }
+
+  function reportCsv(title, inputs, results, nextStep) {
+    var rows = [[title + ' — MasterKey 무료 계산기'], ['구분', '항목', '값', '비고']];
+    var i;
+    for (i = 0; i < inputs.length; i++) rows.push(['입력', inputs[i][0], inputs[i][1], inputs[i][2] || '']);
+    for (i = 0; i < results.length; i++) rows.push(['결과', results[i][0], results[i][1], results[i][2] || '']);
+    if (nextStep) rows.push(['다음 단계', nextStep.product, '', nextStep.url]);
+    return buildCsv(rows);
+  }
+
+  /* 1번 탭(부가세·종소세) 동적 CTA: 환급·추가납부·매달 떼어 둘 돈이 문구에 그대로 들어간다. */
+  function taxCta(result) {
+    var setAside = result.monthlySetAside > 0 ? ' 매달 떼어 둘 돈은 ' + won(result.monthlySetAside) + '.' : '';
+    var title;
+    if (result.supply <= 0) {
+      title = '월 매출을 입력하면 5월 환급·추가납부액과 맞춤 다음 단계를 보여 줍니다.';
+    } else if (Math.abs(result.balance) < 1) {
+      title = '5월 종합소득세 정산은 0원입니다.' + setAside;
+    } else if (result.balance > 0) {
+      title = '5월에 돌려받을 환급 ' + won(result.balance) + ' — 환급은 신고해야 받습니다.' + setAside;
+    } else {
+      title = '5월에 더 낼 세금 ' + won(-result.balance) + '.' + setAside;
+    }
+    if (result.supply > 0 && result.type !== 'freelance' && result.vat > 0) {
+      title += ' 부가세 ' + won(result.vat) + '도 함께 준비하세요.';
+    }
+    return {
+      kicker: '내 숫자 · 다음 단계',
+      title: title,
+      line: title + ' ' + TAX_LEDGER.shortName + '로 12개월치를 자동으로 챙기세요.',
+      note: TAX_LEDGER.name + '(' + TAX_LEDGER.price + ', 시트 8장)는 매출·원천징수·경비 적격증빙을 한 줄씩 받아 부가세와 종소세를 미리 계산하고, 떼인 3.3%가 환급인지 추가납부인지 문장으로 알려 줍니다.',
+      ctaLabel: '세무 장부 보기 · ' + TAX_LEDGER.price,
+      product: TAX_LEDGER.name,
+      url: TAX_LEDGER.url
+    };
+  }
+
+  function taxReport(result) {
+    var typeLabel = result.type === 'simple' ? '간이과세자' : (result.type === 'freelance' ? '프리랜서(3.3% 인적용역)' : '일반과세자');
+    var inputs = [
+      ['과세 유형', typeLabel, ''],
+      ['월 매출', Math.round(result.annualSales / 12), '원 · 부가세 포함 여부 반영'],
+      ['연 매출(공급가액)', Math.round(result.supply), '원'],
+      ['경비율', Math.round((result.expense > 0 && result.supply > 0 ? result.expense / result.supply : 0) * 1000) / 10, '%'],
+      ['3.3% 원천징수', result.supply > 0 ? Math.round((result.withheld / result.supply) * 1000) / 10 : 0, '%']
+    ];
+    var balanceValue = Math.abs(result.balance) < 1 ? 0 : Math.round(result.balance);
+    var balanceLabel = Math.abs(result.balance) < 1 ? '정산 0원' : (result.balance > 0 ? '환급 ' + won(result.balance) : '추가납부 ' + won(-result.balance));
+    var results = [
+      ['부가세(연간)', Math.round(result.vat), '원'],
+      ['월 평균 부가세', Math.round(result.monthlyVat), '원'],
+      ['사업소득금액', Math.round(result.businessIncome), '원'],
+      ['종합소득세 + 지방소득세', Math.round(result.incomeTotal), '원'],
+      ['기납부 3.3%', Math.round(result.withheld), '원'],
+      ['5월 정산(환급 + / 추가납부 −)', balanceValue, '원'],
+      ['매달 떼어 둘 돈', Math.round(result.monthlySetAside), '원'],
+      ['실효 세부담', Math.round(result.effectiveRate * 1000) / 10, '% of 공급가액']
+    ];
+    var cta = taxCta(result);
+    var nextStep = { product: cta.product, text: cta.title + ' ' + cta.note, url: cta.url };
+    var title = '2027 부가세·종합소득세·3.3% 정산 리포트';
+    var subtitle = typeLabel + ' · 연 매출 ' + won(result.supply) + ' · 5월 ' + balanceLabel + ' · 매달 떼어 둘 돈 ' + won(result.monthlySetAside);
+    return {
+      filename: 'masterkey-2027-tax-refund-plan.csv',
+      csv: reportCsv(title, inputs, results, nextStep),
+      title: title,
+      subtitle: subtitle,
+      inputs: inputs,
+      results: results,
+      nextStep: nextStep,
+      source: 'masterkeydigital.github.io/masterkey-tools/kr/tax/'
+    };
+  }
+
+  /* 고정비 절약 동적 CTA: 방금 계산한 월/연 절감액을 그대로 문장에 넣어 크몽 #913775로 직결한다. */
+  function fixedCta(result) {
+    if (result.monthlyTotal <= 0) {
+      return {
+        kicker: '내 숫자 · 다음 단계',
+        title: '월 고정비 항목에 금액을 넣으면 맞춤 절감 계획을 보여 줍니다.',
+        line: '통신비·구독·보험·대출이자·공과금을 넣으면 월·연 절감액이 바로 나옵니다.',
+        note: KMONG_FIXED.name + '(' + KMONG_FIXED.price + ', 엑셀 5시트 + PDF 가이드 10p)는 고정비를 항목별로 정리하고 연간 누적액과 절감 후 금액을 자동으로 계산합니다.',
+        ctaLabel: '크몽에서 고정비 절약 가계부 보기 · ' + KMONG_FIXED.price,
+        product: KMONG_FIXED.name,
+        url: KMONG_FIXED.url
+      };
+    }
+    var saveLine = '월 ' + manwon1(result.monthlySave) + '(연 ' + manwon1(result.annualSave) + ')';
+    var title = '방금 계산된 ' + saveLine + ' 절감을 1년 내내 자동으로 지키려면 → ' + KMONG_FIXED.shortName + ' (크몽 ' + KMONG_FIXED.price + ')';
+    return {
+      kicker: '내 숫자 · 다음 단계',
+      title: title,
+      line: '방금 계산된 ' + saveLine + ' 절감 — ' + (result.topName ? '가장 큰 항목은 ' + result.topName + '(' + won(result.topAmount) + ')' : '항목별 절감액') + ', 3년 운용 시 약 ' + manwon1(result.threeYearGrown) + '입니다.',
+      note: KMONG_FIXED.name + '(' + KMONG_FIXED.price + ', 엑셀 5시트 + PDF 가이드 10p)의 고정비 다이어트 시트는 통신비·구독·보험·대출이자·공과금을 정리하면 항목별 연간 누적액과 절감 후 금액이 자동으로 계산됩니다. 월 1회 10분 결산 루틴으로 1년 내내 지키게 해 줍니다.',
+      ctaLabel: '크몽에서 고정비 절약 가계부 받기 · ' + KMONG_FIXED.price,
+      product: KMONG_FIXED.name,
+      url: KMONG_FIXED.url
+    };
+  }
+
+  function fixedReport(result) {
+    var inputs = [];
+    for (var i = 0; i < result.items.length; i++) {
+      var item = result.items[i];
+      inputs.push([item.name, item.amount, '원 / 월']);
+    }
+    inputs.push(['목표 절감률', Math.round(result.cutRate * 1000) / 10, '%']);
+    inputs.push(['연 운용수익률', Math.round(result.annualReturn * 1000) / 10, '%']);
+    var results = [
+      ['월 고정비 합계', Math.round(result.monthlyTotal), '원'],
+      ['연 고정비 합계', Math.round(result.annualTotal), '원'],
+      ['월 절감액', Math.round(result.monthlySave), '원'],
+      ['연 절감액', Math.round(result.annualSave), '원'],
+      ['절감 후 월 고정비', Math.round(result.afterMonthly), '원'],
+      ['3년 단순 절감액', Math.round(result.threeYearSimple), '원 · 연 절감액 × 3'],
+      ['1년 운용 누적', Math.round(result.oneYearGrown), '원 · 매달 절감액 적립, 연 ' + Math.round(result.annualReturn * 1000) / 10 + '% 복리'],
+      ['3년 운용 누적', Math.round(result.threeYearGrown), '원 · 매달 절감액 적립, 연 ' + Math.round(result.annualReturn * 1000) / 10 + '% 복리']
+    ];
+    if (result.topName) {
+      results.push(['가장 큰 고정비 항목', result.topName, won(result.topAmount) + ' · ' + pct(result.topShare * 100, 1)]);
+    }
+    var cta = fixedCta(result);
+    var nextStep = { product: cta.product, text: cta.title + ' ' + cta.note, url: cta.url };
+    var title = '2027 고정비 절약 계획';
+    var subtitle = '월 고정비 ' + won(result.monthlyTotal) + ' × ' + pct(result.cutRate * 100, 0) +
+      ' = 월 ' + won(result.monthlySave) + ' · 연 ' + won(result.annualSave) + ' 절감';
+    return {
+      filename: 'masterkey-2027-fixed-cost-plan.csv',
+      csv: reportCsv(title, inputs, results, nextStep),
+      title: title,
+      subtitle: subtitle,
+      inputs: inputs,
+      results: results,
+      nextStep: nextStep,
+      source: 'masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/'
+    };
+  }
+
   /* ---------- 노출 ---------- */
 
   var KRCalc = {
@@ -581,7 +877,17 @@
     seller: seller,
     rental: rental,
     beauty: beauty,
-    cafe: cafe
+    cafe: cafe,
+    fixedCost: fixedCost,
+    FIXED_CATEGORIES: FIXED_CATEGORIES,
+    taxCta: taxCta,
+    taxReport: taxReport,
+    fixedCta: fixedCta,
+    fixedReport: fixedReport,
+    manwon1: manwon1,
+    reportHtml: reportHtml,
+    buildCsv: buildCsv,
+    csvCell: csvCell
   };
 
   root.KRCalc = KRCalc;
@@ -598,7 +904,8 @@
     { key: 'seller', tab: 'tab-seller', panel: 'panel-seller' },
     { key: 'landlord', tab: 'tab-landlord', panel: 'panel-landlord' },
     { key: 'beauty', tab: 'tab-beauty', panel: 'panel-beauty' },
-    { key: 'cafe', tab: 'tab-cafe', panel: 'panel-cafe' }
+    { key: 'cafe', tab: 'tab-cafe', panel: 'panel-cafe' },
+    { key: 'fixed-cost', tab: 'tab-fixed-cost', panel: 'panel-fixed-cost' }
   ];
 
   function $(id) {
@@ -649,7 +956,7 @@
 
   function currentTool() {
     var query = (root.location && root.location.search) || '';
-    var match = query.match(/[?&]tool=([a-z]+)/i);
+    var match = query.match(/[?&]tool=([a-z-]+)/i);
     var key = match ? match[1].toLowerCase() : 'tax';
     for (var i = 0; i < TABS.length; i++) {
       if (TABS[i].key === key) return key;
@@ -688,6 +995,67 @@
         /* file:// 이나 미리보기에서는 주소를 바꾸지 않는다 */
       }
     }
+  }
+
+  /* ---------- 개인화 리포트: 다운로드·인쇄·동적 CTA ---------- */
+
+  function downloadText(filename, text, mime) {
+    try {
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return false;
+      var blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none';
+      if (!document.body || typeof document.body.appendChild !== 'function') return false;
+      document.body.appendChild(link);
+      if (typeof link.click === 'function') link.click();
+      if (link.parentNode && typeof link.parentNode.removeChild === 'function') link.parentNode.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function openPrintReport(html) {
+    var box = document.getElementById('print-report');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'print-report';
+      box.className = 'print-report';
+      box.setAttribute('aria-hidden', 'true');
+      if (document.body && typeof document.body.appendChild === 'function') document.body.appendChild(box);
+    }
+    box.innerHTML = html;
+    var body = document.body;
+    if (body) {
+      if (body.classList) body.classList.add('is-printing-report');
+      else body.className = (body.className ? body.className + ' ' : '') + 'is-printing-report';
+    }
+    var win = root.window || {};
+    if (typeof win.print === 'function') win.print();
+  }
+
+  function applyDynamicCta(ids, cta) {
+    setText(ids.kicker, cta.kicker);
+    setText(ids.title, cta.title);
+    setText(ids.note, cta.note);
+    setText(ids.link, cta.ctaLabel);
+    var link = $(ids.link);
+    if (link) link.setAttribute('href', cta.url);
+    if (ids.line) setText(ids.line, cta.line || cta.title);
+  }
+
+  function applyTaxCta(result) {
+    applyDynamicCta({
+      kicker: 'tax-dynamic-kicker',
+      title: 'tax-dynamic-title',
+      note: 'tax-dynamic-note',
+      link: 'tax-dynamic-link',
+      line: 'tax-cta-dynamic'
+    }, KRCalc.taxCta(result));
   }
 
   /* ---------- 1번 탭 ---------- */
@@ -763,6 +1131,7 @@
     renderNotes('tax-notes', result.warnings);
 
     setText('tax-live', '예상 ' + headline + ', 매달 떼어 둘 돈 ' + won(result.monthlySetAside));
+    applyTaxCta(result);
 
     return result;
   }
@@ -1096,6 +1465,80 @@
     return result;
   }
 
+  /* ---------- 6번 탭: 고정비 절약 ---------- */
+
+  function readFixedInputs() {
+    return {
+      telecom: val('fixed-telecom', 0),
+      subscription: val('fixed-sub', 0),
+      insurance: val('fixed-insurance', 0),
+      debt: val('fixed-debt', 0),
+      utility: val('fixed-utility', 0),
+      cutRate: val('fixed-cut', 20),
+      annualReturn: val('fixed-return', 4)
+    };
+  }
+
+  function renderFixed() {
+    if (!$('panel-fixed-cost')) return;
+    var result = KRCalc.fixedCost(readFixedInputs());
+
+    if (result.monthlyTotal <= 0) {
+      setText('fixed-headline', '금액을 입력하세요');
+      setText('fixed-headline-sub', '월 고정비 항목을 넣으면 월·연 절감액을 계산합니다');
+    } else {
+      setText('fixed-headline', won(result.monthlySave));
+      setText(
+        'fixed-headline-sub',
+        '월 고정비 ' + won(result.monthlyTotal) + ' × ' + pct(result.cutRate * 100, 0) +
+          ' · 연 ' + won(result.annualSave) + ' 절감'
+      );
+    }
+
+    setText('fixed-monthly-total', won(result.monthlyTotal));
+    setText('fixed-monthly-total-note', '다섯 항목 합계');
+    setText('fixed-annual-total', won(result.annualTotal));
+    setText('fixed-annual-total-note', '월 고정비 × 12');
+    setText('fixed-monthly-save', won(result.monthlySave));
+    setText('fixed-monthly-save-note', '절감률 ' + pct(result.cutRate * 100, 0));
+    setText('fixed-annual-save', won(result.annualSave));
+    setText('fixed-annual-save-note', '월 절감액 × 12');
+    setText('fixed-after-monthly', won(result.afterMonthly));
+    setText('fixed-after-monthly-note', '지금 월 고정비에서 ' + won(result.monthlySave) + '을 뺀 금액');
+    setText('fixed-three-year', won(result.threeYearSimple));
+    setText('fixed-three-year-note', '연 절감액 ' + won(result.annualSave) + ' × 3년');
+    setText('fixed-one-year-fv', won(result.oneYearGrown));
+    setText('fixed-one-year-fv-note', '매달 절감액 적립 · 연 ' + pct(result.annualReturn * 100, 1) + ' 운용');
+    setText('fixed-three-year-fv', won(result.threeYearGrown));
+    setText('fixed-three-year-fv-note', '매달 절감액 적립 · 연 ' + pct(result.annualReturn * 100, 1) + ' 운용 3년');
+
+    if (result.topName) {
+      setText('fixed-top', result.topName);
+      setText('fixed-top-note', won(result.topAmount) + ' · 월 고정비의 ' + pct(result.topShare * 100, 1));
+    } else {
+      setText('fixed-top', '–');
+      setText('fixed-top-note', '금액을 입력하면 가장 큰 항목을 보여 줍니다');
+    }
+
+    renderNotes('fixed-notes', result.warnings);
+    applyDynamicCta({
+      kicker: 'fixed-dynamic-kicker',
+      title: 'fixed-dynamic-title',
+      note: 'fixed-dynamic-note',
+      link: 'fixed-dynamic-link',
+      line: 'fixed-cta-dynamic'
+    }, KRCalc.fixedCta(result));
+
+    setText(
+      'fixed-live',
+      result.monthlyTotal <= 0
+        ? '월 고정비 금액을 입력하세요.'
+        : '월 절감액 ' + won(result.monthlySave) + ', 연 ' + won(result.annualSave) + '. 3년 운용 시 약 ' + won(result.threeYearGrown) + '.'
+    );
+
+    return result;
+  }
+
   /* ---------- 초기화 ---------- */
 
   /* ---------- 리드 마그넷 링크 ----------
@@ -1127,7 +1570,7 @@
           var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
           if (!event || keys.indexOf(event.key) === -1) return;
           if (event.preventDefault) event.preventDefault();
-          var order = ['tax', 'seller', 'landlord', 'beauty', 'cafe'];
+          var order = ['tax', 'seller', 'landlord', 'beauty', 'cafe', 'fixed-cost'];
           var index = order.indexOf(key);
           if (event.key === 'ArrowRight') index = (index + 1) % order.length;
           if (event.key === 'ArrowLeft') index = (index - 1 + order.length) % order.length;
@@ -1163,6 +1606,10 @@
       'cafe-price', 'cafe-vat', 'cafe-recipe', 'cafe-loss', 'cafe-delivery',
       'cafe-packaging', 'cafe-fixed', 'cafe-target'
     ];
+    var fixedInputs = [
+      'fixed-telecom', 'fixed-sub', 'fixed-insurance', 'fixed-debt', 'fixed-utility',
+      'fixed-cut', 'fixed-return'
+    ];
 
     function bind(ids, render) {
       for (var index = 0; index < ids.length; index++) {
@@ -1178,6 +1625,7 @@
     bind(rentInputs, renderRent);
     bind(beautyInputs, renderBeauty);
     bind(cafeInputs, renderCafe);
+    bind(fixedInputs, renderFixed);
 
     var channelSelect = $('seller-channel');
     if (channelSelect) {
@@ -1260,6 +1708,19 @@
           'cafe-target': '2500000'
         },
         render: renderCafe
+      },
+      {
+        id: 'fixed-reset',
+        values: {
+          'fixed-telecom': '140000',
+          'fixed-sub': '60000',
+          'fixed-insurance': '220000',
+          'fixed-debt': '200000',
+          'fixed-utility': '160000',
+          'fixed-cut': '20',
+          'fixed-return': '4'
+        },
+        render: renderFixed
       }
     ];
 
@@ -1284,6 +1745,43 @@
     if ($('panel-landlord')) renderRent();
     if ($('panel-beauty')) renderBeauty();
     if ($('panel-cafe')) renderCafe();
+    if ($('panel-fixed-cost')) renderFixed();
+
+    /* 개인화 리포트: CSV 다운로드와 인쇄/PDF */
+    var taxCsv = $('tax-csv');
+    if (taxCsv) {
+      taxCsv.addEventListener('click', function () {
+        var report = KRCalc.taxReport(renderTax());
+        downloadText(report.filename, report.csv, 'text/csv;charset=utf-8');
+      });
+    }
+    var taxPrint = $('tax-print');
+    if (taxPrint) {
+      taxPrint.addEventListener('click', function () {
+        var report = KRCalc.taxReport(renderTax());
+        openPrintReport(KRCalc.reportHtml(report));
+      });
+    }
+    var fixedCsv = $('fixed-csv');
+    if (fixedCsv) {
+      fixedCsv.addEventListener('click', function () {
+        var report = KRCalc.fixedReport(renderFixed());
+        downloadText(report.filename, report.csv, 'text/csv;charset=utf-8');
+      });
+    }
+    var fixedPrint = $('fixed-print');
+    if (fixedPrint) {
+      fixedPrint.addEventListener('click', function () {
+        var report = KRCalc.fixedReport(renderFixed());
+        openPrintReport(KRCalc.reportHtml(report));
+      });
+    }
+    var win = root.window || {};
+    if (typeof win.addEventListener === 'function') {
+      win.addEventListener('afterprint', function () {
+        if (document.body && document.body.classList) document.body.classList.remove('is-printing-report');
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>고정비 절약 계산기 — 월·연 절감액·3년 누적 | MasterKey</title>
+<meta name="description" content="통신비·구독·보험료·대출이자·공과금 같은 월 고정비를 넣고 절감률 20%를 적용하면 월·연 절감액과 3년 운용 누적액을 계산합니다. 가장 큰 고정비 항목과 CSV·인쇄 리포트까지 무료, 회원가입 없음.">
+<meta name="keywords" content="고정비 절약 계산기, 고정비 줄이기, 월 고정비 계산기, 구독료 절약 계산, 통신비 절약, 보험료 점검, 고정비 20% 절감, 3년 적립 계산">
+<meta name="author" content="MasterKey">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />
+<meta name="theme-color" content="#f5f1e6">
+
+<link rel="canonical" href="https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/">
+<link rel="alternate" hreflang="ko" href="https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/">
+<link rel="alternate" hreflang="en" href="https://masterkeydigital.github.io/masterkey-tools/">
+<link rel="alternate" hreflang="x-default" href="https://masterkeydigital.github.io/masterkey-tools/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasterKey">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/">
+<meta property="og:title" content="고정비 절약 계산기 — 월·연 절감액·3년 누적">
+<meta property="og:description" content="통신비·구독·보험료·대출이자·공과금을 20% 줄이면 월 15.6만원, 연 187.2만원, 3년 약 595만원. 내 고정비로 바로 계산합니다.">
+<meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/kr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasterKey 2027 고정비 절약 계산기.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="고정비 절약 계산기 — 월·연 절감액·3년 누적">
+<meta name="twitter:description" content="월 고정비를 넣고 절감률만큼 줄이면 월·연 얼마가 남는지, 3년 운용 누적액은 얼마인지 계산합니다. 무료, 회원가입 없음.">
+<meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/kr/og-image.png">
+
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+
+<link rel="preload" href="../../assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=20261221a">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2027 고정비 절약 계산기",
+  "url": "https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/",
+  "description": "통신비·구독·보험료·대출이자·공과금 같은 월 고정비를 모아 목표 절감률만큼 줄일 때의 월·연 절감액과 1년·3년 운용 누적액을 계산하는 무료 웹 계산기.",
+  "applicationCategory": "FinanceApplication",
+  "applicationSubCategory": "Calculator",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "inLanguage": "ko",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "featureList": [
+    "통신비·구독·보험료·대출이자·공과금 월 고정비 합계 계산",
+    "목표 절감률별 월 절감액과 연 절감액 계산",
+    "절감 후 월 고정비와 3년 단순 절감액 계산",
+    "연 운용수익률을 반영한 1년·3년 운용 누적액 계산",
+    "가장 큰 고정비 항목과 월 고정비 비중 표시",
+    "내 숫자가 채워진 CSV 리포트 다운로드(UTF-8 BOM)",
+    "결과 기반 동적 맞춤 CTA와 인쇄·PDF 요약 리포트"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "MasterKey",
+    "url": "https://www.latpeed.com/stores/1vTgD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "정말 무료인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 고정비 절약 계산기를 포함한 여섯 계산기 모두 무료입니다. 회원가입도 결제도 없고, 입력값은 서버로 보내지 않고 브라우저 안에서만 계산합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "고정비 절감액은 어떻게 계산하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "통신비·구독·보험·대출이자·공과금 다섯 항목의 월 금액을 더해 월 고정비 합계를 구하고, 목표 절감률을 곱해 월 절감액을 냅니다. 연 절감액은 월 절감액 × 12이고, 3년 운용 누적은 매달 절감액을 연 운용수익률의 월 환산 복리로 36개월 적립한 값입니다. 예시(월 78만원 × 20% · 연 4%)에서는 월 15.6만원, 연 187.2만원, 3년 약 595만원입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "고정비를 20% 줄이면 실제로 얼마가 남나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "월 고정비 78만원이면 20%를 줄일 때 매달 15.6만원, 1년에 187.2만원이 남습니다. 이 돈을 연 4%로 매달 적립하면 1년 약 191만원, 3년 약 595만원이 되고, 굴리지 않고 그대로 모아도 3년에 561.6만원입니다. 가장 큰 항목(예시에서는 보험료 22만원)부터 금액이 큰 순서대로 점검하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "어떤 고정비를 먼저 줄여야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "금액이 큰 항목부터 줄이는 것이 빠릅니다. 계산 결과의 ‘가장 큰 항목’이 월 고정비에서 차지하는 비중을 보여 줍니다. 예시에서는 보험료 22만원이 월 고정비의 28.2%로 가장 큽니다. 보험은 중복 보장과 쓰지 않는 특약을 확인하고, 통신비는 약정 할인과 요금제를, 구독은 겹치는 서비스를 정리하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "연 운용수익률은 어떻게 넣나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "매달 아낀 금액을 굴릴 예금·채권·ETF 등의 세전 연 기대수익률을 넣습니다. 예금 이자 3~4% 수준이면 4%를, 굴리지 않고 그대로 모으면 0%를 넣으세요. 세금과 수수료는 반영하지 않았습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "계산 결과를 그대로 써도 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "참고용 추정입니다. 실제 절감액은 위약금·약정 기간·보험 해지환급금·요금 인상 등에 따라 달라집니다. 이 페이지는 재무·보험·세무 조언이 아닙니다."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "MasterKey 무료 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "한국형 무료 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/kr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "고정비 절약 계산기",
+      "item": "https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#tool">계산기로 바로 가기</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../" aria-label="MasterKey 한국형 계산기">
+      <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+      <span class="brand-name">MasterKey</span>
+      <span class="brand-sub">무료 계산기</span>
+    </a>
+    <nav class="header-nav" aria-label="페이지">
+      <a class="nav-hub" href="../">계산기 6종</a>
+      <a href="../tax/">부가세·3.3%</a>
+      <a href="../seller/">셀러 마진</a>
+      <a href="../landlord/">임대소득세</a>
+      <a href="../beauty/">1인샵 원가</a>
+      <a href="../cafe/">카페 원가</a>
+      <a class="nav-lang" href="../../" hreflang="en" lang="en">EN Tools</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="현재 위치">
+  <div class="container">
+    <ol>
+      <li><a href="../../">MasterKey</a></li>
+      <li><a href="../">한국형 계산기</a></li>
+      <li><span aria-current="page">고정비 절약</span></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">고정비 절약 · 월·연 절감액 · 3년 누적</p>
+        <h1>매달 새는 고정비, <em>20%만 줄여도</em> 3년에 600만원입니다.</h1>
+        <p class="lede">통신비·구독·보험료·대출이자·공과금은 매달 자동으로 빠져나가서 적어도 잘 보이지 않습니다. 다섯 항목의 월 금액을 넣고 목표 절감률을 정하면 월·연 절감액, 절감 후 월 고정비, 3년 운용 누적액과 가장 큰 항목까지 바로 계산합니다.</p>
+      </div>
+      <div class="hero-side">
+        <ol class="hero-steps">
+          <li><span class="n">01</span><span><strong>다섯 항목을 적으세요.</strong> 지난달 결제 금액 그대로 통신비·구독·보험료·대출이자·공과금을 넣습니다.</span></li>
+          <li><span class="n">02</span><span><strong>절감률 20%부터.</strong> 고정비 5대 영역을 한 번씩 점검해 만드는 수준입니다. 가장 큰 항목부터 줄이세요.</span></li>
+          <li><span class="n">03</span><span><strong>리포트로 저장하세요.</strong> CSV 다운로드와 인쇄/PDF로 항목별 절감 계획을 남기고 매달 10분 결산으로 지켜냅니다.</span></li>
+        </ol>
+        <p class="privacy-note">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" aria-hidden="true"><path d="M6.5 1 11 2.6v4.1c0 2.9-1.9 5.3-4.5 6.3-2.6-1-4.5-3.4-4.5-6.3V2.6L6.5 1Z" stroke="#5f7259" stroke-width="1.1"/></svg>
+          <span>입력한 고정비는 서버로 보내지 않습니다. 쿠키도 분석 스크립트도 없고, 탭을 닫으면 입력값도 사라집니다.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="tool">
+    <div class="container">
+      <section class="panel panel-standalone" id="panel-fixed-cost" aria-label="2027 고정비 절약 계산기">
+{{PANEL}}
+      </section>
+
+      <section class="calc-index" aria-labelledby="other-tools">
+        <div class="calc-index-head">
+          <h2 id="other-tools">다른 계산기</h2>
+          <a href="../">여섯 계산기 한 화면에서 보기</a>
+        </div>
+        <div class="calc-index-grid">
+          <a class="calc-card" href="../tax/">
+            <span class="n">01</span>
+            <strong>부가세·3.3% 환급</strong>
+            <span class="desc">프리랜서·1인사업자의 반기 부가세와 5월 종소세, 떼인 3.3%의 환급액을 계산합니다.</span>
+            <span class="go">부가세 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../seller/">
+            <span class="n">02</span>
+            <strong>셀러 마진·손익분기 ROAS</strong>
+            <span class="desc">스마트스토어·쿠팡 수수료와 배송비, 광고비를 빼고 건당 남는 돈을 계산합니다.</span>
+            <span class="go">마진 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../landlord/">
+            <span class="n">03</span>
+            <strong>월세 임대소득세 비교</strong>
+            <span class="desc">분리과세 14%와 종합과세 6~45%를 같은 조건에서 나란히 계산합니다.</span>
+            <span class="go">임대소득세 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../beauty/">
+            <span class="n">04</span>
+            <strong>1인샵 시술 원가</strong>
+            <span class="desc">시술 정가에서 재료·카드수수료·인센티브를 빼고 시간당 공헌이익과 권장 정가를 계산합니다.</span>
+            <span class="go">1인샵 원가 계산기 →</span>
+          </a>
+          <a class="calc-card" href="../cafe/">
+            <span class="n">05</span>
+            <strong>카페·음식점 메뉴 원가·손익분기</strong>
+            <span class="desc">레시피 원가·로스율·배달앱 수수료를 빼고 건당 공헌이익과 손익분기 잔수를 계산합니다.</span>
+            <span class="go">카페 원가 계산기 →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="guides" id="guides" aria-labelledby="guides-title">
+    <div class="container">
+      <p class="eyebrow">이렇게 쓰세요</p>
+      <h2 id="guides-title">고정비는 금액이 큰 항목 하나부터 줄입니다.</h2>
+      <p class="section-lede">작은 구독 여러 개를 끊는 것보다 보험료·대출이자처럼 큰 항목 하나를 고치는 편이 빠릅니다.</p>
+
+      <div class="guides-grid">
+        <article class="guide-card">
+          <p class="guide-n">01</p>
+          <h3>다섯 항목을 빠짐없이</h3>
+          <ol class="guide-steps">
+            <li><strong>통신비</strong>는 휴대폰·인터넷·TV를 다한 금액입니다. 약정이 끝난 뒤에도 높은 요금제를 쓰고 있지 않은지 보세요.</li>
+            <li><strong>구독·멤버십</strong>은 OTT·음악·클라우드·앱 구독·정기배송을 모두 더합니다. 겹치는 서비스가 첫 번째 대상입니다.</li>
+            <li><strong>보험료·대출이자·공과금</strong>까지 다섯 칸을 채우면 숨어 있던 고정비가 드러납니다.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 카드 명세서와 통장 자동이체 내역을 한 달 치만 훑어도 대부분의 고정비가 나옵니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <p class="guide-n">02</p>
+          <h3>절감률은 20%부터</h3>
+          <ol class="guide-steps">
+            <li><strong>20%</strong>는 고정비 5대 영역을 한 번씩 점검해 만드는 수준입니다. 처음부터 40~50%를 잡으면 작심삼일로 끝나기 쉽습니다.</li>
+            <li><strong>연 운용수익률</strong>은 굴릴 상품의 세전 기대수익률입니다. 예금 3~4%면 4%, 굴리지 않으면 0%를 넣으세요.</li>
+            <li><strong>가장 큰 항목</strong>과 비중을 보고 줄일 순서를 정합니다.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 절감률을 10%와 20%로 바꿔 보면 같은 고정비라도 연간 차이가 얼마나 큰지 바로 보입니다.</p>
+        </article>
+
+        <article class="guide-card">
+          <p class="guide-n">03</p>
+          <h3>리포트로 저장하고 매달 결산</h3>
+          <ol class="guide-steps">
+            <li><strong>CSV 다운로드</strong>로 항목별 절감 계획을 엑셀·구글시트에 저장합니다.</li>
+            <li><strong>인쇄 / PDF 저장</strong>으로 한 장짜리 요약을 만들어 냉장고나 가계부 앞에 붙여 둡니다.</li>
+            <li><strong>월 1회 10분 결산</strong>으로 실제 절감액이 계산대로 나왔는지 확인합니다.</li>
+          </ol>
+          <p class="guide-tip"><strong>팁:</strong> 줄인 고정비를 12개월 내내 지키려면 크몽의 《2027 고정비 절약 엑셀 자동 가계부 템플릿》(9,000원)의 고정비 다이어트 시트와 연간 대시보드를 쓰세요.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <div class="container">
+      <h2>계산식과 가정</h2>
+      <p class="section-lede">숫자가 이상하면 손으로 다시 계산해 확인할 수 있게 식을 그대로 적었습니다.</p>
+
+      <div class="cols">
+        <div>
+          <h3>월·연 절감액</h3>
+          <p>다섯 항목(통신비·구독·보험·대출이자·공과금)의 월 금액을 더해 월 고정비 합계를 구하고, 목표 절감률을 곱해 월 절감액을 냅니다. 연 절감액은 월 절감액 × 12, 3년 단순 누적은 연 절감액 × 3입니다.</p>
+          <p class="formula">월 절감액 = 월 고정비 합계 × 목표 절감률<br>연 절감액 = 월 절감액 × 12<br>3년 단순 절감액 = 연 절감액 × 3</p>
+          <p>예시(통신비 14만원 · 구독 6만원 · 보험료 22만원 · 대출이자 20만원 · 공과금 16만원, 절감률 20%)에서는 월 고정비 78만원, 월 절감액 15.6만원, 연 절감액 187.2만원, 3년 단순 561.6만원입니다. 가장 큰 항목은 보험료 22만원(월 고정비의 28.2%)입니다.</p>
+        </div>
+        <div>
+          <h3>운용 누적액</h3>
+          <p>매달 아낀 금액을 연 운용수익률 r로 굴린다면, 월 환산 복리율 i = (1 + r)^(1/12) − 1로 36개월 적립한 미래가치를 계산합니다. 절감액을 재투자하지 않는 분은 ‘3년 단순 절감액’을 보면 됩니다.</p>
+          <p class="formula">월 환산 복리율 i = (1 + 연 운용수익률)^(1/12) − 1<br>n개월 누적 = 월 절감액 × ((1 + i)^n − 1) ÷ i</p>
+          <p>예시(월 15.6만원 · 연 4%)에서는 1년 약 190.7만원, 3년 약 595만원이 됩니다. 세금과 수수료는 반영하지 않았습니다.</p>
+        </div>
+      </div>
+
+      <div class="assume">
+        <h3>계산에 넣지 않은 것</h3>
+        <ul class="notes notes-split">
+          <li><strong>해지 비용.</strong> 위약금·약정 기간·보험 해지환급금처럼 줄이는 데 드는 비용은 반영하지 않았습니다.</li>
+          <li><strong>운용 수익의 세금·수수료.</strong> 이자·배당 등 운용수익에 붙는 세금과 수수료는 빼지 않았습니다.</li>
+          <li><strong>물가·요금 인상.</strong> 고정비는 해마다 오를 수 있습니다. 계산 결과를 한 번으로 끝내지 말고 매년 다시 계산해 보세요.</li>
+          <li><strong>변동지출.</strong> 식비·교통비·쇼핑처럼 매달 달라지는 지출은 이 계산기의 대상이 아닙니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq-section">
+    <div class="container">
+      <div class="faq">
+        <h2>자주 묻는 질문</h2>
+        <div class="faq-item">
+          <h3>정말 무료인가요?</h3>
+          <p>네. 고정비 절약 계산기를 포함한 여섯 계산기 모두 무료입니다. 회원가입도 결제도 없고, 입력값은 서버로 보내지 않고 브라우저 안에서만 계산합니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>고정비 절감액은 어떻게 계산하나요?</h3>
+          <p>통신비·구독·보험·대출이자·공과금 다섯 항목의 월 금액을 더해 월 고정비 합계를 구하고, 목표 절감률을 곱해 월 절감액을 냅니다. 연 절감액은 월 절감액 × 12이고, 3년 운용 누적은 매달 절감액을 연 운용수익률의 월 환산 복리로 36개월 적립한 값입니다. 예시(월 78만원 × 20% · 연 4%)에서는 월 15.6만원, 연 187.2만원, 3년 약 595만원입니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>고정비를 20% 줄이면 실제로 얼마가 남나요?</h3>
+          <p>월 고정비 78만원이면 20%를 줄일 때 매달 15.6만원, 1년에 187.2만원이 남습니다. 이 돈을 연 4%로 매달 적립하면 1년 약 191만원, 3년 약 595만원이 되고, 굴리지 않고 그대로 모아도 3년에 561.6만원입니다. 가장 큰 항목(예시에서는 보험료 22만원)부터 금액이 큰 순서대로 점검하세요.</p>
+        </div>
+        <div class="faq-item">
+          <h3>어떤 고정비를 먼저 줄여야 하나요?</h3>
+          <p>금액이 큰 항목부터 줄이는 것이 빠릅니다. 계산 결과의 ‘가장 큰 항목’이 월 고정비에서 차지하는 비중을 보여 줍니다. 예시에서는 보험료 22만원이 월 고정비의 28.2%로 가장 큽니다. 보험은 중복 보장과 쓰지 않는 특약을 확인하고, 통신비는 약정 할인과 요금제를, 구독은 겹치는 서비스를 정리하세요.</p>
+        </div>
+        <div class="faq-item">
+          <h3>연 운용수익률은 어떻게 넣나요?</h3>
+          <p>매달 아낀 금액을 굴릴 예금·채권·ETF 등의 세전 연 기대수익률을 넣습니다. 예금 이자 3~4% 수준이면 4%를, 굴리지 않고 그대로 모으면 0%를 넣으세요. 세금과 수수료는 반영하지 않았습니다.</p>
+        </div>
+        <div class="faq-item">
+          <h3>계산 결과를 그대로 써도 되나요?</h3>
+          <p>참고용 추정입니다. 실제 절감액은 위약금·약정 기간·보험 해지환급금·요금 인상 등에 따라 달라집니다. 이 페이지는 재무·보험·세무 조언이 아닙니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="deepdive" aria-labelledby="deepdive-title">
+    <div class="container">
+      <p class="eyebrow">티스토리 심화 글</p>
+      <h2 id="deepdive-title">금액은 계산기가, 점검 순서는 글이 확인합니다.</h2>
+      <p class="section-lede">고정비 5대 영역을 어떤 순서로 점검하고 줄인 금액을 어떻게 굴리는지 정리한 글을 계산기 옆에 두었습니다.</p>
+      <div class="deepdive-grid">
+        <a class="deepdive-card" href="https://ptcmoney.tistory.com/1079" target="_blank" rel="noopener">
+          <span class="deepdive-tag">고정비 · 절감</span>
+          <strong>월 고정비 20%를 줄이면 3년 뒤 600만원이 됩니다</strong>
+          <span class="deepdive-desc">통신비·구독·보험료에서 월 15.6만원을 아끼고 연 4%로 굴렸을 때의 1년·3년 누적액.</span>
+          <span class="deepdive-go">읽기 →</span>
+        </a>
+      </div>
+      <p class="deepdive-more"><a href="https://ptcmoney.tistory.com/" target="_blank" rel="noopener">마스터키 재테크(ptcmoney.tistory.com) 전체 글 보기 →</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../" style="margin-bottom:14px">
+          <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="26" height="26">
+          <span class="brand-name">MasterKey</span>
+        </a>
+        <p class="footer-note">돈이 어디로 가는지 계산하는 도구와 장부. 서울에서 만들고 래피드와 크몽에서 팝니다.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="../">한국형 계산기 6종</a></li>
+        <li><a href="../tax/">부가세·3.3% 환급 계산기</a></li>
+        <li><a href="../seller/">셀러 마진·ROAS 계산기</a></li>
+        <li><a href="../landlord/">임대소득세 계산기</a></li>
+        <li><a href="../beauty/">1인샵 시술 원가 계산기</a></li>
+        <li><a href="../cafe/">카페 메뉴 원가 계산기</a></li>
+        <li><a href="https://www.latpeed.com/stores/1vTgD" target="_blank" rel="noopener">래피드 스토어 전체</a></li>
+        <li><a href="https://kmong.com/gig/913775" target="_blank" rel="noopener">크몽 · 2027 고정비 절약 엑셀 자동 가계부 템플릿</a></li>
+        <li><a href="https://www.latpeed.com/products/73lbv" target="_blank" rel="noopener">1인 사업자·프리랜서 세무 장부</a></li>
+        <li><a href="https://www.latpeed.com/products/DuesR" target="_blank" rel="noopener">카페·베이커리·소형 음식점 원가·손익분기 통합 장부</a></li>
+        <li><a href="../../" hreflang="en" lang="en">English tools</a></li>
+      </ul>
+    </div>
+    <p class="legal">계산 결과는 참고용 추정이며 재무·보험·세무 조언이 아닙니다. 실제 절감액은 위약금·약정·보험 해지환급금·요금 인상 등에 따라 달라집니다. MasterKey는 독립 판매자이고, 래피드 결제와 파일 전송은 래피드가, 크몽 결제는 크몽이 처리합니다. © 2026 MasterKey. 최종 수정 2026년 12월 21일.</p>
+  </div>
+</footer>
+
+<script src="../app.js?v=20261221a" defer></script>
+</body>
+</html>

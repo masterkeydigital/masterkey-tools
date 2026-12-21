@@ -761,6 +761,296 @@
     };
   }
 
+  /* ---------- personalized report (CSV + print) and dynamic CTA ----------
+     Everything runs in the browser: the report is built from the numbers the visitor
+     just typed, a CSV is saved with a UTF-8 BOM so Excel opens it without mojibake,
+     and the print view is a clean one-page summary built on demand. */
+
+  var DEBT_PLANNER = {
+    name: '2027 Debt Snowball, Avalanche & Credit Utilization Payoff Planner',
+    shortName: '2027 Debt Snowball planner',
+    gumroad: 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner?code=2027LAUNCH',
+    payhip: 'https://payhip.com/b/73r9p',
+    kofi: 'https://ko-fi.com/s/ebbc797f4b'
+  };
+
+  var HABIT_PLANNER = {
+    name: '2027 Minimalist Weekly & Habit Planner',
+    shortName: '2027 Weekly & Habit Planner',
+    gumroad: 'https://hennak6.gumroad.com/l/2027-minimalist-weekly-habit-planner?code=2027LAUNCH',
+    payhip: 'https://payhip.com/b/JcB5g',
+    kofi: 'https://ko-fi.com/s/a383894771'
+  };
+
+  var SAAS_MODEL = {
+    name: '2027 Small SaaS, Digital Product & Subscription MRR, Churn, Cohort & Runway Financial Model',
+    shortName: '2027 SaaS MRR & Runway Financial Model',
+    gumroad: 'https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH',
+    payhip: 'https://payhip.com/b/M5WGw',
+    kofi: 'https://ko-fi.com/s/24fa79daf9'
+  };
+
+  var SAAS_VERDICT_LABEL = {
+    positive: 'Cash-flow positive',
+    strong: 'Strong',
+    watch: 'Watch',
+    tight: 'Tight',
+    critical: 'Critical'
+  };
+
+  function round1(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  function csvCell(value) {
+    var s = value === null || value === undefined ? '' : String(value);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  /* UTF-8 BOM + CRLF so Excel on Windows and macOS both read Korean and commas right. */
+  function buildCsv(rows) {
+    var lines = [];
+    for (var i = 0; i < rows.length; i++) {
+      var cells = [];
+      for (var j = 0; j < rows[i].length; j++) cells.push(csvCell(rows[i][j]));
+      lines.push(cells.join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function reportTableHtml(rows) {
+    var html = '<table><thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead><tbody>';
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      html += '<tr><td>' + escapeHtml(row[0]) + '</td><td>' + escapeHtml(row[1]) +
+        '</td><td>' + escapeHtml(row[2] || '') + '</td></tr>';
+    }
+    return html + '</tbody></table>';
+  }
+
+  function reportHtml(report) {
+    var html = '<article class="print-report-doc">';
+    html += '<p class="print-report-brand">MasterKey · free calculator · runs in your browser, nothing stored</p>';
+    html += '<h1>' + escapeHtml(report.title) + '</h1>';
+    html += '<p class="print-report-sub">' + escapeHtml(report.subtitle) + '</p>';
+    html += '<h2>Your inputs</h2>' + reportTableHtml(report.inputs);
+    html += '<h2>Your results</h2>' + reportTableHtml(report.results);
+    if (report.nextStep) {
+      html += '<div class="print-report-next"><h2>Next step</h2><p>' + escapeHtml(report.nextStep.text) +
+        '</p><p class="print-report-url">' + escapeHtml(report.nextStep.url) + '</p></div>';
+    }
+    html += '<p class="print-report-foot">Estimates for planning only, not financial advice. Source: ' +
+      escapeHtml(report.source) + '</p>';
+    html += '</article>';
+    return html;
+  }
+
+  function reportCsv(metaTitle, inputs, results, nextStep) {
+    var rows = [[metaTitle + ' — MasterKey free calculator'], ['Section', 'Metric', 'Value', 'Note']];
+    var i;
+    for (i = 0; i < inputs.length; i++) rows.push(['Input', inputs[i][0], inputs[i][1], inputs[i][2] || '']);
+    for (i = 0; i < results.length; i++) rows.push(['Result', results[i][0], results[i][1], results[i][2] || '']);
+    if (nextStep) rows.push(['Next step', nextStep.product, '', nextStep.url]);
+    return buildCsv(rows);
+  }
+
+  /* Dynamic CTA for the emergency fund & debt payoff panel: the sentence and the button
+     change with the visitor's own numbers, while the product links keep the same
+     Gumroad ?code=2027LAUNCH / Payhip / Ko-fi rules as the static cards. */
+  function emergencyCta(plan) {
+    var d = plan.debt;
+    if (plan.valid === false) {
+      return {
+        kind: 'idle',
+        kicker: 'Your numbers · next step',
+        title: plan.reason === 'expenses'
+          ? 'Enter your essential monthly expenses to see your personalised next step.'
+          : 'Add a monthly amount to see your personalised next step.',
+        note: 'This calculator runs in your browser — nothing you enter is sent or stored.',
+        ctaLabel: 'See the 2027 Debt Snowball planner',
+        offer: 'Gumroad: $19.90 → $15.92 with code 2027LAUNCH · ends Dec 23',
+        product: DEBT_PLANNER.name,
+        urls: { gumroad: DEBT_PLANNER.gumroad, payhip: DEBT_PLANNER.payhip, kofi: DEBT_PLANNER.kofi }
+      };
+    }
+    if (d.hasDebt && d.viable) {
+      var saved = money(d.interestSaved, 0);
+      var months = d.payoffMonthsCeil;
+      return {
+        kind: 'debt',
+        kicker: 'Your numbers · next step',
+        title: 'Lock in this ' + saved + ' interest savings — track your ' + months + '-month payoff automatically with the ' + DEBT_PLANNER.shortName + '.',
+        note: 'At ' + money(plan.monthly, 0) + ' a month, the ' + money(plan.debtBalance, 0) + ' debt at ' + pct(plan.debtApr, 1) +
+          ' APR is cleared in ' + months + (months === 1 ? ' month' : ' months') +
+          '. The planner runs Snowball and Avalanche schedules for up to 20 accounts, a what-if simulator and a 0% balance-transfer break-even in one workbook.',
+        ctaLabel: 'Track my ' + months + '-month payoff automatically',
+        offer: 'Gumroad: $19.90 → $15.92 with code 2027LAUNCH · ends Dec 23',
+        product: DEBT_PLANNER.name,
+        urls: { gumroad: DEBT_PLANNER.gumroad, payhip: DEBT_PLANNER.payhip, kofi: DEBT_PLANNER.kofi }
+      };
+    }
+    if (d.hasDebt) {
+      return {
+        kind: 'debt',
+        kicker: 'Your numbers · next step',
+        title: 'A ' + money(plan.monthly, 0) + ' monthly payment does not cover the ' + pct(plan.debtApr, 1) + ' APR interest on ' + money(plan.debtBalance, 0) + '.',
+        note: 'At this rate the ' + money(plan.debtBalance, 0) + ' debt never clears. Raise the monthly amount or check the rate — the ' + DEBT_PLANNER.shortName +
+          ' tests extra payments and a 0% balance-transfer break-even so you can see what actually pays it off.',
+        ctaLabel: 'Plan the payoff with the ' + DEBT_PLANNER.shortName,
+        offer: 'Gumroad: $19.90 → $15.92 with code 2027LAUNCH · ends Dec 23',
+        product: DEBT_PLANNER.name,
+        urls: { gumroad: DEBT_PLANNER.gumroad, payhip: DEBT_PLANNER.payhip, kofi: DEBT_PLANNER.kofi }
+      };
+    }
+    if (!plan.funded) {
+      var monthsLeft = plan.monthsToGoal;
+      return {
+        kind: 'fund',
+        kicker: 'Your numbers · next step',
+        title: 'You need ' + money(plan.shortfall, 0) + ' more to reach your ' + plan.cover + '-month fund — ' + monthsLeft + (monthsLeft === 1 ? ' month' : ' months') +
+          ' of ' + money(plan.monthly, 0) + ' gets you there in ' + plan.goalLabel + '.',
+        note: 'The ' + HABIT_PLANNER.name + ' turns that monthly transfer into a weekly habit you keep, on a 34-page hyperlinked PDF.',
+        ctaLabel: 'Keep my ' + monthsLeft + '-month transfer on track',
+        offer: 'Gumroad: $9.90 → $7.92 with code 2027LAUNCH · ends Dec 23',
+        product: HABIT_PLANNER.name,
+        urls: { gumroad: HABIT_PLANNER.gumroad, payhip: HABIT_PLANNER.payhip, kofi: HABIT_PLANNER.kofi }
+      };
+    }
+    return {
+      kind: 'fund',
+      kicker: 'Your numbers · next step',
+      title: 'Your ' + plan.cover + '-month fund (' + money(plan.target, 0) + ') is already covered with ' + money(plan.saved, 0) + ' set aside.',
+      note: 'Put the next ' + money(plan.monthly, 0) + ' a month to work on your next goal. The ' + HABIT_PLANNER.name + ' keeps the habit on track.',
+      ctaLabel: 'Keep the habit on track',
+      offer: 'Gumroad: $9.90 → $7.92 with code 2027LAUNCH · ends Dec 23',
+      product: HABIT_PLANNER.name,
+      urls: { gumroad: HABIT_PLANNER.gumroad, payhip: HABIT_PLANNER.payhip, kofi: HABIT_PLANNER.kofi }
+    };
+  }
+
+  function emergencyReport(plan) {
+    var d = plan.debt;
+    var inputs = [
+      ['Essential monthly expenses', Math.round(plan.expenses), 'USD per month'],
+      ['Months of cover', plan.cover, 'months'],
+      ['Current emergency fund', Math.round(plan.saved), 'USD'],
+      ['Monthly amount set aside', Math.round(plan.monthly), 'USD per month'],
+      ['High-interest debt balance', Math.round(plan.debtBalance), 'USD'],
+      ['Debt APR', round1(plan.debtApr * 100), '%']
+    ];
+    var results = [
+      ['Target emergency fund', Math.round(plan.target), 'USD · ' + plan.cover + ' months of essentials'],
+      ['Still to save', Math.round(plan.shortfall), plan.funded ? 'Already funded' : 'USD'],
+      ['Time to reach the target', plan.funded ? 0 : plan.monthsToGoal, plan.funded ? 'months · already funded' : 'months · reached ' + plan.goalLabel],
+      ['Progress toward the target', round1(plan.progress * 100), '%']
+    ];
+    if (d.hasDebt && d.viable) {
+      results.push(['Debt paid off in', d.payoffMonthsCeil, 'months at ' + money(plan.monthly, 0) + ' a month']);
+      results.push(['Interest paid — debt first', Math.round(d.debtFirstInterest), 'USD']);
+      results.push(['Interest paid — fund first', Math.round(d.fundFirstInterest), 'USD']);
+      results.push(['Debt interest saved by paying debt first', Math.round(d.interestSaved), 'USD']);
+    } else if (d.hasDebt) {
+      results.push(['Debt payoff', 'Not possible', 'monthly amount does not cover the interest']);
+    }
+    var cta = emergencyCta(plan);
+    var nextStep = { product: cta.product, text: cta.title + ' ' + cta.note, url: cta.urls.gumroad };
+    var title = '2027 Emergency Fund & Debt Payoff Plan';
+    var subtitle = plan.cover + ' months of ' + money(plan.expenses, 0) + ' essentials → ' + money(plan.target, 0) +
+      (plan.funded ? ' · already funded' : ' · ' + plan.monthsToGoal + ' months from Jan 2027 (' + plan.goalLabel + ')') +
+      (d.hasDebt && d.viable ? ' · ' + money(d.interestSaved, 0) + ' interest saved' : '');
+    return {
+      filename: 'masterkey-2027-emergency-fund-plan.csv',
+      csv: reportCsv(title, inputs, results, nextStep),
+      title: title,
+      subtitle: subtitle,
+      inputs: inputs,
+      results: results,
+      nextStep: nextStep,
+      source: 'masterkeydigital.github.io/masterkey-tools/tools/emergency-fund/'
+    };
+  }
+
+  function saasCta(plan) {
+    var label = SAAS_VERDICT_LABEL[plan.verdict] || 'Watch';
+    if (plan.netBurn <= 0) {
+      return {
+        kind: 'positive',
+        kicker: 'Your numbers · next step',
+        title: 'You are cash-flow positive — adding ' + money(-plan.netBurn, 0) + ' a month at ' + saasPct(plan.growth, 1) + ' net MRR growth.',
+        note: 'Model the next 24 months before you hire or raise: the ' + SAAS_MODEL.shortName +
+          ' runs an MRR bridge, 14-cohort retention, LTV:CAC and payback, a P&L with runway and Base / Upside / Downside scenarios in one workbook.',
+        ctaLabel: 'Model the next 24 months',
+        offer: 'Gumroad: $24.90 → $19.92 with code 2027LAUNCH · ends Dec 23',
+        product: SAAS_MODEL.name,
+        urls: { gumroad: SAAS_MODEL.gumroad, payhip: SAAS_MODEL.payhip, kofi: SAAS_MODEL.kofi }
+      };
+    }
+    return {
+      kind: 'burn',
+      kicker: 'Your numbers · next step',
+      title: 'At ' + money(plan.netBurn, 0) + ' net monthly burn you have ' + saasDecimal(plan.runway) + ' months of runway (' + label + ').',
+      note: 'See what a change in churn, CAC or pricing does to that date — the ' + SAAS_MODEL.shortName +
+        ' runs a 24-month MRR bridge, 14-cohort retention, LTV:CAC and payback, and Base / Upside / Downside scenarios in one workbook.',
+      ctaLabel: 'See the 24-month runway model',
+      offer: 'Gumroad: $24.90 → $19.92 with code 2027LAUNCH · ends Dec 23',
+      product: SAAS_MODEL.name,
+      urls: { gumroad: SAAS_MODEL.gumroad, payhip: SAAS_MODEL.payhip, kofi: SAAS_MODEL.kofi }
+    };
+  }
+
+  function saasReport(plan) {
+    var label = SAAS_VERDICT_LABEL[plan.verdict] || 'Watch';
+    var inputs = [
+      ['Active customers', Math.round(plan.customers), 'customers'],
+      ['ARPU', plan.arpu, 'USD per month'],
+      ['New customers', Math.round(plan.newCustomers), 'per month'],
+      ['Monthly churn', round1(plan.churnPct), '% of customers'],
+      ['Gross margin', round1(plan.grossMarginPct), '%'],
+      ['CAC', plan.cac, 'USD per new customer'],
+      ['Monthly operating costs', plan.opex, 'USD per month'],
+      ['Cash in the bank', plan.cash, 'USD']
+    ];
+    var results = [
+      ['Starting MRR', Math.round(plan.mrr), 'USD'],
+      ['New MRR', Math.round(plan.newMrr), 'USD'],
+      ['Churned MRR', Math.round(plan.churnedMrr), 'USD'],
+      ['Net new MRR', Math.round(plan.netNewMrr), 'USD'],
+      ['Net MRR growth', round1(plan.growth * 100), '%'],
+      ['Customers next month', round1(plan.customersNext), 'customers'],
+      ['LTV', plan.ltv === null ? '' : Math.round(plan.ltv), plan.ltv === null ? '0% churn — open-ended' : 'USD'],
+      ['LTV:CAC', plan.ltvCac === null ? '' : round1(plan.ltvCac), 'ratio · healthy from 3.0x'],
+      ['CAC payback', plan.payback === null ? '' : round1(plan.payback), 'months'],
+      ['Monthly gross profit', Math.round(plan.grossProfit), 'USD'],
+      ['Net monthly burn', Math.round(plan.netBurn), 'USD · negative means cash-flow positive'],
+      ['Cash runway', plan.runway === null ? 'Open-ended' : round1(plan.runway), plan.runway === null ? 'cash-flow positive' : 'months'],
+      ['Runway verdict', label, 'Strong 18+ mo · Watch 12+ · Tight 6+ · Critical under 6']
+    ];
+    var cta = saasCta(plan);
+    var nextStep = { product: cta.product, text: cta.title + ' ' + cta.note, url: cta.urls.gumroad };
+    var title = '2027 SaaS MRR & Runway Plan';
+    var subtitle = money(plan.mrr, 0) + ' MRR → net new ' + money(plan.netNewMrr, 0) + ' a month (' + saasPct(plan.growth, 1) + ') · ' +
+      (plan.runway === null ? 'cash-flow positive' : saasDecimal(plan.runway) + ' months runway (' + label + ')');
+    return {
+      filename: 'masterkey-2027-saas-runway-plan.csv',
+      csv: reportCsv(title, inputs, results, nextStep),
+      title: title,
+      subtitle: subtitle,
+      inputs: inputs,
+      results: results,
+      nextStep: nextStep,
+      source: 'masterkeydigital.github.io/masterkey-tools/tools/saas-runway/'
+    };
+  }
+
   /* ---------- formatting ---------- */
 
   function group(value) {
@@ -856,6 +1146,13 @@
     estatePlan: estatePlan,
     contractorPlan: contractorPlan,
     saasPlan: saasPlan,
+    emergencyCta: emergencyCta,
+    emergencyReport: emergencyReport,
+    saasCta: saasCta,
+    saasReport: saasReport,
+    reportHtml: reportHtml,
+    buildCsv: buildCsv,
+    csvCell: csvCell,
     money: money,
     group: group,
     pct: pct
@@ -970,6 +1267,16 @@
     els.efProgressFill = el('ef-progress-fill');
     els.efWarning = el('ef-warning');
     els.efLive = el('ef-live');
+    els.efDynamicKicker = el('ef-dynamic-kicker');
+    els.efDynamicTitle = el('ef-dynamic-title');
+    els.efDynamicNote = el('ef-dynamic-note');
+    els.efDynamicLink = el('ef-dynamic-link');
+    els.efDynamicPayhip = el('ef-dynamic-payhip');
+    els.efDynamicKofi = el('ef-dynamic-kofi');
+    els.efDynamicOffer = el('ef-dynamic-offer');
+    els.efCtaDynamic = el('ef-cta-dynamic');
+    els.efCsv = el('ef-csv');
+    els.efPrint = el('ef-print');
 
     els.smPlatforms = el('sm-platforms');
     els.smFeeNote = el('sm-fee-note');
@@ -1153,6 +1460,16 @@
     els.saasVerdict = el('saas-verdict');
     els.saasVerdictNote = el('saas-verdict-note');
     els.saasWarning = el('saas-warning');
+    els.saasDynamicKicker = el('saas-dynamic-kicker');
+    els.saasDynamicTitle = el('saas-dynamic-title');
+    els.saasDynamicNote = el('saas-dynamic-note');
+    els.saasDynamicLink = el('saas-dynamic-link');
+    els.saasDynamicPayhip = el('saas-dynamic-payhip');
+    els.saasDynamicKofi = el('saas-dynamic-kofi');
+    els.saasDynamicOffer = el('saas-dynamic-offer');
+    els.saasCtaDynamic = el('saas-cta-dynamic');
+    els.saasCsv = el('saas-csv');
+    els.saasPrint = el('saas-print');
     els.saasLive = el('saas-live');
 
     els.launchCopy = el('launch-copy');
@@ -1446,6 +1763,64 @@
     }
   }
 
+  /* ---------- report download & print (browser only) ---------- */
+
+  function downloadText(filename, text, mime) {
+    try {
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return false;
+      var blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      if (link.parentNode) link.parentNode.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function openPrintReport(html) {
+    var box = document.getElementById('print-report');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'print-report';
+      box.className = 'print-report';
+      if (document.body && typeof document.body.appendChild === 'function') document.body.appendChild(box);
+    }
+    box.innerHTML = html;
+    var body = document.body;
+    if (body && body.classList) body.classList.add('is-printing-report');
+    else if (body) body.className = (body.className ? body.className + ' ' : '') + 'is-printing-report';
+    if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
+  }
+
+  function applyDynamicCta(prefix, cta) {
+    var kicker = els[prefix + 'DynamicKicker'];
+    var title = els[prefix + 'DynamicTitle'];
+    var note = els[prefix + 'DynamicNote'];
+    var link = els[prefix + 'DynamicLink'];
+    var payhip = els[prefix + 'DynamicPayhip'];
+    var kofi = els[prefix + 'DynamicKofi'];
+    var offer = els[prefix + 'DynamicOffer'];
+    var ctaLine = els[prefix + 'CtaDynamic'];
+    if (kicker) kicker.textContent = cta.kicker;
+    if (title) title.textContent = cta.title;
+    if (note) note.textContent = cta.note;
+    if (link) {
+      link.textContent = cta.ctaLabel;
+      link.setAttribute('href', cta.urls.gumroad);
+    }
+    if (payhip) payhip.setAttribute('href', cta.urls.payhip);
+    if (kofi) kofi.setAttribute('href', cta.urls.kofi);
+    if (offer) offer.textContent = cta.offer;
+    if (ctaLine) ctaLine.textContent = cta.title + ' ' + cta.note;
+  }
+
   /* ---------- emergency fund ---------- */
 
   function readEmergencyInputs() {
@@ -1496,6 +1871,7 @@
           ? 'Enter your essential monthly expenses.'
           : 'Enter a monthly amount to reach the target.';
       }
+      applyDynamicCta('ef', emergencyCta(plan));
       return;
     }
 
@@ -1536,6 +1912,7 @@
         (plan.funded ? '. Already funded.' : '. Reached in ' + plan.monthsToGoal + ' months, ' + plan.goalLabel + '.') +
         (d.hasDebt && d.viable ? ' Debt interest saved ' + money(d.interestSaved, 0) + '.' : '');
     }
+    applyDynamicCta('ef', emergencyCta(plan));
   }
 
   /* ---------- seller margin & fee ---------- */
@@ -2073,14 +2450,6 @@
     };
   }
 
-  var SAAS_VERDICT_LABEL = {
-    positive: 'Cash-flow positive',
-    strong: 'Strong',
-    watch: 'Watch',
-    tight: 'Tight',
-    critical: 'Critical'
-  };
-
   /* one decimal is kept even when it is .0, so 4.0% and 15.8 stay aligned */
   function saasPct(fraction, decimals) {
     var d = decimals === undefined ? 1 : decimals;
@@ -2165,6 +2534,7 @@
         : 'Cash runway ' + saasDecimal(plan.runway) + ' months. Net burn ' + money(plan.netBurn, 0) + ' a month, LTV:CAC ' +
           (plan.ltvCac === null ? '—' : saasDecimal(plan.ltvCac) + '×') + ', net MRR growth ' + saasPct(plan.growth, 1) + '.';
     }
+    applyDynamicCta('saas', saasCta(plan));
   }
 
   /* ---------- SVG icon colorizer ---------- */
@@ -2671,6 +3041,14 @@
       var barEnds = barRaw ? Date.parse(barRaw) : NaN;
       bar.hidden = isFinite(barEnds) && now >= barEnds;
     }
+
+    ['ef-dynamic-offer', 'saas-dynamic-offer'].forEach(function (id) {
+      var node = el(id);
+      if (!node) return;
+      var dynRaw = node.getAttribute('data-expires');
+      var dynEnds = dynRaw ? Date.parse(dynRaw) : NaN;
+      node.hidden = isFinite(dynEnds) && now >= dynEnds;
+    });
   }
 
   /* ---------- init ---------- */
@@ -2859,6 +3237,34 @@
       });
     }
     renderSaaS();
+
+    if (els.efCsv) {
+      els.efCsv.addEventListener('click', function () {
+        var report = emergencyReport(Calc.emergencyPlan(readEmergencyInputs()));
+        downloadText(report.filename, report.csv, 'text/csv;charset=utf-8');
+      });
+    }
+    if (els.efPrint) {
+      els.efPrint.addEventListener('click', function () {
+        openPrintReport(reportHtml(emergencyReport(Calc.emergencyPlan(readEmergencyInputs()))));
+      });
+    }
+    if (els.saasCsv) {
+      els.saasCsv.addEventListener('click', function () {
+        var report = saasReport(Calc.saasPlan(readSaaSInputs()));
+        downloadText(report.filename, report.csv, 'text/csv;charset=utf-8');
+      });
+    }
+    if (els.saasPrint) {
+      els.saasPrint.addEventListener('click', function () {
+        openPrintReport(reportHtml(saasReport(Calc.saasPlan(readSaaSInputs()))));
+      });
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('afterprint', function () {
+        if (document.body && document.body.classList) document.body.classList.remove('is-printing-report');
+      });
+    }
 
     if (els.svgColor) {
       els.svgColor.addEventListener('input', function () {

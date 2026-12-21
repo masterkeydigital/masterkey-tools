@@ -54,7 +54,7 @@ test('모든 입력 칸에 label이 연결되어 있다', () => {
 });
 
 test('탭과 패널의 aria 연결이 맞는다', () => {
-  for (const key of ['tax', 'seller', 'landlord', 'beauty', 'cafe']) {
+  for (const key of ['tax', 'seller', 'landlord', 'beauty', 'cafe', 'fixed-cost']) {
     const tab = new RegExp('<button[^>]*id="tab-' + key + '"[^>]*aria-controls="panel-' + key + '"');
     assert.ok(tab.test(HTML), 'tab-' + key);
     const panel = new RegExp('<section[^>]*id="panel-' + key + '"[^>]*aria-labelledby="tab-' + key + '"');
@@ -132,6 +132,7 @@ test('여덟 상품과 스토어 링크가 모두 들어 있다', () => {
     'https://www.latpeed.com/products/oaNQj',
     'https://www.latpeed.com/products/4-v6g',
     'https://www.latpeed.com/products/DuesR',
+    'https://kmong.com/gig/913775',
     'https://www.latpeed.com/stores/1vTgD'
   ];
   for (const link of products) {
@@ -149,6 +150,7 @@ test('가격 표기가 실제 판매가와 같다', () => {
   assert.ok(body.includes('27,900원'));
   assert.ok(body.includes('17,900원'));
   assert.ok(body.includes('24,900원'));
+  assert.ok(body.includes('9,000원'));
   assert.ok(!body.includes('11,900원') || body.includes('원가 11,900원'));
 });
 
@@ -185,7 +187,7 @@ test('모바일 뷰포트와 테마 색이 있다', () => {
 });
 
 test('결과 영역은 스크린리더 알림을 가진다', () => {
-  for (const id of ['tax-live', 'seller-live', 'rent-live', 'beauty-live', 'cafe-live']) {
+  for (const id of ['tax-live', 'seller-live', 'rent-live', 'beauty-live', 'cafe-live', 'fixed-live']) {
     const pattern = new RegExp('aria-live="polite" id="' + id + '"');
     assert.ok(pattern.test(HTML), id);
   }
@@ -211,6 +213,18 @@ test('기본 예시 값이 HTML과 app.js 리셋에서 같다', () => {
   assert.ok(HTML.includes('id="cafe-price" type="number" min="0" max="100000000" step="100" inputmode="numeric" value="4500"'));
   assert.ok(HTML.includes('id="cafe-recipe" type="number" min="0" max="100000000" step="50" inputmode="numeric" value="1200"'));
   assert.ok(HTML.includes('id="cafe-fixed" type="number" min="0" max="10000000000" step="100000" inputmode="numeric" value="4200000"'));
+  assert.equal(APP.match(/'fixed-telecom': '(\d+)'/)[1], '140000');
+  assert.equal(APP.match(/'fixed-sub': '(\d+)'/)[1], '60000');
+  assert.equal(APP.match(/'fixed-insurance': '(\d+)'/)[1], '220000');
+  assert.equal(APP.match(/'fixed-debt': '(\d+)'/)[1], '200000');
+  assert.equal(APP.match(/'fixed-utility': '(\d+)'/)[1], '160000');
+  assert.equal(APP.match(/'fixed-cut': '(\d+)'/)[1], '20');
+  assert.equal(APP.match(/'fixed-return': '(\d+)'/)[1], '4');
+  ['140000', '60000', '220000', '200000', '160000'].forEach((v) => {
+    assert.ok(HTML.includes('value="' + v + '"'), 'fixed input value ' + v);
+  });
+  assert.ok(HTML.includes('id="fixed-cut" type="number" min="0" max="100" step="1" inputmode="decimal" value="20"'));
+  assert.ok(HTML.includes('id="fixed-return" type="number" min="0" max="30" step="0.5" inputmode="decimal" value="4"'));
 });
 
 module.exports = true;

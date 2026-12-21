@@ -1,6 +1,6 @@
 # MasterKey Free Tools — Money Calculators & Spreadsheet Templates
 
-Free, browser-based calculators for everyday money questions: what your subscriptions really cost, the hourly rate a freelance income needs, how long an emergency fund takes to fill, what a marketplace sale leaves after fees, what an Airbnb actually earns, how an estate splits between heirs, what a contractor's bid really leaves after burdened labor, contingency and overhead, and the MRR, churn, LTV/CAC and cash runway of a small SaaS — plus a free SVG icon colorizer and a Korean-language set for freelancers, small sellers, landlords, one-person beauty shops and cafés.
+Free, browser-based calculators for everyday money questions: what your subscriptions really cost, the hourly rate a freelance income needs, how long an emergency fund takes to fill, what a marketplace sale leaves after fees, what an Airbnb actually earns, how an estate splits between heirs, what a contractor's bid really leaves after burdened labor, contingency and overhead, and the MRR, churn, LTV/CAC and cash runway of a small SaaS — plus a free SVG icon colorizer and a Korean-language set for freelancers, small sellers, landlords, one-person beauty shops, cafés and monthly fixed-cost savings.
 
 No account, no email, no tracking. Every calculation runs in your browser and nothing is sent or stored.
 
@@ -30,7 +30,12 @@ No account, no email, no tracking. Every calculation runs in your browser and no
 | 월세 임대소득세 계산기 | 월세 소득이 분리과세가 나은지 종합과세가 나은지, 건보료까지 비교합니다. | [/kr/landlord/](https://masterkeydigital.github.io/masterkey-tools/kr/landlord/) |
 | 1인샵 시술 원가·시간당 이익 계산기 | 시술 정가에서 부가세·재료비·카드수수료·인센티브를 빼고 1회 공헌이익, 시간당 공헌이익(추천·양호·주의·적자 판정), 목표 마진 권장 정가를 계산합니다. | [/kr/beauty/](https://masterkeydigital.github.io/masterkey-tools/kr/beauty/) |
 | 카페·베이커리·소형 음식점 원가·손익분기 계산기 | 메뉴 판매가에서 레시피 원가·로스율·배달앱 수수료·포장비를 빼고 건당 공헌이익, 월 고정비 기준 손익분기 잔수·매출과 목표 이익 반영 잔수를 계산합니다. | [/kr/cafe/](https://masterkeydigital.github.io/masterkey-tools/kr/cafe/) |
-| 한국어 계산기 모음 | 세금·마진·시술 원가·카페 원가 계산기 5종 한 화면. | [/kr/](https://masterkeydigital.github.io/masterkey-tools/kr/) |
+| 2027 고정비 절약 계산기 | 통신비·구독·보험·대출이자·공과금 월 고정비를 넣고 절감률만큼 줄이면 월·연 절감액과 3년 운용 누적액을 계산합니다. | [/kr/fixed-cost/](https://masterkeydigital.github.io/masterkey-tools/kr/fixed-cost/) |
+| 한국어 계산기 모음 | 세금·마진·시술 원가·카페 원가·고정비 절약 계산기 6종 한 화면. | [/kr/](https://masterkeydigital.github.io/masterkey-tools/kr/) |
+
+### Personalised report export & dynamic CTA
+
+Each priority calculator (English `emergency-fund` and `saas-runway`, Korean `/kr/tax/` and `/kr/fixed-cost/`) builds the visitor's own figures into two local-only outputs: a UTF-8 BOM CSV download and a clean print / Save-as-PDF report (one click each, nothing sent or stored). Above the static product cards a dynamic call to action rewrites its sentence, button label and offer line from the numbers just entered — for example the emergency fund panel shows the visitor's own interest savings and payoff months before linking to the 2027 Debt Snowball planner, and the Korean fixed-cost calculator links to the 2027 고정비 절약 엑셀 자동 가계부 템플릿 on Kmong (9,000원).
 
 ## How the numbers are made
 
@@ -47,5 +52,5 @@ The nine tools stay free. For the twelve-month version, the site links MasterKey
 - Static site: plain HTML, CSS and JavaScript, published with GitHub Pages.
 - Each English calculator has its own page at `/tools/<slug>/` (built by `build/make_tool_pages.py` from the hub panels), with its own title, canonical and JSON-LD; the hub at `/` keeps all nine in tabs.
 - Deep links like `?tool=contractor-bid` (or `#contractor-bid`) still open a specific calculator on the hub; a `?tool=` view points its canonical at that calculator's `/tools/<slug>/` page.
-- Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/`, `/kr/beauty/` and `/kr/cafe/`.
+- Korean pages live under `/kr/`, with dedicated pages at `/kr/tax/`, `/kr/seller/`, `/kr/landlord/`, `/kr/beauty/`, `/kr/cafe/` and `/kr/fixed-cost/`.
 - This repository holds the site source. It is not affiliated with any bank, marketplace or tax authority; calculators are for estimates, not financial or legal advice.
