@@ -594,6 +594,10 @@ def main():
             errors.append("the /kr/aeo/ page should link K-AEO Data in the dynamic CTA, bottom CTA and deep-dive cards")
         if aeo_text.count("https://apify.com/masterkeydigital/naver-ai-visibility") < 3:
             errors.append("the /kr/aeo/ page should link the Apify Actor in the dynamic CTA, bottom CTA and deep-dive cards")
+        if "https://kmong.com/gig/913775" not in aeo_text:
+            errors.append("the /kr/aeo/ page should link the Kmong #913775 fixed-cost ledger in the footer")
+        if "https://www.latpeed.com/products/EEXmK" not in aeo_text:
+            errors.append("the /kr/aeo/ page should link the Apify 1 SEO audit bundle (EEXmK) as its paid kit card")
     if not (ROOT / "kr" / "aeo" / "app.js").exists():
         errors.append("missing Korean script: kr/aeo/app.js")
     if kr_hub.exists():

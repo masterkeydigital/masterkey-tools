@@ -442,6 +442,8 @@ test('링크: K-AEO Data 무료 진단·요금제·샘플 PDF·Apify·래스피�
   assert.ok(hrefs.includes('https://masterkeydigital.github.io/k-aeo-data/assets/sample-report-roundlab.pdf'));
   assert.ok(hrefs.includes(APIFY));
   assert.ok(hrefs.includes('https://www.latpeed.com/stores/1vTgD'));
+  assert.ok(hrefs.includes('https://www.latpeed.com/products/EEXmK'), 'paid SEO audit bundle kit card');
+  assert.ok(hrefs.includes('https://kmong.com/gig/913775'), 'Kmong #913775 fixed-cost ledger footer link');
   assert.ok(hrefs.includes('../'));
   assert.ok(hrefs.includes('../../'));
   for (const dir of ['tax', 'seller', 'landlord', 'beauty', 'cafe', 'fixed-cost']) {
