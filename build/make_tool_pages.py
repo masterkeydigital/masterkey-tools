@@ -19,7 +19,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HUB = ROOT / "index.html"
 SITE = "https://masterkeydigital.github.io/masterkey-tools/"
-CSS_VERSION = "20261221a"
+CSS_VERSION = "20261222a"
 JS_VERSION = "20261221d"
 
 PLACEHOLDER_PANEL_LINK = re.compile(r'[ \t]*<p class="panel-link">.*?</p>\n?', re.S)
@@ -30,7 +30,7 @@ TOOLS = [
         "key": "subs",
         "slug": "subscriptions",
         "crumb": "Subscriptions",
-        "title": "Subscription Cost Calculator — Yearly & 5-Year Leak | MasterKey",
+        "title": "Subscription Cost Calculator — Yearly & 5-Year Leak | MasterKey Digital",
         "desc": "Tick the subscriptions you pay for and see the yearly and five-year cost, the five biggest leaks and what trimming 20% would save. Free, no signup.",
         "keywords": "subscription cost calculator, subscription tracker, yearly subscription cost, subscription leak, cancel subscriptions, streaming cost calculator, five year subscription cost, trim subscriptions",
         "eyebrow": "Subscriptions · Annual cost · Five-year leak",
@@ -45,7 +45,7 @@ TOOLS = [
         "key": "free",
         "slug": "freelance-rate",
         "crumb": "Freelance rate",
-        "title": "Freelance Hourly Rate & Tax Reserve Calculator | MasterKey",
+        "title": "Freelance Hourly Rate & Tax Reserve Calculator | MasterKey Digital",
         "desc": "Start from the take-home pay you need, count only billable hours, and get your hourly floor, the revenue target and the monthly tax to set aside.",
         "keywords": "freelance hourly rate calculator, freelance tax reserve, hourly rate calculator, freelance income, billable hours, take-home pay calculator, self-employment tax",
         "eyebrow": "Freelance rate · Billable hours · Tax reserve",
@@ -60,7 +60,7 @@ TOOLS = [
         "key": "fund",
         "slug": "emergency-fund",
         "crumb": "Emergency fund & debt",
-        "title": "Emergency Fund & Debt Payoff Calculator (2027) | MasterKey",
+        "title": "Emergency Fund & Debt Payoff Calculator (2027) | MasterKey Digital",
         "desc": "Size an emergency fund from essential monthly costs, see the month it fills from January 2027, and see what paying high-interest debt first saves.",
         "keywords": "emergency fund calculator, debt payoff calculator, how big should my emergency fund be, high interest debt, savings goal calculator, months of cover",
         "eyebrow": "Emergency fund · Debt payoff · 2027 plan",
@@ -75,7 +75,7 @@ TOOLS = [
         "key": "seller",
         "slug": "seller-margin",
         "crumb": "Seller margin",
-        "title": "Seller Margin & Marketplace Fee Calculator | MasterKey",
+        "title": "Seller Margin & Marketplace Fee Calculator | MasterKey Digital",
         "desc": "Pick Etsy, Gumroad, Payhip or Shopify fees and see fees, payout, net profit, effective fee rate, and the list price that hits your target margin.",
         "keywords": "seller margin calculator, marketplace fee calculator, Etsy fee calculator, Gumroad fee, Payhip fee, Shopify fee, profit margin reverse calculator, pricing calculator",
         "eyebrow": "Seller margin · Marketplace fees · Target price",
@@ -90,12 +90,12 @@ TOOLS = [
         "key": "svg",
         "slug": "svg-colorizer",
         "crumb": "SVG icon colorizer",
-        "title": "Free SVG Icon Colorizer & Previewer (24 Icons) | MasterKey",
+        "title": "Free SVG Icon Colorizer & Previewer (24 Icons) | MasterKey Digital",
         "desc": "Recolour 24 sample SVG icons, set stroke width and size, then copy the SVG code or download the .svg file. No design app, no account, nothing stored.",
         "keywords": "svg icon colorizer, svg previewer, recolor svg, free svg icons, icon stroke width, copy svg code, download svg, minimalist icons",
         "eyebrow": "SVG icons · Colour · Stroke & size",
         "h1": "Recolour 24 icons and <em>take the code</em> with you.",
-        "lede": "24 sample icons from the 300-icon MasterKey set across ten categories. Pick a colour or one of eight UI themes, set the stroke width and size, then click any icon to copy its SVG code or download the .svg file. Each one is a 24×24 vector with round caps and no external dependencies.",
+        "lede": "24 sample icons from the 300-icon MasterKey Digital set across ten categories. Pick a colour or one of eight UI themes, set the stroke width and size, then click any icon to copy its SVG code or download the .svg file. Each one is a 24×24 vector with round caps and no external dependencies.",
         "features": [24, 25],
         "card_desc": "Recolour 24 sample icons, set stroke width and size, then copy the SVG code or download the .svg.",
         "card_go": "SVG icon colorizer →",
@@ -105,7 +105,7 @@ TOOLS = [
         "key": "airbnb",
         "slug": "airbnb-profit",
         "crumb": "Rental profit",
-        "title": "Airbnb & Short-Term Rental Profit Calculator | MasterKey",
+        "title": "Airbnb & Short-Term Rental Profit Calculator | MasterKey Digital",
         "desc": "Turn nightly rate, occupancy and costs into monthly net profit, profit per booked night, and the occupancy you need just to break even.",
         "keywords": "airbnb calculator, airbnb profit calculator, short term rental calculator, rental income calculator, break even occupancy, STR profit, airbnb host",
         "eyebrow": "Rental profit · Occupancy · Break-even",
@@ -120,7 +120,7 @@ TOOLS = [
         "key": "estate",
         "slug": "estate-distribution",
         "crumb": "Estate split",
-        "title": "Estate & Probate Distribution Estimator | MasterKey",
+        "title": "Estate & Probate Distribution Estimator | MasterKey Digital",
         "desc": "Enter probate assets, debts, administration costs, prior advances and each heir's share to see the distributable residue and every beneficiary's payout.",
         "keywords": "estate distribution calculator, probate calculator, estate settlement, inheritance calculator, residue calculation, beneficiary payout, estate split",
         "eyebrow": "Estate split · Probate · Beneficiaries",
@@ -135,7 +135,7 @@ TOOLS = [
         "key": "contractor",
         "slug": "contractor-bid",
         "crumb": "Contractor bid",
-        "title": "Contractor Bid & Job Margin Calculator | MasterKey",
+        "title": "Contractor Bid & Job Margin Calculator | MasterKey Digital",
         "desc": "Enter hours, burdened labor, materials, subs, contingency and overhead to get total cost, the recommended bid for your target margin, and a verdict.",
         "keywords": "contractor bid calculator, job costing calculator, contractor margin, construction bid calculator, handyman estimate, overhead and contingency, burdened labor rate",
         "eyebrow": "Contractor bid · Job costing · Margin",
@@ -150,7 +150,7 @@ TOOLS = [
         "key": "saas",
         "slug": "saas-runway",
         "crumb": "SaaS MRR & runway",
-        "title": "SaaS MRR, Churn & Cash Runway Calculator | MasterKey",
+        "title": "SaaS MRR, Churn & Cash Runway Calculator | MasterKey Digital",
         "desc": "Enter customers, ARPU, churn, margin, CAC and cash to see MRR movement, LTV:CAC, CAC payback, net monthly burn and the months of runway left.",
         "keywords": "saas mrr calculator, runway calculator, saas cash runway, CAC payback, LTV CAC ratio, MRR churn, SaaS financial model, net burn",
         "eyebrow": "SaaS MRR · Churn · Runway",
@@ -310,7 +310,7 @@ def render(tool, position, hub_html, hub_features):
         "featureList": [hub_features[i] for i in tool["features"]],
         "publisher": {
             "@type": "Organization",
-            "name": "MasterKey",
+            "name": "MasterKey Digital",
             "url": "https://hennak6.gumroad.com",
         },
     }
@@ -331,7 +331,7 @@ def render(tool, position, hub_html, hub_features):
         "<title>%s</title>\n"
         '<meta name="description" content="%s">\n'
         '<meta name="keywords" content="%s">\n'
-        '<meta name="author" content="MasterKey">\n'
+        '<meta name="author" content="MasterKey Digital">\n'
         '<meta name="robots" content="index, follow, max-image-preview:large">\n'
         '<meta name="google-site-verification" content="ZY3klOwobrgqCTs2_tSm1zhFT9TwzAeOgo0yMdGoRaY" />\n'
         '<meta name="theme-color" content="#f5f1e6">\n'
@@ -341,7 +341,7 @@ def render(tool, position, hub_html, hub_features):
         '<link rel="alternate" hreflang="x-default" href="%s">\n'
         "\n"
         '<meta property="og:type" content="website">\n'
-        '<meta property="og:site_name" content="MasterKey">\n'
+        '<meta property="og:site_name" content="MasterKey Digital">\n'
         '<meta property="og:locale" content="en_US">\n'
         '<meta property="og:url" content="%s">\n'
         '<meta property="og:title" content="%s">\n'
@@ -349,7 +349,7 @@ def render(tool, position, hub_html, hub_features):
         '<meta property="og:image" content="%sassets/og-image.png">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
-        '<meta property="og:image:alt" content="%s — MasterKey free calculator.">\n'
+        '<meta property="og:image:alt" content="%s — MasterKey Digital free calculator.">\n'
         "\n"
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="%s">\n'
@@ -395,7 +395,7 @@ def render(tool, position, hub_html, hub_features):
         '<nav class="crumbs" aria-label="Breadcrumb">\n'
         '  <div class="container">\n'
         "    <ol>\n"
-        '      <li><a href="../../">MasterKey</a></li>\n'
+        '      <li><a href="../../">MasterKey Digital</a></li>\n'
         '      <li><a href="../../#calculators">Free tools</a></li>\n'
         '      <li><span aria-current="page">%s</span></li>\n'
         "    </ol>\n"
