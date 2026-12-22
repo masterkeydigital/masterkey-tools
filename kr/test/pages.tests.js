@@ -333,7 +333,7 @@ test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다
 test('/kr/tax/ 심화 글에 ISA 만기 연금전환 글(1087) 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
   const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(cards.length, 7, 'tax deep-dive cards');
+  assert.equal(cards.length, 8, 'tax deep-dive cards');
   const last = cards[5];
   assert.equal(last[1], 'https://ptcmoney.tistory.com/1087', 'sixth card link');
   assert.ok(last[2].includes('<span class="deepdive-tag">ISA 만기 · 연금전환</span>'), 'sixth card tag');
@@ -350,7 +350,7 @@ test('/kr/tax/ 심화 글에 ISA 만기 연금전환 글(1087) 카드가 있다'
 test('/kr/tax/ 심화 글에 근로장려금 개정 글(1088) 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
   const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(cards.length, 7, 'tax deep-dive cards');
+  assert.equal(cards.length, 8, 'tax deep-dive cards');
   const last = cards[6];
   assert.equal(last[1], 'https://ptcmoney.tistory.com/1088', 'seventh card link');
   assert.ok(last[2].includes('<span class="deepdive-tag">근로장려금 · 2027 개정</span>'), 'seventh card tag');
@@ -362,6 +362,23 @@ test('/kr/tax/ 심화 글에 근로장려금 개정 글(1088) 카드가 있다',
     assert.ok(cards.some((c) => c[1] === 'https://ptcmoney.tistory.com/' + href), 'card ' + href);
   }
   assert.ok(template.includes('https://ptcmoney.tistory.com/1088'), 'tax template card');
+});
+
+test('/kr/tax/ 심화 글에 부가세 예정고지 글(1089) 카드가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
+  const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(cards.length, 8, 'tax deep-dive cards');
+  const last = cards[7];
+  assert.equal(last[1], 'https://ptcmoney.tistory.com/1089', 'eighth card link');
+  assert.ok(last[2].includes('<span class="deepdive-tag">부가세 · 예정고지</span>'), 'eighth card tag');
+  assert.ok(last[2].includes('<strong>부가세 예정고지 50만원 미만, 고지서가 없어도 신고합니다</strong>'), 'eighth card title');
+  assert.ok(last[2].includes('50만원 미만'), 'threshold figure');
+  assert.ok(last[2].includes('2027년 1월 25일'), 'filing deadline');
+  assert.ok(last[0].includes('target="_blank" rel="noopener"'), 'eighth card opens in a new tab');
+  for (const href of ['1071', '1072', '1077', '1082', '1083', '1087', '1088', '1089']) {
+    assert.ok(cards.some((c) => c[1] === 'https://ptcmoney.tistory.com/' + href), 'card ' + href);
+  }
+  assert.ok(template.includes('https://ptcmoney.tistory.com/1089'), 'tax template card');
 });
 
 test('/kr/tax/ 페이지와 허브 1번 탭에 3.3% 원천징수·경비율 판정 장부 카드와 래피드 링크가 있다', () => {
