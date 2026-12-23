@@ -333,7 +333,7 @@ test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다
 test('/kr/tax/ 심화 글에 ISA 만기 연금전환 글(1087) 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
   const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(cards.length, 8, 'tax deep-dive cards');
+  assert.equal(cards.length, 9, 'tax deep-dive cards');
   const last = cards[5];
   assert.equal(last[1], 'https://ptcmoney.tistory.com/1087', 'sixth card link');
   assert.ok(last[2].includes('<span class="deepdive-tag">ISA 만기 · 연금전환</span>'), 'sixth card tag');
@@ -350,7 +350,7 @@ test('/kr/tax/ 심화 글에 ISA 만기 연금전환 글(1087) 카드가 있다'
 test('/kr/tax/ 심화 글에 근로장려금 개정 글(1088) 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
   const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(cards.length, 8, 'tax deep-dive cards');
+  assert.equal(cards.length, 9, 'tax deep-dive cards');
   const last = cards[6];
   assert.equal(last[1], 'https://ptcmoney.tistory.com/1088', 'seventh card link');
   assert.ok(last[2].includes('<span class="deepdive-tag">근로장려금 · 2027 개정</span>'), 'seventh card tag');
@@ -367,7 +367,7 @@ test('/kr/tax/ 심화 글에 근로장려금 개정 글(1088) 카드가 있다',
 test('/kr/tax/ 심화 글에 부가세 예정고지 글(1089) 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
   const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(cards.length, 8, 'tax deep-dive cards');
+  assert.equal(cards.length, 9, 'tax deep-dive cards');
   const last = cards[7];
   assert.equal(last[1], 'https://ptcmoney.tistory.com/1089', 'eighth card link');
   assert.ok(last[2].includes('<span class="deepdive-tag">부가세 · 예정고지</span>'), 'eighth card tag');
@@ -379,6 +379,23 @@ test('/kr/tax/ 심화 글에 부가세 예정고지 글(1089) 카드가 있다',
     assert.ok(cards.some((c) => c[1] === 'https://ptcmoney.tistory.com/' + href), 'card ' + href);
   }
   assert.ok(template.includes('https://ptcmoney.tistory.com/1089'), 'tax template card');
+});
+
+test('/kr/tax/ 심화 글에 3.3% 환급·경비율 글(1090) 카드가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
+  const cards = [...docs.tax.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(cards.length, 9, 'tax deep-dive cards');
+  const last = cards[8];
+  assert.equal(last[1], 'https://ptcmoney.tistory.com/1090', 'ninth card link');
+  assert.ok(last[2].includes('<span class="deepdive-tag">프리랜서 · 3.3% 환급</span>'), 'ninth card tag');
+  assert.ok(last[2].includes('<strong>유튜버·강사 3.3% 환급, 직전해 3,600만원이 갈림길</strong>'), 'ninth card title');
+  assert.ok(last[2].includes('3,600만원'), 'prior-year income threshold');
+  assert.ok(last[2].includes('2.2%'), 'withholding rate cut');
+  assert.ok(last[0].includes('target="_blank" rel="noopener"'), 'ninth card opens in a new tab');
+  for (const href of ['1071', '1072', '1077', '1082', '1083', '1087', '1088', '1089', '1090']) {
+    assert.ok(cards.some((c) => c[1] === 'https://ptcmoney.tistory.com/' + href), 'card ' + href);
+  }
+  assert.ok(template.includes('https://ptcmoney.tistory.com/1090'), 'tax template card');
 });
 
 test('/kr/tax/ 페이지와 허브 1번 탭에 3.3% 원천징수·경비율 판정 장부 카드와 래피드 링크가 있다', () => {
