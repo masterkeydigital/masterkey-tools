@@ -1877,6 +1877,172 @@ h2 {
   max-width: 74ch;
 }
 
+/* ---------- policy pages (terms / privacy) ---------- */
+
+.policy-hero .lede {
+  max-width: 64ch;
+}
+
+.policy-meta {
+  margin: 24px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.policy {
+  padding: 10px 0 24px;
+}
+
+.policy-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.policy-toc {
+  position: sticky;
+  top: 24px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.policy-toc-title {
+  margin: 0 0 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.policy-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.policy-toc a {
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.policy-toc a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--sage-light);
+}
+
+.policy-body {
+  min-width: 0;
+}
+
+.policy-section {
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--line);
+}
+
+.policy-section h2 {
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.policy-section p,
+.policy-section li {
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+
+.policy-section p {
+  max-width: 72ch;
+}
+
+.policy-section strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.policy-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: clause;
+  max-width: 72ch;
+}
+
+.policy-list > li {
+  position: relative;
+  counter-increment: clause;
+  padding: 0 0 16px 34px;
+}
+
+.policy-list > li::before {
+  content: counter(clause) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--sage);
+}
+
+.policy-list > li:last-child {
+  padding-bottom: 0;
+}
+
+.policy-callout {
+  margin: 0 0 8px;
+  padding: 18px 20px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--sage);
+  border-radius: 2px;
+}
+
+.policy-callout ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.policy-callout li {
+  font-size: 13.5px;
+  line-height: 1.62;
+  margin-bottom: 8px;
+}
+
+.policy-callout li:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 980px) {
+  .policy-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .policy-toc {
+    position: static;
+  }
+
+  .policy-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+}
+
 /* ---------- seller margin calculator ---------- */
 
 .field[hidden],

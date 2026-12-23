@@ -19,7 +19,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HUB = ROOT / "index.html"
 SITE = "https://masterkeydigital.github.io/masterkey-tools/"
-CSS_VERSION = "20261222a"
+CSS_VERSION = "20261223a"
 JS_VERSION = "20261221d"
 
 PLACEHOLDER_PANEL_LINK = re.compile(r'[ \t]*<p class="panel-link">.*?</p>\n?', re.S)
@@ -223,6 +223,8 @@ def rewrite_relative(fragment):
     fragment = fragment.replace('href="assets/', 'href="../../assets/')
     fragment = fragment.replace('src="assets/', 'src="../../assets/')
     fragment = fragment.replace('href="kr/"', 'href="../../kr/"')
+    fragment = fragment.replace('href="terms/"', 'href="../../terms/"')
+    fragment = fragment.replace('href="privacy/"', 'href="../../privacy/"')
     return fragment
 
 
