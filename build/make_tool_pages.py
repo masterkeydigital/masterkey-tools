@@ -19,8 +19,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HUB = ROOT / "index.html"
 SITE = "https://masterkeydigital.github.io/masterkey-tools/"
-CSS_VERSION = "20261223a"
-JS_VERSION = "20261221d"
+CSS_VERSION = "20261224a"
+JS_VERSION = "20261224a"
 
 PLACEHOLDER_PANEL_LINK = re.compile(r'[ \t]*<p class="panel-link">.*?</p>\n?', re.S)
 
@@ -240,10 +240,6 @@ def header_html(hub_html):
     return block
 
 
-def launch_bar_html(hub_html):
-    return slice_block(hub_html, '<div class="launch-bar" id="launch-bar"', "div")
-
-
 def footer_html(hub_html):
     return rewrite_relative(slice_block(hub_html, '<footer class="site-footer">', "footer"))
 
@@ -392,8 +388,6 @@ def render(tool, position, hub_html, hub_features):
         "\n"
         "%s\n"
         "\n"
-        "%s\n"
-        "\n"
         '<nav class="crumbs" aria-label="Breadcrumb">\n'
         '  <div class="container">\n'
         "    <ol>\n"
@@ -439,7 +433,6 @@ def render(tool, position, hub_html, hub_features):
         "</html>\n"
     ) % (
         header_html(hub_html),
-        launch_bar_html(hub_html),
         html.escape(tool["crumb"], quote=False),
         html.escape(tool["eyebrow"], quote=False),
         tool["h1"],

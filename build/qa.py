@@ -280,7 +280,7 @@ def main():
         if url not in raw:
             errors.append(f"estate workbook link missing: {url}")
 
-    # paid Gumroad product links carry ?code=2027LAUNCH; free ones and store links do not
+    # paid Gumroad product links stay clean (no query string); free ones and store links do not
     paid_gumroad = [
         a.get("href", "") for a in parser.links
         if a.get("href", "").startswith("https://hennak6.gumroad.com/l/")
@@ -289,8 +289,8 @@ def main():
     if len(paid_gumroad) < 70:
         errors.append(f"paid Gumroad product links: expected 70+, found {len(paid_gumroad)}")
     for link in paid_gumroad:
-        if not link.endswith("?code=2027LAUNCH"):
-            errors.append(f"paid Gumroad link missing ?code=2027LAUNCH: {link}")
+        if "?" in link:
+            errors.append(f"paid Gumroad link carries a query: {link}")
     for link in parser.links:
         href = link.get("href", "")
         if href.startswith("https://hennak6.gumroad.com/l/free-") and "?" in href:
@@ -347,7 +347,7 @@ def main():
 
     # the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and Ko-fi on the English site
     for url in (
-        "https://hennak6.gumroad.com/l/apify2-seller-margin-bundle?code=2027LAUNCH",
+        "https://hennak6.gumroad.com/l/apify2-seller-margin-bundle",
         "https://payhip.com/b/7Jw4A",
         "https://ko-fi.com/s/d0ccf08489",
     ):
@@ -355,12 +355,12 @@ def main():
             errors.append(f"Apify 2 bundle link missing: {url}")
     if "Apify Price Monitor + Seller Margin Automation Bundle" not in raw:
         errors.append("the Apify 2 bundle card title is missing on index.html")
-    if not re.search(r'id="rec-apify2-badge"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
-        errors.append("the Apify 2 bundle offer badge is missing its expiry")
+    if '<span class="offer-base" id="rec-apify2-base">$49</span>' not in raw:
+        errors.append("the Apify 2 bundle card should carry the plain $49 price")
 
     # the Apify 1 SEO audit bundle is linked on Gumroad, Payhip and Ko-fi on the English site
     for url in (
-        "https://hennak6.gumroad.com/l/apify1-seo-audit-bundle?code=2027LAUNCH",
+        "https://hennak6.gumroad.com/l/apify1-seo-audit-bundle",
         "https://payhip.com/b/k06Kt",
         "https://ko-fi.com/s/d1a13c9543",
     ):
@@ -368,22 +368,13 @@ def main():
             errors.append(f"Apify 1 bundle link missing: {url}")
     if raw.count("Apify SEO, Open Graph &amp; Pricing Page Audit Bundle") < 2:
         errors.append("the Apify 1 bundle card title is missing on index.html (SaaS and seller panels)")
-    for badge in ("rec-saas-apify1-badge", "rec-apify1-badge"):
-        if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
-            errors.append(f"the Apify 1 bundle offer badge is missing its expiry: {badge}")
-    for prefix in ("rec-saas-apify1", "rec-apify1"):
-        for suffix in ("promo", "base", "was"):
-            target = prefix + "-" + suffix
-            if f'id="{target}"' not in raw:
-                errors.append(f"the Apify 1 bundle offer is missing id={target}")
-    if "<s id=\"rec-saas-apify1-was\">$49</s> $39.20" not in raw or "<s id=\"rec-apify1-was\">$49</s> $39.20" not in raw:
-        errors.append("the Apify 1 bundle cards should show the $49 → $39.20 launch price")
-    if "<span class=\"offer-base\" id=\"rec-saas-apify1-base\" hidden>$49</span>" not in raw or "<span class=\"offer-base\" id=\"rec-apify1-base\" hidden>$49</span>" not in raw:
-        errors.append("the Apify 1 bundle cards should carry the plain $49 price")
+    for target in ("rec-saas-apify1-base", "rec-apify1-base"):
+        if f'<span class="offer-base" id="{target}">$49</span>' not in raw:
+            errors.append(f"the Apify 1 bundle card should carry the plain $49 price: {target}")
 
     # the Anti-Leak Scanner is linked on Gumroad, Payhip and Ko-fi on the English site
     for url in (
-        "https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack?code=2027LAUNCH",
+        "https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack",
         "https://payhip.com/b/krwS7",
         "https://ko-fi.com/s/56af52ce62",
     ):
@@ -391,17 +382,9 @@ def main():
             errors.append(f"Anti-Leak Scanner link missing: {url}")
     if raw.count("Digital Product Anti-Leak Scanner &amp; DMCA Takedown Pack (2027)") < 2:
         errors.append("the Anti-Leak Scanner card title is missing on index.html (seller panel and recommended grid)")
-    for prefix in ("rec-antileak", "recard-antileak"):
-        if not re.search(r'id="' + prefix + r'-badge"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
-            errors.append(f"the Anti-Leak Scanner offer badge is missing its expiry: {prefix}")
-        for suffix in ("promo", "base", "was", "pro"):
-            target = prefix + "-" + suffix
-            if f'id="{target}"' not in raw:
-                errors.append(f"the Anti-Leak Scanner offer is missing id={target}")
-    if "<s id=\"rec-antileak-was\">$29</s> $23.20" not in raw or "<s id=\"recard-antileak-was\">$29</s> $23.20" not in raw:
-        errors.append("the Anti-Leak Scanner cards should show the $29 to $23.20 launch price")
-    if "<span class=\"offer-base\" id=\"rec-antileak-base\" hidden>$29 Standard · $79 Pro</span>" not in raw or "<span class=\"offer-base\" id=\"recard-antileak-base\" hidden>$29 Standard · $79 Pro</span>" not in raw:
-        errors.append("the Anti-Leak Scanner cards should carry the plain $29 Standard · $79 Pro price")
+    for target in ("rec-antileak-base", "recard-antileak-base"):
+        if f'<span class="offer-base" id="{target}">$29 Standard · $79 Pro</span>' not in raw:
+            errors.append(f"the Anti-Leak Scanner card should carry the plain $29 Standard · $79 Pro price: {target}")
 
     # contractor bid & job margin calculator (tab 8)
     contractor_ids = [
@@ -490,9 +473,9 @@ def main():
     ):
         if url not in raw:
             errors.append(f"SaaS financial model link missing: {url}")
-    for badge in ("rec-saas-badge", "saas-badge", "recard-saas-badge"):
-        if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
-            errors.append(f"SaaS offer badge missing expiry: {badge}")
+    for target in ("rec-saas-base", "saas-base", "recard-saas-base"):
+        if f'<span class="offer-base" id="{target}">$24.90</span>' not in raw:
+            errors.append(f"SaaS card plain price missing: {target}")
 
     # the Notion SaaS OS template is linked on Gumroad, Payhip and Ko-fi at $19.90
     for url in (
@@ -504,9 +487,9 @@ def main():
             errors.append(f"Notion SaaS OS link missing: {url}")
     if "SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template" not in raw:
         errors.append("Notion SaaS OS product title missing")
-    for badge in ("rec-saas-notion-badge", "saas-notion-badge", "recard-saas-notion-badge"):
-        if not re.search(r'id="' + badge + r'"[^>]*data-expires="2026-12-24T00:00:00\+09:00"', raw):
-            errors.append(f"Notion SaaS OS offer badge missing expiry: {badge}")
+    for target in ("rec-saas-notion-base", "saas-notion-base", "recard-saas-notion-base"):
+        if f'<span class="offer-base" id="{target}">$19.90</span>' not in raw:
+            errors.append(f"Notion SaaS OS card plain price missing: {target}")
 
     # Korean cafe calculator: hub panel, dedicated /kr/cafe/ page and the Latpeed product DuesR
     kr_cafe = ROOT / "kr" / "cafe" / "index.html"

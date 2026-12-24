@@ -583,7 +583,7 @@ test('report: the emergency fund CSV carries a UTF-8 BOM and the visitor\'s own 
     'Time to reach the target,26', 'Debt paid off in,10', 'Debt interest saved by paying debt first,3678',
     'Next step,'].forEach((row) => assert.ok(r.csv.indexOf(row) !== -1, 'missing row: ' + row));
   assert.equal(r.filename, 'masterkey-2027-emergency-fund-plan.csv');
-  assert.ok(r.nextStep.url.indexOf('?code=2027LAUNCH') !== -1, 'Gumroad link keeps the launch code');
+  assert.ok(r.nextStep.url.endsWith('/l/2027-debt-snowball-avalanche-payoff-planner'), 'clean Gumroad link: ' + r.nextStep.url);
   const html = Calc.reportHtml(r);
   assert.ok(html.indexOf('$19,200') !== -1, 'print report shows the target');
   assert.ok(html.indexOf('$3,678') !== -1, 'print report shows the interest saved');
@@ -613,10 +613,10 @@ test('dynamic CTA: emergency fund projects the visitor\'s own interest savings a
   assert.ok(cta.title.indexOf('$3,678 interest savings') !== -1, cta.title);
   assert.ok(cta.title.indexOf('10-month payoff') !== -1, cta.title);
   assert.ok(cta.note.indexOf('22% APR') !== -1, cta.note);
-  assert.ok(cta.urls.gumroad.endsWith('?code=2027LAUNCH'), 'Gumroad launch code');
+  assert.ok(cta.urls.gumroad.endsWith('/l/2027-debt-snowball-avalanche-payoff-planner'), cta.urls.gumroad);
   assert.equal(cta.urls.payhip, 'https://payhip.com/b/73r9p');
   assert.equal(cta.urls.kofi, 'https://ko-fi.com/s/ebbc797f4b');
-  assert.ok(cta.offer.indexOf('$19.90 → $15.92') !== -1, cta.offer);
+  assert.equal(cta.offer, 'Gumroad: $19.90');
 });
 
 test('dynamic CTA: emergency fund falls back to the habit planner without debt and to help when inputs are empty', () => {
@@ -625,7 +625,8 @@ test('dynamic CTA: emergency fund falls back to the habit planner without debt a
   assert.equal(fund.kind, 'fund');
   assert.ok(fund.title.indexOf('$15,200 more') !== -1, fund.title);
   assert.ok(fund.title.indexOf('26 months') !== -1, fund.title);
-  assert.ok(fund.urls.gumroad.indexOf('minimalist-weekly-habit-planner?code=2027LAUNCH') !== -1, fund.urls.gumroad);
+  assert.ok(fund.urls.gumroad.endsWith('/l/2027-minimalist-weekly-habit-planner'), fund.urls.gumroad);
+  assert.equal(fund.offer, 'Gumroad: $9.90');
   const funded = Calc.emergencyPlan({ expenses: 3200, cover: 6, saved: 25000, monthly: 600, debtBalance: 0, debtApr: 0 });
   assert.ok(Calc.emergencyCta(funded).title.indexOf('already covered') !== -1);
   const bad = Calc.emergencyPlan({ expenses: 0, cover: 6, saved: 4000, monthly: 600, debtBalance: 0, debtApr: 0 });
@@ -640,7 +641,8 @@ test('dynamic CTA: SaaS runway reflects burn, runway months and cash-flow-positi
   assert.ok(cta.title.indexOf('$9,523 net monthly burn') !== -1, cta.title);
   assert.ok(cta.title.indexOf('15.8 months of runway') !== -1, cta.title);
   assert.ok(cta.title.indexOf('Watch') !== -1, cta.title);
-  assert.ok(cta.urls.gumroad.indexOf('2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH') !== -1, cta.urls.gumroad);
+  assert.ok(cta.urls.gumroad.endsWith('/l/2027-saas-mrr-churn-cohort-runway-model'), cta.urls.gumroad);
+  assert.equal(cta.offer, 'Gumroad: $24.90');
   assert.equal(cta.urls.payhip, 'https://payhip.com/b/M5WGw');
   const positive = Calc.saasPlan({ customers: 140, arpu: 39, newCustomers: 0, churnPct: 4, grossMarginPct: 82, cac: 150, opex: 1000, cash: 150000 });
   const pos = Calc.saasCta(positive);
@@ -676,18 +678,13 @@ function seedFromHtml() {
   return { values, attrs };
 }
 
-function buildDom(initialUrl, options) {
-  const settings = options || {};
+function buildDom(initialUrl) {
   const context = { console, setTimeout, clearTimeout };
   vm.createContext(context);
   vm.runInContext(STUB, context);
   vm.runInContext('globalThis.__installDom(' + JSON.stringify(htmlIds()) + ');', context);
   if (initialUrl) vm.runInContext('globalThis.__setLocation(' + JSON.stringify(initialUrl) + ');', context);
   const seed = seedFromHtml();
-  (settings.expireBadges || []).forEach((id) => {
-    seed.attrs[id] = seed.attrs[id] || {};
-    seed.attrs[id]['data-expires'] = '2026-12-01T00:00:00+09:00';
-  });
   vm.runInContext(
     '(function (seed) {' +
     '  var doc = globalThis.document;' +
@@ -787,75 +784,46 @@ test('dom: the rental tab is reachable by hash', () => {
   assert.equal(linked.document.getElementById('panel-svg').hidden, true);
 });
 
-test('dom: the launch offer hides once its code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['airbnb-badge', 'rec-airbnb-badge', 'recard-airbnb-badge'] });
-  ['airbnb-badge', 'rec-airbnb-badge', 'recard-airbnb-badge'].forEach((id) => {
-    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+test('dom: the rental cards show only the plain price, with the expired offer markup gone', () => {
+  ['airbnb-badge', 'rec-airbnb-badge', 'recard-airbnb-badge', 'airbnb-promo', 'rec-airbnb-promo', 'recard-airbnb-promo', 'airbnb-strike', 'rec-airbnb-was', 'recard-airbnb-was'].forEach((id) => {
+    assert.equal(byId(id), null, id + ' should be removed');
   });
-  assert.equal(expired.document.getElementById('airbnb-base').hidden, false, 'plain price stays');
-  assert.equal(expired.document.getElementById('airbnb-promo').hidden, true, 'discount line hidden');
-  const live = buildDom();
-  assert.equal(live.document.getElementById('airbnb-badge').hidden, false, 'the code runs until 24 December');
-  assert.equal(live.document.getElementById('airbnb-base').hidden, true, 'plain price hidden while the code runs');
+  ['airbnb-base', 'rec-airbnb-base', 'recard-airbnb-base'].forEach((id) => {
+    assert.equal(byId(id).hidden, false, id + ' plain price visible');
+  });
+  assert.ok(HTML.indexOf('<span class="offer-base" id="airbnb-base">$12.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-airbnb-base">$12.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-airbnb-base">$12.90</span>') !== -1, 'recommended card plain price');
 });
 
-test('dom: the launch bar and the bundle offer hide once the code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['launch-bar', 'recard-bundle-badge'] });
-  assert.equal(expired.document.getElementById('launch-bar').hidden, true, 'launch bar hidden after the code ends');
-  assert.equal(expired.document.getElementById('recard-bundle-badge').hidden, true, 'bundle badge hidden');
-  assert.equal(expired.document.getElementById('recard-bundle-promo').hidden, true, 'bundle promo hidden');
-  assert.equal(expired.document.getElementById('recard-bundle-commercial').hidden, true, 'bundle commercial promo hidden');
-  assert.equal(expired.document.getElementById('recard-bundle-base').hidden, false, 'bundle plain price shown');
-  const live = buildDom();
-  assert.equal(live.document.getElementById('launch-bar').hidden, false, 'launch bar shown while the code runs');
-  assert.equal(live.document.getElementById('recard-bundle-badge').hidden, false, 'bundle badge live');
-  assert.equal(live.document.getElementById('recard-bundle-base').hidden, true, 'bundle plain price hidden while the code runs');
-  assert.equal(live.document.getElementById('recard-bundle-commercial').hidden, false, 'bundle commercial promo live');
+test('dom: the launch bar is gone and the bundle card shows the plain price', () => {
+  ['launch-bar', 'recard-bundle-badge', 'recard-bundle-promo', 'recard-bundle-commercial', 'recard-bundle-strike'].forEach((id) => {
+    assert.equal(byId(id), null, id + ' should be removed');
+  });
+  assert.equal(byId('recard-bundle-base').hidden, false, 'bundle plain price shown');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-bundle-base">$49 standard &middot; $79 with the commercial licence</span>') !== -1, 'bundle plain price');
 });
 
-test('dom: the Apify 1 and 2 bundle offer badges hide once the code has expired', () => {
+test('dom: the Apify 1 and 2 bundle cards show only the plain $49 price', () => {
   const prefixes = ['rec-saas-apify1', 'rec-apify1', 'rec-apify2'];
-  const expired = buildDom(null, { expireBadges: prefixes.map((prefix) => prefix + '-badge') });
   prefixes.forEach((prefix) => {
-    assert.equal(expired.document.getElementById(prefix + '-badge').hidden, true, prefix + ' badge still shown');
-    assert.equal(expired.document.getElementById(prefix + '-promo').hidden, true, prefix + ' promo still shown');
-    assert.equal(expired.document.getElementById(prefix + '-was').hidden, true, prefix + ' strike still shown');
-    assert.equal(expired.document.getElementById(prefix + '-base').hidden, false, prefix + ' plain price hidden');
-  });
-  const live = buildDom();
-  prefixes.forEach((prefix) => {
-    assert.equal(live.document.getElementById(prefix + '-badge').hidden, false, prefix + ' badge hidden while the code runs');
-    assert.equal(live.document.getElementById(prefix + '-promo').hidden, false, prefix + ' promo hidden while the code runs');
-    assert.equal(live.document.getElementById(prefix + '-base').hidden, true, prefix + ' plain price shown while the code runs');
+    ['-badge', '-promo', '-was'].forEach((suffix) => assert.equal(byId(prefix + suffix), null, prefix + suffix + ' should be removed'));
+    assert.equal(byId(prefix + '-base').hidden, false, prefix + ' plain price visible');
+    assert.ok(HTML.indexOf('<span class="offer-base" id="' + prefix + '-base">$49</span>') !== -1, prefix + ' plain price');
   });
 });
 
-test('dom: the Anti-Leak Scanner offer badges hide once the code has expired', () => {
+test('dom: the Anti-Leak Scanner cards show the plain $29 Standard / $79 Pro price', () => {
   const prefixes = ['rec-antileak', 'recard-antileak'];
-  const expired = buildDom(null, { expireBadges: prefixes.map((prefix) => prefix + '-badge') });
   prefixes.forEach((prefix) => {
-    assert.equal(expired.document.getElementById(prefix + '-badge').hidden, true, prefix + ' badge still shown');
-    assert.equal(expired.document.getElementById(prefix + '-promo').hidden, true, prefix + ' promo still shown');
-    assert.equal(expired.document.getElementById(prefix + '-was').hidden, true, prefix + ' strike still shown');
-    assert.equal(expired.document.getElementById(prefix + '-pro').hidden, true, prefix + ' Pro price still shown');
-    assert.equal(expired.document.getElementById(prefix + '-base').hidden, false, prefix + ' plain price hidden');
-  });
-  const live = buildDom();
-  prefixes.forEach((prefix) => {
-    assert.equal(live.document.getElementById(prefix + '-badge').hidden, false, prefix + ' badge hidden while the code runs');
-    assert.equal(live.document.getElementById(prefix + '-promo').hidden, false, prefix + ' promo hidden while the code runs');
-    assert.equal(live.document.getElementById(prefix + '-pro').hidden, false, prefix + ' Pro price hidden while the code runs');
-    assert.equal(live.document.getElementById(prefix + '-base').hidden, true, prefix + ' plain price shown while the code runs');
+    ['-badge', '-promo', '-was', '-pro'].forEach((suffix) => assert.equal(byId(prefix + suffix), null, prefix + suffix + ' should be removed'));
+    assert.equal(byId(prefix + '-base').hidden, false, prefix + ' plain price visible');
+    assert.ok(HTML.indexOf('<span class="offer-base" id="' + prefix + '-base">$29 Standard · $79 Pro</span>') !== -1, prefix + ' plain price');
   });
 });
 
-test('dom: the launch code button copies the code and names it in the live status', () => {
-  const live = buildDom();
-  const btn = live.document.getElementById('launch-copy');
-  assert.equal(btn.getAttribute('data-code'), '2027LAUNCH');
-  btn.dispatch('click');
-  // The DOM shim has no clipboard API, so the fallback path reports the code to read manually.
-  assert.ok(text(live, 'launch-copy-live').indexOf('2027LAUNCH') !== -1, 'status names the code: ' + text(live, 'launch-copy-live'));
+test('dom: the retired launch-code copy button and live status are gone', () => {
+  ['launch-copy', 'launch-copy-live'].forEach((id) => assert.equal(byId(id), null, id + ' should be removed'));
 });
 
 /* ---------- DOM: the estate distribution panel renders ---------- */
@@ -971,17 +939,12 @@ test('dom: the estate tab is reachable by hash and by short aliases', () => {
   assert.equal(inheritance.document.getElementById('panel-estate').hidden, false);
 });
 
-test('dom: the estate launch offers hide once their code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['estate-badge', 'rec-estate-badge', 'recard-estate-badge'] });
-  ['estate-badge', 'rec-estate-badge', 'recard-estate-badge'].forEach((id) => {
-    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+test('dom: the estate cards show only the plain $19.90 price', () => {
+  ['estate-badge', 'rec-estate-badge', 'recard-estate-badge', 'estate-promo', 'rec-estate-promo', 'recard-estate-promo', 'estate-strike', 'rec-estate-was', 'recard-estate-was'].forEach((id) => {
+    assert.equal(byId(id), null, id + ' should be removed');
   });
-  assert.equal(expired.document.getElementById('estate-base').hidden, false, 'plain price stays');
-  assert.equal(expired.document.getElementById('estate-promo').hidden, true, 'discount line hidden');
-  assert.equal(expired.document.getElementById('recard-estate-base').hidden, false, 'rec card plain price stays');
-  const live = buildDom();
-  assert.equal(live.document.getElementById('estate-badge').hidden, false, 'the code runs until 24 December');
-  assert.equal(live.document.getElementById('estate-base').hidden, true, 'plain price hidden while the code runs');
+  ['estate-base', 'rec-estate-base', 'recard-estate-base'].forEach((id) => assert.equal(byId(id).hidden, false, id + ' plain price visible'));
+  assert.ok(HTML.indexOf('<span class="offer-base" id="estate-base">$19.90</span>') !== -1, 'CTA plain price');
 });
 
 /* ---------- DOM: the contractor bid panel renders ---------- */
@@ -1076,18 +1039,12 @@ test('dom: the contractor tab is reachable by hash and by short aliases', () => 
   assert.equal(handyman.document.getElementById('panel-contractor').hidden, false);
 });
 
-test('dom: the contractor launch offers hide once their code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['contractor-badge', 'rec-contractor-badge', 'recard-contractor-badge'] });
-  ['contractor-badge', 'rec-contractor-badge', 'recard-contractor-badge'].forEach((id) => {
-    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+test('dom: the contractor cards show only the plain $22.90 price', () => {
+  ['contractor-badge', 'rec-contractor-badge', 'recard-contractor-badge', 'contractor-promo', 'rec-contractor-promo', 'recard-contractor-promo', 'contractor-strike', 'rec-contractor-was', 'recard-contractor-was'].forEach((id) => {
+    assert.equal(byId(id), null, id + ' should be removed');
   });
-  assert.equal(expired.document.getElementById('contractor-base').hidden, false, 'plain price stays');
-  assert.equal(expired.document.getElementById('contractor-promo').hidden, true, 'discount line hidden');
-  assert.equal(expired.document.getElementById('rec-contractor-base').hidden, false, 'result card plain price stays');
-  assert.equal(expired.document.getElementById('recard-contractor-base').hidden, false, 'rec card plain price stays');
-  const live = buildDom();
-  assert.equal(live.document.getElementById('contractor-badge').hidden, false, 'the code runs until 24 December');
-  assert.equal(live.document.getElementById('contractor-base').hidden, true, 'plain price hidden while the code runs');
+  ['contractor-base', 'rec-contractor-base', 'recard-contractor-base'].forEach((id) => assert.equal(byId(id).hidden, false, id + ' plain price visible'));
+  assert.ok(HTML.indexOf('<span class="offer-base" id="contractor-base">$22.90</span>') !== -1, 'CTA plain price');
 });
 
 /* ---------- DOM: the SaaS MRR & runway panel renders ---------- */
@@ -1185,25 +1142,14 @@ test('dom: the SaaS tab is reachable by hash and by short aliases', () => {
   assert.equal(runway.document.getElementById('panel-saas').hidden, false);
 });
 
-test('dom: the SaaS launch offers hide once their code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['saas-badge', 'rec-saas-badge', 'recard-saas-badge', 'saas-notion-badge', 'rec-saas-notion-badge', 'recard-saas-notion-badge'] });
-  ['saas-badge', 'rec-saas-badge', 'recard-saas-badge', 'saas-notion-badge', 'rec-saas-notion-badge', 'recard-saas-notion-badge'].forEach((id) => {
-    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+test('dom: the SaaS and Notion cards show only the plain prices', () => {
+  const prefixes = ['saas', 'rec-saas', 'recard-saas', 'saas-notion', 'rec-saas-notion', 'recard-saas-notion'];
+  prefixes.forEach((prefix) => {
+    ['-badge', '-promo', '-strike', '-was'].forEach((suffix) => assert.equal(byId(prefix + suffix), null, prefix + suffix + ' should be removed'));
+    assert.equal(byId(prefix + '-base').hidden, false, prefix + ' plain price visible');
   });
-  assert.equal(expired.document.getElementById('saas-base').hidden, false, 'plain price stays');
-  assert.equal(expired.document.getElementById('saas-promo').hidden, true, 'discount line hidden');
-  assert.equal(expired.document.getElementById('saas-strike').hidden, true, 'struck price hidden');
-  assert.equal(expired.document.getElementById('rec-saas-base').hidden, false, 'result card plain price stays');
-  assert.equal(expired.document.getElementById('recard-saas-base').hidden, false, 'rec card plain price stays');
-  assert.equal(expired.document.getElementById('saas-notion-base').hidden, false, 'Notion CTA plain price stays');
-  assert.equal(expired.document.getElementById('saas-notion-promo').hidden, true, 'Notion CTA discount line hidden');
-  assert.equal(expired.document.getElementById('rec-saas-notion-base').hidden, false, 'Notion result card plain price stays');
-  assert.equal(expired.document.getElementById('recard-saas-notion-base').hidden, false, 'Notion rec card plain price stays');
-  const live = buildDom();
-  assert.equal(live.document.getElementById('saas-badge').hidden, false, 'the code runs until 24 December');
-  assert.equal(live.document.getElementById('saas-base').hidden, true, 'plain price hidden while the code runs');
-  assert.equal(live.document.getElementById('saas-notion-badge').hidden, false, 'the Notion badge runs until 24 December');
-  assert.equal(live.document.getElementById('saas-notion-base').hidden, true, 'Notion plain price hidden while the code runs');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-base">$24.90</span>') !== -1, 'SaaS CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-notion-base">$19.90</span>') !== -1, 'Notion CTA plain price');
 });
 
 /* ---------- DOM: the debt payoff planner offers on the fund panel ---------- */
@@ -1221,14 +1167,15 @@ test('dom: the emergency fund dynamic CTA follows the visitor\'s numbers', () =>
   assert.ok(t('ef-dynamic-title').indexOf('$3,678 interest savings') !== -1, t('ef-dynamic-title'));
   assert.ok(t('ef-dynamic-title').indexOf('10-month payoff') !== -1, t('ef-dynamic-title'));
   assert.ok(t('ef-dynamic-link').indexOf('10-month payoff') !== -1, t('ef-dynamic-link'));
-  assert.ok(c.document.getElementById('ef-dynamic-link').getAttribute('href').endsWith('?code=2027LAUNCH'));
+  assert.equal(c.document.getElementById('ef-dynamic-link').getAttribute('href'), 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner');
+  assert.equal(t('ef-dynamic-offer'), 'Gumroad: $19.90');
   assert.ok(c.document.getElementById('ef-dynamic-kofi').getAttribute('href').indexOf('ko-fi.com') !== -1);
   assert.ok(t('ef-cta-dynamic').indexOf('$3,678') !== -1, t('ef-cta-dynamic'));
   c.document.getElementById('ef-debt-balance').value = '0';
   c.document.getElementById('ef-debt-balance').dispatch('input');
   assert.ok(t('ef-dynamic-title').indexOf('$15,200 more') !== -1, t('ef-dynamic-title'));
   assert.ok(c.document.getElementById('ef-dynamic-link').getAttribute('href').indexOf('minimalist-weekly-habit-planner') !== -1);
-  assert.ok(t('ef-dynamic-offer').indexOf('$9.90 → $7.92') !== -1, t('ef-dynamic-offer'));
+  assert.equal(t('ef-dynamic-offer'), 'Gumroad: $9.90');
   c.document.getElementById('ef-reset').dispatch('click');
   assert.ok(t('ef-dynamic-title').indexOf('$3,678 interest savings') !== -1, t('ef-dynamic-title'));
 });
@@ -1257,7 +1204,8 @@ test('dom: the SaaS dynamic CTA follows burn, runway and the cash-flow-positive 
   const t = (id) => c.document.getElementById(id).textContent;
   assert.ok(t('saas-dynamic-title').indexOf('$9,523 net monthly burn') !== -1, t('saas-dynamic-title'));
   assert.ok(t('saas-dynamic-title').indexOf('15.8 months of runway') !== -1, t('saas-dynamic-title'));
-  assert.ok(c.document.getElementById('saas-dynamic-link').getAttribute('href').indexOf('2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH') !== -1);
+  assert.equal(c.document.getElementById('saas-dynamic-link').getAttribute('href'), 'https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model');
+  assert.equal(t('saas-dynamic-offer'), 'Gumroad: $24.90');
   assert.ok(t('saas-cta-dynamic').indexOf('15.8 months') !== -1, t('saas-cta-dynamic'));
   c.document.getElementById('saas-opex').value = '1000';
   c.document.getElementById('saas-opex').dispatch('input');
@@ -1269,19 +1217,12 @@ test('dom: the SaaS dynamic CTA follows burn, runway and the cash-flow-positive 
   assert.ok(t('saas-dynamic-title').indexOf('15.8 months of runway') !== -1, t('saas-dynamic-title'));
 });
 
-test('dom: the debt payoff planner launch offers hide once their code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['debt-badge', 'rec-debt-badge', 'recard-debt-badge'] });
-  ['debt-badge', 'rec-debt-badge', 'recard-debt-badge'].forEach((id) => {
-    assert.equal(expired.document.getElementById(id).hidden, true, id + ' still shown');
+test('dom: the debt planner cards show only the plain $19.90 price', () => {
+  ['debt-badge', 'rec-debt-badge', 'recard-debt-badge', 'debt-promo', 'rec-debt-promo', 'recard-debt-promo', 'debt-strike', 'rec-debt-was', 'recard-debt-was'].forEach((id) => {
+    assert.equal(byId(id), null, id + ' should be removed');
   });
-  assert.equal(expired.document.getElementById('debt-base').hidden, false, 'plain price stays');
-  assert.equal(expired.document.getElementById('debt-promo').hidden, true, 'discount line hidden');
-  assert.equal(expired.document.getElementById('debt-strike').hidden, true, 'struck price hidden');
-  assert.equal(expired.document.getElementById('rec-debt-base').hidden, false, 'result card plain price stays');
-  assert.equal(expired.document.getElementById('recard-debt-base').hidden, false, 'rec card plain price stays');
-  const live = buildDom();
-  assert.equal(live.document.getElementById('debt-badge').hidden, false, 'the code runs until 24 December');
-  assert.equal(live.document.getElementById('debt-base').hidden, true, 'plain price hidden while the code runs');
+  ['debt-base', 'rec-debt-base', 'recard-debt-base'].forEach((id) => assert.equal(byId(id).hidden, false, id + ' plain price visible'));
+  assert.ok(HTML.indexOf('<span class="offer-base" id="debt-base">$19.90</span>') !== -1, 'CTA plain price');
 });
 
 /* ---------- page wiring: offers, lead magnets, bundle ---------- */
@@ -1292,21 +1233,20 @@ test('page: emergency fund and SaaS panels carry CSV / print export and dynamic 
       assert.ok(HTML.indexOf('id="' + prefix + suffix + '"') !== -1, prefix + suffix);
     });
   });
-  assert.ok(/id="ef-dynamic-offer"[^>]*data-expires="2026-12-24T00:00:00\+09:00"/.test(HTML), 'emergency dynamic offer expiry');
-  assert.ok(/id="saas-dynamic-offer"[^>]*data-expires="2026-12-24T00:00:00\+09:00"/.test(HTML), 'SaaS dynamic offer expiry');
-  assert.ok(HTML.indexOf('id="ef-dynamic-link" href="https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner?code=2027LAUNCH"') !== -1, 'emergency dynamic link');
-  assert.ok(HTML.indexOf('id="saas-dynamic-link" href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH"') !== -1, 'SaaS dynamic link');
+  assert.ok(HTML.indexOf('<p class="dynamic-cta-offer" id="ef-dynamic-offer">Gumroad: $19.90</p>') !== -1, 'emergency dynamic offer plain price');
+  assert.ok(HTML.indexOf('<p class="dynamic-cta-offer" id="saas-dynamic-offer">Gumroad: $24.90</p>') !== -1, 'SaaS dynamic offer plain price');
+  assert.ok(HTML.indexOf('id="ef-dynamic-link" href="https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner"') !== -1, 'emergency dynamic link');
+  assert.ok(HTML.indexOf('id="saas-dynamic-link" href="https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model"') !== -1, 'SaaS dynamic link');
   assert.ok(HTML.indexOf('href="https://payhip.com/b/73r9p" target="_blank" rel="noopener">Payhip</a> · <a id="ef-dynamic-kofi"') !== -1, 'emergency dynamic Payhip link');
   assert.ok(HTML.indexOf('href="https://payhip.com/b/M5WGw" target="_blank" rel="noopener">Payhip</a> · <a id="saas-dynamic-kofi"') !== -1, 'SaaS dynamic Payhip link');
 });
 
-test('dom: the dynamic offer lines hide once the 2027LAUNCH code has expired', () => {
-  const expired = buildDom(null, { expireBadges: ['ef-dynamic-offer', 'saas-dynamic-offer'] });
-  assert.equal(expired.document.getElementById('ef-dynamic-offer').hidden, true);
-  assert.equal(expired.document.getElementById('saas-dynamic-offer').hidden, true);
-  const live = buildDom();
-  assert.equal(live.document.getElementById('ef-dynamic-offer').hidden, false);
-  assert.equal(live.document.getElementById('saas-dynamic-offer').hidden, false);
+test('dom: the dynamic offer lines stay visible and show the plain Gumroad price', () => {
+  const c = buildDom();
+  assert.equal(c.document.getElementById('ef-dynamic-offer').hidden, false);
+  assert.equal(c.document.getElementById('saas-dynamic-offer').hidden, false);
+  assert.equal(text(c, 'ef-dynamic-offer'), 'Gumroad: $19.90');
+  assert.equal(text(c, 'saas-dynamic-offer'), 'Gumroad: $24.90');
 });
 
 
@@ -1362,80 +1302,78 @@ test('page: Ko-fi links open in a new tab safely', () => {
   });
 });
 
-test('page: the Gumroad-only 2027LAUNCH code is never attached to Ko-fi links', () => {
+const RETIRED_CODE = '2027' + 'LAUNCH';
+
+test('page: the retired launch code and the expiry promo markup are gone', () => {
+  assert.equal(HTML.indexOf(RETIRED_CODE), -1, 'hub HTML');
+  assert.equal(APP.indexOf(RETIRED_CODE), -1, 'app.js');
+  assert.equal(HTML.indexOf('data-expires'), -1, 'no expiry attributes');
+  assert.equal(APP.indexOf('data-expires'), -1, 'no expiry logic');
+  assert.equal(HTML.indexOf('?code='), -1, 'no coupon query on links');
+  assert.equal(APP.indexOf('?code='), -1, 'no coupon query in app.js');
   const lines = HTML.split('\n').filter((line) => line.indexOf('ko-fi.com') !== -1);
   assert.ok(lines.length > 0);
   lines.forEach((line) => {
-    assert.ok(line.indexOf('2027LAUNCH') === -1, 'code on Ko-fi line: ' + line.trim());
-    assert.ok(line.indexOf('promo') === -1, 'promo id on Ko-fi line: ' + line.trim());
+    assert.ok(line.indexOf('with code') === -1, 'discount text on Ko-fi line: ' + line.trim());
   });
-  const codeAnchors = HTML.match(/<a[^>]*>[^<]*2027LAUNCH[^<]*<\/a>/g) || [];
-  assert.equal(codeAnchors.length, 0, 'the code belongs outside anchor text; keep it in badges and notes');
 });
 
-test('page: every paid Gumroad product link carries the 2027LAUNCH code and free links stay plain', () => {
+test('page: every paid Gumroad product link is clean and free links stay plain', () => {
   const urls = HTML.match(/https:\/\/hennak6\.gumroad\.com\/l\/[^"'\s<>]+/g) || [];
   const paid = urls.filter((u) => u.indexOf('/l/free-') === -1);
   const free = urls.filter((u) => u.indexOf('/l/free-') !== -1);
   assert.ok(paid.length >= 70, 'paid Gumroad product links, got ' + paid.length);
   assert.ok(free.length >= 19, 'free Gumroad product links, got ' + free.length);
-  paid.forEach((u) => assert.ok(u.endsWith('?code=2027LAUNCH'), 'paid link without code: ' + u));
+  paid.forEach((u) => assert.ok(u.indexOf('?') === -1, 'paid link carries a query: ' + u));
   free.forEach((u) => assert.ok(u.indexOf('?') === -1, 'free link carries a query: ' + u));
   const storeLinks = HTML.match(/href="https:\/\/hennak6\.gumroad\.com"/g) || [];
-  assert.equal(storeLinks.length, 3, 'store home links stay without a code');
+  assert.equal(storeLinks.length, 2, 'store home links stay plain');
 });
 
-test('page: paid Payhip parallel lines show the 2027LAUNCH price beside the list price', () => {
+test('page: paid Payhip parallel lines show only the list price', () => {
   const lines = HTML.split('\n').filter((line) => line.indexOf('class="also-payhip') !== -1 && line.indexOf('payhip.com/b/') !== -1 && line.indexOf('b/tWkoi') === -1);
   assert.ok(lines.length >= 25, 'paid Payhip lines, got ' + lines.length);
   lines.forEach((line) => {
-    assert.ok(line.indexOf('2027LAUNCH') !== -1, 'Payhip line without the code: ' + line.trim());
-    assert.ok(line.indexOf('→') !== -1, 'Payhip line without the discounted price: ' + line.trim());
+    assert.ok(line.indexOf('→') === -1, 'Payhip line still shows a discount arrow: ' + line.trim());
+    assert.ok(line.indexOf('with code') === -1, 'Payhip line still mentions a code: ' + line.trim());
   });
   const free = HTML.split('\n').filter((line) => line.indexOf('class="also-payhip') !== -1 && line.indexOf('b/tWkoi') !== -1);
   assert.equal(free.length, 1, 'one free Payhip sampler line');
-  assert.equal(free[0].indexOf('2027LAUNCH'), -1, 'the free sampler has no code');
 });
 
-test('page: the launch bar shows the 2027LAUNCH code and the Dec 23 deadline on the home page', () => {
-  assert.ok(/<div class="launch-bar" id="launch-bar"[^>]*data-expires="2026-12-24T00:00:00\+09:00"/.test(HTML), 'launch bar with expiry');
-  const start = HTML.indexOf('id="launch-bar"');
+test('page: the home page carries no launch bar or offer badges', () => {
+  assert.equal(HTML.indexOf('id="launch-bar"'), -1, 'launch bar removed');
+  assert.equal(HTML.indexOf('class="badge'), -1, 'offer badges removed');
+  const start = HTML.indexOf('</header>');
   const end = HTML.indexOf('<main>');
-  assert.ok(start !== -1 && end > start, 'launch bar sits above the main content');
-  const bar = HTML.slice(start, end);
-  assert.ok(bar.indexOf('20% off') !== -1, 'discount in the launch bar');
-  assert.ok(bar.indexOf('2027LAUNCH') !== -1, 'code in the launch bar');
-  assert.ok(bar.indexOf('Ends Dec 23') !== -1, 'deadline in the launch bar');
-  assert.ok(bar.indexOf('12/24 00:00 KST') !== -1, 'KST deadline in the launch bar');
-  assert.ok(bar.indexOf('id="launch-copy"') !== -1, 'copy button in the launch bar');
-  assert.ok(bar.indexOf('href="https://hennak6.gumroad.com"') !== -1, 'Gumroad link in the launch bar');
+  assert.ok(start !== -1 && end > start, 'main content follows the header');
+  assert.equal(HTML.slice(start, end).replace('</header>', '').trim(), '', 'nothing sits between the header and main');
 });
 
-test('page: every Gumroad offer badge carries the code and the Dec 23 deadline', () => {
-  const badges = HTML.match(/<span class="badge[^"]*" id="[^"]+-badge"[^>]*>[^<]*<\/span>/g) || [];
-  assert.equal(badges.length, 39, '38 product badges plus the bundle');
-  badges.forEach((badge) => {
-    assert.ok(badge.indexOf('2027LAUNCH') !== -1, badge);
-    assert.ok(badge.indexOf('ends&nbsp;Dec&nbsp;23</span>') !== -1, badge);
-    assert.ok(badge.indexOf('data-expires="2026-12-24T00:00:00+09:00"') !== -1, badge);
+test('page: every offer price is the visible plain price, with 39 offer cards', () => {
+  const bases = HTML.match(/<span class="offer-base" id="[a-z0-9-]+">[^<]+<\/span>/g) || [];
+  assert.equal(bases.length, 39, '38 product prices plus the bundle');
+  bases.forEach((base) => {
+    assert.ok(base.indexOf('hidden') === -1, 'plain price should be visible: ' + base);
+    assert.ok(base.indexOf('with code') === -1, 'plain price should not mention a code: ' + base);
   });
+  assert.equal((HTML.match(/class="offer-now"/g) || []).length, 0, 'no struck promo lines');
+  assert.equal((HTML.match(/class="offer-extra"/g) || []).length, 0, 'no extra promo lines');
 });
 
-test('page: the bundle card carries the 2027LAUNCH offer and commercial price too', () => {
-  assert.ok(HTML.indexOf('<s id="recard-bundle-strike">$49</s> $39.20') !== -1, 'bundle promo price');
-  assert.ok(HTML.indexOf('id="recard-bundle-commercial">Commercial: <s>$79</s> $63.20 with code') !== -1, 'bundle commercial promo');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-bundle-base" hidden>$49 standard &middot; $79 with the commercial licence</span>') !== -1, 'bundle plain price');
-  assert.ok(HTML.indexOf('id="recard-bundle-badge"') !== -1, 'bundle badge');
+test('page: the bundle card carries the plain standard and commercial prices', () => {
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-bundle-base">$49 standard &middot; $79 with the commercial licence</span>') !== -1, 'bundle plain price');
+  assert.ok(HTML.indexOf('https://payhip.com/b/GXZtz" target="_blank" rel="noopener">$49</a> (Commercial $79) · PayPal or card') !== -1, 'bundle Payhip price');
+  assert.equal(HTML.indexOf('recard-bundle-badge'), -1, 'bundle badge removed');
 });
 
 test('page: the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and Ko-fi at $49', () => {
-  const gumroad = 'https://hennak6.gumroad.com/l/apify2-seller-margin-bundle?code=2027LAUNCH';
+  const gumroad = 'https://hennak6.gumroad.com/l/apify2-seller-margin-bundle';
   assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Apify 2 bundle');
   assert.ok(HTML.indexOf('https://payhip.com/b/7Jw4A') !== -1, 'Payhip Apify 2 bundle');
   assert.ok(HTML.indexOf('https://ko-fi.com/s/d0ccf08489') !== -1, 'Ko-fi Apify 2 bundle');
-  assert.ok(HTML.indexOf('<s id="rec-apify2-was">$49</s> $39.20') !== -1, 'result card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-apify2-base" hidden>$49</span>') !== -1, 'result card plain price');
-  assert.ok(new RegExp('id="rec-apify2-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-apify2-badge expiry');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-apify2-base">$49</span>') !== -1, 'result card plain price');
+  assert.equal(HTML.indexOf('rec-apify2-badge'), -1, 'rec-apify2-badge removed');
   const panel = HTML.slice(HTML.indexOf('id="panel-seller"'), HTML.indexOf('id="panel-svg"'));
   assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the seller panel');
   assert.ok(panel.indexOf('https://payhip.com/b/7Jw4A') !== -1, 'Payhip link inside the seller panel');
@@ -1444,17 +1382,14 @@ test('page: the Apify 2 + seller margin bundle is linked on Gumroad, Payhip and 
 });
 
 test('page: the Apify 1 SEO audit bundle is linked on Gumroad, Payhip and Ko-fi at $49', () => {
-  const gumroad = 'https://hennak6.gumroad.com/l/apify1-seo-audit-bundle?code=2027LAUNCH';
+  const gumroad = 'https://hennak6.gumroad.com/l/apify1-seo-audit-bundle';
   assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Apify 1 bundle');
   assert.ok(HTML.indexOf('https://payhip.com/b/k06Kt') !== -1, 'Payhip Apify 1 bundle');
   assert.ok(HTML.indexOf('https://ko-fi.com/s/d1a13c9543') !== -1, 'Ko-fi Apify 1 bundle');
   assert.ok(HTML.indexOf('Apify SEO, Open Graph &amp; Pricing Page Audit Bundle') !== -1, 'bundle title');
-  assert.ok(HTML.indexOf('<s id="rec-saas-apify1-was">$49</s> $39.20') !== -1, 'SaaS panel result card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-apify1-base" hidden>$49</span>') !== -1, 'SaaS panel result card plain price');
-  assert.ok(new RegExp('id="rec-saas-apify1-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-saas-apify1-badge expiry');
-  assert.ok(HTML.indexOf('<s id="rec-apify1-was">$49</s> $39.20') !== -1, 'seller panel result card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-apify1-base" hidden>$49</span>') !== -1, 'seller panel result card plain price');
-  assert.ok(new RegExp('id="rec-apify1-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-apify1-badge expiry');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-apify1-base">$49</span>') !== -1, 'SaaS panel result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-apify1-base">$49</span>') !== -1, 'seller panel result card plain price');
+  ['rec-saas-apify1-badge', 'rec-apify1-badge', 'rec-apify1-promo', 'rec-apify1-was'].forEach((id) => assert.equal(HTML.indexOf(id), -1, id + ' removed'));
   const saasPanel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
   assert.ok(saasPanel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
   assert.ok(saasPanel.indexOf('https://payhip.com/b/k06Kt') !== -1, 'Payhip link inside the SaaS panel');
@@ -1468,20 +1403,15 @@ test('page: the Apify 1 SEO audit bundle is linked on Gumroad, Payhip and Ko-fi 
 });
 
 test('page: the Anti-Leak Scanner is linked on Gumroad, Payhip and Ko-fi at $29 Standard / $79 Pro', () => {
-  const gumroad = 'https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack?code=2027LAUNCH';
+  const gumroad = 'https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack';
   const title = 'Digital Product Anti-Leak Scanner &amp; DMCA Takedown Pack (2027)';
   assert.ok(HTML.indexOf(gumroad) !== -1, 'Gumroad Anti-Leak Scanner');
   assert.ok(HTML.indexOf('https://payhip.com/b/krwS7') !== -1, 'Payhip Anti-Leak Scanner');
   assert.ok(HTML.indexOf('https://ko-fi.com/s/56af52ce62') !== -1, 'Ko-fi Anti-Leak Scanner');
   assert.equal(HTML.split(title).length - 1, 2, 'Anti-Leak Scanner title on the seller panel card and the recommended card');
-  assert.ok(HTML.indexOf('<s id="rec-antileak-was">$29</s> $23.20') !== -1, 'seller panel result card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-antileak-base" hidden>$29 Standard · $79 Pro</span>') !== -1, 'seller panel plain price');
-  assert.ok(HTML.indexOf('<span class="offer-extra" id="rec-antileak-pro">Pro: <s>$79</s> $63.20 with code</span>') !== -1, 'seller panel Pro price');
-  assert.ok(new RegExp('id="rec-antileak-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'rec-antileak-badge expiry');
-  assert.ok(HTML.indexOf('<s id="recard-antileak-was">$29</s> $23.20') !== -1, 'recommended card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-antileak-base" hidden>$29 Standard · $79 Pro</span>') !== -1, 'recommended card plain price');
-  assert.ok(HTML.indexOf('<span class="offer-extra" id="recard-antileak-pro">Pro: <s>$79</s> $63.20 with code</span>') !== -1, 'recommended card Pro price');
-  assert.ok(new RegExp('id="recard-antileak-badge"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), 'recard-antileak-badge expiry');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-antileak-base">$29 Standard · $79 Pro</span>') !== -1, 'seller panel plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-antileak-base">$29 Standard · $79 Pro</span>') !== -1, 'recommended card plain price');
+  ['rec-antileak-badge', 'rec-antileak-pro', 'recard-antileak-badge', 'recard-antileak-pro'].forEach((id) => assert.equal(HTML.indexOf(id), -1, id + ' removed'));
   const sellerPanel = HTML.slice(HTML.indexOf('id="panel-seller"'), HTML.indexOf('id="panel-svg"'));
   assert.ok(sellerPanel.indexOf(gumroad) !== -1, 'linked inside the seller panel');
   assert.ok(sellerPanel.indexOf('https://payhip.com/b/krwS7') !== -1, 'Payhip link inside the seller panel');
@@ -1521,10 +1451,9 @@ test('page: the estate workbook is linked on Gumroad, Payhip and Ko-fi at $19.90
   assert.ok(HTML.indexOf('https://payhip.com/b/vpZRE') !== -1, 'Payhip estate workbook');
   assert.ok(HTML.indexOf('https://ko-fi.com/s/75d77b980f') !== -1, 'Ko-fi estate workbook');
   assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
-  assert.ok(HTML.indexOf('<s id="rec-estate-was">$19.90</s> $15.92') !== -1, 'result card launch price');
-  assert.ok(HTML.indexOf('<s id="estate-strike">$19.90</s> $15.92') !== -1, 'CTA launch price');
-  assert.ok(HTML.indexOf('<s id="recard-estate-was">$19.90</s> $15.92') !== -1, 'rec card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-estate-base" hidden>$19.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-estate-base">$19.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="estate-base">$19.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-estate-base">$19.90</span>') !== -1, 'rec card plain price');
 });
 
 test('page: the contractor workbook is linked on Gumroad, Payhip and Ko-fi at $22.90', () => {
@@ -1533,15 +1462,10 @@ test('page: the contractor workbook is linked on Gumroad, Payhip and Ko-fi at $2
   assert.ok(HTML.indexOf('https://payhip.com/b/DmQLf') !== -1, 'Payhip contractor workbook');
   assert.ok(HTML.indexOf('https://ko-fi.com/s/e7588d442d') !== -1, 'Ko-fi contractor workbook');
   assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
-  assert.ok(HTML.indexOf('<s id="rec-contractor-was">$22.90</s> $18.32') !== -1, 'result card launch price');
-  assert.ok(HTML.indexOf('<s id="contractor-strike">$22.90</s> $18.32') !== -1, 'CTA launch price');
-  assert.ok(HTML.indexOf('<s id="recard-contractor-was">$22.90</s> $18.32') !== -1, 'rec card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-contractor-base" hidden>$22.90</span>') !== -1, 'result card plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="contractor-base" hidden>$22.90</span>') !== -1, 'CTA plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-contractor-base" hidden>$22.90</span>') !== -1, 'rec card plain price');
-  ['rec-contractor-badge', 'contractor-badge', 'recard-contractor-badge'].forEach((id) => {
-    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
-  });
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-contractor-base">$22.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="contractor-base">$22.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-contractor-base">$22.90</span>') !== -1, 'rec card plain price');
+  ['rec-contractor-badge', 'contractor-badge', 'recard-contractor-badge'].forEach((id) => assert.equal(HTML.indexOf(id), -1, id + ' removed'));
 });
 
 test('page: the SaaS financial model is linked on Gumroad, Payhip and Ko-fi at $24.90', () => {
@@ -1551,15 +1475,10 @@ test('page: the SaaS financial model is linked on Gumroad, Payhip and Ko-fi at $
   assert.ok(HTML.indexOf('https://ko-fi.com/s/24fa79daf9') !== -1, 'Ko-fi SaaS model');
   assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
   assert.ok(HTML.indexOf('2027 Small SaaS, Digital Product &amp; Subscription MRR, Churn, Cohort &amp; Runway Financial Model') !== -1, 'product title');
-  assert.ok(HTML.indexOf('<s id="rec-saas-was">$24.90</s> $19.92') !== -1, 'result card launch price');
-  assert.ok(HTML.indexOf('<s id="saas-strike">$24.90</s> $19.92') !== -1, 'CTA launch price');
-  assert.ok(HTML.indexOf('<s id="recard-saas-was">$24.90</s> $19.92') !== -1, 'rec card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-base" hidden>$24.90</span>') !== -1, 'result card plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-base" hidden>$24.90</span>') !== -1, 'CTA plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-saas-base" hidden>$24.90</span>') !== -1, 'rec card plain price');
-  ['rec-saas-badge', 'saas-badge', 'recard-saas-badge'].forEach((id) => {
-    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
-  });
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-base">$24.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-base">$24.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-saas-base">$24.90</span>') !== -1, 'rec card plain price');
+  ['rec-saas-badge', 'saas-badge', 'recard-saas-badge'].forEach((id) => assert.equal(HTML.indexOf(id), -1, id + ' removed'));
   const panel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
   assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
   assert.ok(panel.indexOf('https://payhip.com/b/M5WGw') !== -1, 'Payhip link inside the panel');
@@ -1577,15 +1496,10 @@ test('page: the Notion SaaS OS template is linked on Gumroad, Payhip and Ko-fi a
   assert.ok(HTML.indexOf('SaaS OS — MRR, Churn &amp; Runway (2027) · Notion Template') !== -1, 'product title');
   assert.ok(HTML.indexOf('All-in-one SaaS OS (7 DBs · 21 Formulas)') !== -1, 'Notion card descriptor');
   assert.ok(HTML.indexOf('Prefer Notion?') !== -1, 'Notion prompt');
-  assert.ok(HTML.indexOf('<s id="rec-saas-notion-was">$19.90</s> $15.92') !== -1, 'result card launch price');
-  assert.ok(HTML.indexOf('<s id="saas-notion-was">$19.90</s> $15.92') !== -1, 'CTA launch price');
-  assert.ok(HTML.indexOf('<s id="recard-saas-notion-was">$19.90</s> $15.92') !== -1, 'rec card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-notion-base" hidden>$19.90</span>') !== -1, 'result card plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-notion-base" hidden>$19.90</span>') !== -1, 'CTA plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-saas-notion-base" hidden>$19.90</span>') !== -1, 'rec card plain price');
-  ['rec-saas-notion-badge', 'saas-notion-badge', 'recard-saas-notion-badge'].forEach((id) => {
-    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
-  });
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-saas-notion-base">$19.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="saas-notion-base">$19.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-saas-notion-base">$19.90</span>') !== -1, 'rec card plain price');
+  ['rec-saas-notion-badge', 'saas-notion-badge', 'recard-saas-notion-badge'].forEach((id) => assert.equal(HTML.indexOf(id), -1, id + ' removed'));
   const panel = HTML.slice(HTML.indexOf('id="panel-saas"'), HTML.indexOf('id="recommended"'));
   assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the SaaS panel');
   assert.ok(panel.indexOf(payhip) !== -1, 'Payhip link inside the SaaS panel');
@@ -1600,15 +1514,10 @@ test('page: the debt payoff planner is linked on Gumroad, Payhip and Ko-fi at $1
   assert.ok(HTML.indexOf('https://ko-fi.com/s/ebbc797f4b') !== -1, 'Ko-fi debt payoff planner');
   assert.ok((HTML.match(new RegExp(gumroad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 5, 'Gumroad link in result card, CTA, rec card, footer');
   assert.ok(HTML.indexOf('2027 Debt Snowball, Avalanche &amp; Credit Utilization Payoff Planner') !== -1, 'product title');
-  assert.ok(HTML.indexOf('<s id="rec-debt-was">$19.90</s> $15.92') !== -1, 'result card launch price');
-  assert.ok(HTML.indexOf('<s id="debt-strike">$19.90</s> $15.92') !== -1, 'CTA launch price');
-  assert.ok(HTML.indexOf('<s id="recard-debt-was">$19.90</s> $15.92') !== -1, 'rec card launch price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-debt-base" hidden>$19.90</span>') !== -1, 'result card plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="debt-base" hidden>$19.90</span>') !== -1, 'CTA plain price');
-  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-debt-base" hidden>$19.90</span>') !== -1, 'rec card plain price');
-  ['rec-debt-badge', 'debt-badge', 'recard-debt-badge'].forEach((id) => {
-    assert.ok(new RegExp('id="' + id + '"[^>]*data-expires="2026-12-24T00:00:00\\+09:00"').test(HTML), id + ' expiry');
-  });
+  assert.ok(HTML.indexOf('<span class="offer-base" id="rec-debt-base">$19.90</span>') !== -1, 'result card plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="debt-base">$19.90</span>') !== -1, 'CTA plain price');
+  assert.ok(HTML.indexOf('<span class="offer-base" id="recard-debt-base">$19.90</span>') !== -1, 'rec card plain price');
+  ['rec-debt-badge', 'debt-badge', 'recard-debt-badge'].forEach((id) => assert.equal(HTML.indexOf(id), -1, id + ' removed'));
   const panel = HTML.slice(HTML.indexOf('id="panel-fund"'), HTML.indexOf('id="panel-seller"'));
   assert.ok(panel.indexOf(gumroad) !== -1, 'linked inside the emergency fund & debt payoff panel');
   assert.ok(panel.indexOf('https://payhip.com/b/73r9p') !== -1, 'Payhip link inside the panel');
@@ -1638,12 +1547,12 @@ test('page: all fifteen recommended cards carry a Ko-fi link and keep Gumroad an
   assert.ok(notionSaasCard.indexOf('https://hennak6.gumroad.com/l/notion-saas-os-mrr-churn-runway') !== -1, 'Notion SaaS card Gumroad link');
   assert.ok(notionSaasCard.indexOf('https://payhip.com/b/f4T3k') !== -1, 'Notion SaaS card Payhip link');
   assert.ok(notionSaasCard.indexOf(KOFI.e3) !== -1, 'Notion SaaS card Ko-fi link');
-  assert.ok(notionSaasCard.indexOf('<s id="recard-saas-notion-was">$19.90</s> $15.92') !== -1, 'Notion SaaS card launch price');
+  assert.ok(notionSaasCard.indexOf('<span class="offer-base" id="recard-saas-notion-base">$19.90</span>') !== -1, 'Notion SaaS card plain price');
   const bundleCard = cards[12];
   assert.ok(bundleCard.indexOf(KOFI.k1) !== -1, 'bundle card links the Ko-fi bundle');
   const antiLeakCard = cards[13];
   assert.ok(antiLeakCard.indexOf('Digital Product Anti-Leak Scanner &amp; DMCA Takedown Pack (2027)') !== -1, 'Anti-Leak Scanner rec card');
-  assert.ok(antiLeakCard.indexOf('https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack?code=2027LAUNCH') !== -1, 'Anti-Leak Scanner card Gumroad link');
+  assert.ok(antiLeakCard.indexOf('https://hennak6.gumroad.com/l/anti-leak-scanner-dmca-pack') !== -1, 'Anti-Leak Scanner card Gumroad link');
   assert.ok(antiLeakCard.indexOf('https://payhip.com/b/krwS7') !== -1, 'Anti-Leak Scanner card Payhip link');
   assert.ok(antiLeakCard.indexOf('https://ko-fi.com/s/56af52ce62') !== -1, 'Anti-Leak Scanner card Ko-fi link');
   assert.ok(antiLeakCard.indexOf('For digital product sellers') !== -1, 'Anti-Leak Scanner card tag');

@@ -227,103 +227,6 @@ p {
   border-color: var(--sage);
 }
 
-/* ---------- launch bar ---------- */
-
-.launch-bar {
-  background: #22281f;
-  color: #f2eee2;
-  border-bottom: 1px solid #3a4437;
-}
-
-.launch-bar[hidden] {
-  display: none;
-}
-
-.launch-bar-in {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 24px;
-  padding-top: 9px;
-  padding-bottom: 9px;
-}
-
-.launch-bar-copy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #c3cbb9;
-}
-
-.launch-bar-copy strong {
-  color: #f2eee2;
-  font-weight: 600;
-}
-
-.launch-bar-tag {
-  display: inline-block;
-  padding: 2px 7px;
-  background: #c8d7bc;
-  color: #1f241d;
-  border-radius: 2px;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1.5;
-}
-
-.launch-code {
-  display: inline-block;
-  padding: 2px 8px;
-  border: 1px dashed #8fa383;
-  border-radius: 2px;
-  background: transparent;
-  color: #f2eee2;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.launch-code:hover {
-  border-color: #f2eee2;
-}
-
-.launch-code[data-copied="true"] {
-  border-style: solid;
-  border-color: #c8d7bc;
-  background: #3b4a3a;
-  color: #ffffff;
-}
-
-.launch-bar-deadline {
-  color: #e3d6b8;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.launch-bar-link {
-  flex: none;
-  color: #f2eee2;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 1px solid #7f9275;
-  padding-bottom: 1px;
-}
-
-.launch-bar-link:hover {
-  border-bottom-color: #f2eee2;
-}
-
 /* ---------- hero ---------- */
 
 .hero {
@@ -1175,38 +1078,9 @@ h2 {
   text-decoration-thickness: 1px;
 }
 
-.cta-price .offer-with {
-  font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #aab4a1;
-}
-
-.cta .offer-now,
 .cta .offer-base {
   color: #f2eee2;
   font-weight: 400;
-}
-
-.cta .offer-now s {
-  color: #8f9a86;
-}
-
-.badge {
-  display: inline-block;
-  padding: 4px 9px;
-  border: 1px solid #5f7056;
-  border-radius: 2px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #c8d7bc;
-}
-
-.badge[hidden] {
-  display: none;
 }
 
 .cta-actions {
@@ -1270,62 +1144,15 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-.offer-now {
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.offer-now s {
-  font-weight: 400;
-  color: var(--ink-3);
-  margin-right: 4px;
-  text-decoration-thickness: 1px;
-}
-
-.offer-with {
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
 .offer-base {
   font-weight: 600;
   color: var(--ink);
-}
-
-.offer-now[hidden],
-.offer-base[hidden] {
-  display: none;
-}
-
-.offer-extra {
-  font-weight: 500;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.offer-extra s {
-  font-weight: 400;
-  color: var(--ink-3);
-  margin-right: 4px;
-  text-decoration-thickness: 1px;
-}
-
-.offer-extra[hidden] {
-  display: none;
 }
 
 .offer-free {
   font-family: var(--serif);
   font-size: 19px;
   color: var(--ink);
-}
-
-.badge-light {
-  border-color: var(--sage-light);
-  background: #eef1e7;
-  color: var(--sage-deep);
 }
 
 /* ---------- result-card recommendation ---------- */
@@ -2993,7 +2820,6 @@ h2 {
   }
 
   .site-header,
-  .launch-bar,
   .tabs,
   .cta,
   .recs,

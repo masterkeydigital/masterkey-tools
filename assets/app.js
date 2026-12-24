@@ -769,7 +769,7 @@
   var DEBT_PLANNER = {
     name: '2027 Debt Snowball, Avalanche & Credit Utilization Payoff Planner',
     shortName: '2027 Debt Snowball planner',
-    gumroad: 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner?code=2027LAUNCH',
+    gumroad: 'https://hennak6.gumroad.com/l/2027-debt-snowball-avalanche-payoff-planner',
     payhip: 'https://payhip.com/b/73r9p',
     kofi: 'https://ko-fi.com/s/ebbc797f4b'
   };
@@ -777,7 +777,7 @@
   var HABIT_PLANNER = {
     name: '2027 Minimalist Weekly & Habit Planner',
     shortName: '2027 Weekly & Habit Planner',
-    gumroad: 'https://hennak6.gumroad.com/l/2027-minimalist-weekly-habit-planner?code=2027LAUNCH',
+    gumroad: 'https://hennak6.gumroad.com/l/2027-minimalist-weekly-habit-planner',
     payhip: 'https://payhip.com/b/JcB5g',
     kofi: 'https://ko-fi.com/s/a383894771'
   };
@@ -785,7 +785,7 @@
   var SAAS_MODEL = {
     name: '2027 Small SaaS, Digital Product & Subscription MRR, Churn, Cohort & Runway Financial Model',
     shortName: '2027 SaaS MRR & Runway Financial Model',
-    gumroad: 'https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model?code=2027LAUNCH',
+    gumroad: 'https://hennak6.gumroad.com/l/2027-saas-mrr-churn-cohort-runway-model',
     payhip: 'https://payhip.com/b/M5WGw',
     kofi: 'https://ko-fi.com/s/24fa79daf9'
   };
@@ -865,7 +865,7 @@
 
   /* Dynamic CTA for the emergency fund & debt payoff panel: the sentence and the button
      change with the visitor's own numbers, while the product links keep the same
-     Gumroad ?code=2027LAUNCH / Payhip / Ko-fi rules as the static cards. */
+     Gumroad / Payhip / Ko-fi rules as the static cards. */
   function emergencyCta(plan) {
     var d = plan.debt;
     if (plan.valid === false) {
@@ -877,7 +877,7 @@
           : 'Add a monthly amount to see your personalised next step.',
         note: 'This calculator runs in your browser — nothing you enter is sent or stored.',
         ctaLabel: 'See the 2027 Debt Snowball planner',
-        offer: 'Gumroad: $19.90 → $15.92 with code 2027LAUNCH · ends Dec 23',
+        offer: 'Gumroad: $19.90',
         product: DEBT_PLANNER.name,
         urls: { gumroad: DEBT_PLANNER.gumroad, payhip: DEBT_PLANNER.payhip, kofi: DEBT_PLANNER.kofi }
       };
@@ -893,7 +893,7 @@
           ' APR is cleared in ' + months + (months === 1 ? ' month' : ' months') +
           '. The planner runs Snowball and Avalanche schedules for up to 20 accounts, a what-if simulator and a 0% balance-transfer break-even in one workbook.',
         ctaLabel: 'Track my ' + months + '-month payoff automatically',
-        offer: 'Gumroad: $19.90 → $15.92 with code 2027LAUNCH · ends Dec 23',
+        offer: 'Gumroad: $19.90',
         product: DEBT_PLANNER.name,
         urls: { gumroad: DEBT_PLANNER.gumroad, payhip: DEBT_PLANNER.payhip, kofi: DEBT_PLANNER.kofi }
       };
@@ -906,7 +906,7 @@
         note: 'At this rate the ' + money(plan.debtBalance, 0) + ' debt never clears. Raise the monthly amount or check the rate — the ' + DEBT_PLANNER.shortName +
           ' tests extra payments and a 0% balance-transfer break-even so you can see what actually pays it off.',
         ctaLabel: 'Plan the payoff with the ' + DEBT_PLANNER.shortName,
-        offer: 'Gumroad: $19.90 → $15.92 with code 2027LAUNCH · ends Dec 23',
+        offer: 'Gumroad: $19.90',
         product: DEBT_PLANNER.name,
         urls: { gumroad: DEBT_PLANNER.gumroad, payhip: DEBT_PLANNER.payhip, kofi: DEBT_PLANNER.kofi }
       };
@@ -920,7 +920,7 @@
           ' of ' + money(plan.monthly, 0) + ' gets you there in ' + plan.goalLabel + '.',
         note: 'The ' + HABIT_PLANNER.name + ' turns that monthly transfer into a weekly habit you keep, on a 34-page hyperlinked PDF.',
         ctaLabel: 'Keep my ' + monthsLeft + '-month transfer on track',
-        offer: 'Gumroad: $9.90 → $7.92 with code 2027LAUNCH · ends Dec 23',
+        offer: 'Gumroad: $9.90',
         product: HABIT_PLANNER.name,
         urls: { gumroad: HABIT_PLANNER.gumroad, payhip: HABIT_PLANNER.payhip, kofi: HABIT_PLANNER.kofi }
       };
@@ -931,7 +931,7 @@
       title: 'Your ' + plan.cover + '-month fund (' + money(plan.target, 0) + ') is already covered with ' + money(plan.saved, 0) + ' set aside.',
       note: 'Put the next ' + money(plan.monthly, 0) + ' a month to work on your next goal. The ' + HABIT_PLANNER.name + ' keeps the habit on track.',
       ctaLabel: 'Keep the habit on track',
-      offer: 'Gumroad: $9.90 → $7.92 with code 2027LAUNCH · ends Dec 23',
+      offer: 'Gumroad: $9.90',
       product: HABIT_PLANNER.name,
       urls: { gumroad: HABIT_PLANNER.gumroad, payhip: HABIT_PLANNER.payhip, kofi: HABIT_PLANNER.kofi }
     };
@@ -989,7 +989,7 @@
         note: 'Model the next 24 months before you hire or raise: the ' + SAAS_MODEL.shortName +
           ' runs an MRR bridge, 14-cohort retention, LTV:CAC and payback, a P&L with runway and Base / Upside / Downside scenarios in one workbook.',
         ctaLabel: 'Model the next 24 months',
-        offer: 'Gumroad: $24.90 → $19.92 with code 2027LAUNCH · ends Dec 23',
+        offer: 'Gumroad: $24.90',
         product: SAAS_MODEL.name,
         urls: { gumroad: SAAS_MODEL.gumroad, payhip: SAAS_MODEL.payhip, kofi: SAAS_MODEL.kofi }
       };
@@ -1001,7 +1001,7 @@
       note: 'See what a change in churn, CAC or pricing does to that date — the ' + SAAS_MODEL.shortName +
         ' runs a 24-month MRR bridge, 14-cohort retention, LTV:CAC and payback, and Base / Upside / Downside scenarios in one workbook.',
       ctaLabel: 'See the 24-month runway model',
-      offer: 'Gumroad: $24.90 → $19.92 with code 2027LAUNCH · ends Dec 23',
+      offer: 'Gumroad: $24.90',
       product: SAAS_MODEL.name,
       urls: { gumroad: SAAS_MODEL.gumroad, payhip: SAAS_MODEL.payhip, kofi: SAAS_MODEL.kofi }
     };
@@ -1471,9 +1471,6 @@
     els.saasCsv = el('saas-csv');
     els.saasPrint = el('saas-print');
     els.saasLive = el('saas-live');
-
-    els.launchCopy = el('launch-copy');
-    els.launchCopyLive = el('launch-copy-live');
 
     els.svgColor = el('svg-color');
     els.svgColorHex = el('svg-color-hex');
@@ -2711,28 +2708,6 @@
     done(fallbackCopy(text));
   }
 
-  function copyLaunchCode() {
-    if (!els.launchCopy) return;
-    var code = els.launchCopy.getAttribute('data-code') || '2027LAUNCH';
-    copyText(code, function (ok) {
-      if (els.launchCopyLive) {
-        els.launchCopyLive.textContent = ok
-          ? 'Copied the code ' + code + '. Paste it at Gumroad checkout for 20% off.'
-          : 'Copying is blocked here. The code is ' + code + '.';
-      }
-      if (!ok || !els.launchCopy) return;
-      els.launchCopy.textContent = 'Copied \u2713';
-      els.launchCopy.setAttribute('data-copied', 'true');
-      if (typeof setTimeout === 'function') {
-        setTimeout(function () {
-          if (!els.launchCopy) return;
-          els.launchCopy.textContent = code;
-          els.launchCopy.setAttribute('data-copied', 'false');
-        }, 1800);
-      }
-    });
-  }
-
   function copySelectedSvg() {
     var icon = findSvgIcon(svgState.selected);
     var cell = cellFor(icon.name);
@@ -2964,98 +2939,6 @@
     });
   }
 
-  /* ---------- offer badge ---------- */
-
-  /* Each launch offer pairs a badge (carrying data-expires) with the discounted
-     price line, the struck original price and the plain full price. Once the
-     Gumroad code expires, the badge and discount disappear and the plain price
-     stays on the page. */
-  var OFFERS = [
-    { badge: 'launch-badge', promo: 'launch-promo', base: 'launch-base', strike: 'launch-strike' },
-    { badge: 'rec-tracker-badge', promo: 'rec-tracker-promo', base: 'rec-tracker-base', strike: 'rec-tracker-was' },
-    { badge: 'rec-notion-badge', promo: 'rec-notion-promo', base: 'rec-notion-base', strike: 'rec-notion-was' },
-    { badge: 'rec-planner-badge', promo: 'rec-planner-promo', base: 'rec-planner-base', strike: 'rec-planner-was' },
-    { badge: 'ledger-badge', promo: 'ledger-promo', base: 'ledger-base', strike: 'ledger-strike' },
-    { badge: 'rec-debt-badge', promo: 'rec-debt-promo', base: 'rec-debt-base', strike: 'rec-debt-was' },
-    { badge: 'debt-badge', promo: 'debt-promo', base: 'debt-base', strike: 'debt-strike' },
-    { badge: 'recard-debt-badge', promo: 'recard-debt-promo', base: 'recard-debt-base', strike: 'recard-debt-was' },
-    { badge: 'recard-tracker-badge', promo: 'recard-tracker-promo', base: 'recard-tracker-base', strike: 'recard-tracker-was' },
-    { badge: 'recard-ledger-badge', promo: 'recard-ledger-promo', base: 'recard-ledger-base', strike: 'recard-ledger-was' },
-    { badge: 'recard-planner-badge', promo: 'recard-planner-promo', base: 'recard-planner-base', strike: 'recard-planner-was' },
-    { badge: 'recard-notion-badge', promo: 'recard-notion-promo', base: 'recard-notion-base', strike: 'recard-notion-was' },
-    { badge: 'rec-seller-badge', promo: 'rec-seller-promo', base: 'rec-seller-base', strike: 'rec-seller-was' },
-    { badge: 'rec-apify2-badge', promo: 'rec-apify2-promo', base: 'rec-apify2-base', strike: 'rec-apify2-was' },
-    { badge: 'rec-saas-apify1-badge', promo: 'rec-saas-apify1-promo', base: 'rec-saas-apify1-base', strike: 'rec-saas-apify1-was' },
-    { badge: 'rec-apify1-badge', promo: 'rec-apify1-promo', base: 'rec-apify1-base', strike: 'rec-apify1-was' },
-    { badge: 'rec-antileak-badge', promo: 'rec-antileak-promo', base: 'rec-antileak-base', strike: 'rec-antileak-was', extra: 'rec-antileak-pro' },
-    { badge: 'recard-antileak-badge', promo: 'recard-antileak-promo', base: 'recard-antileak-base', strike: 'recard-antileak-was', extra: 'recard-antileak-pro' },
-    { badge: 'seller-badge', promo: 'seller-promo', base: 'seller-base', strike: 'seller-strike' },
-    { badge: 'rec-svg-badge', promo: 'rec-svg-promo', base: 'rec-svg-base', strike: 'rec-svg-was' },
-    { badge: 'svg-badge', promo: 'svg-promo', base: 'svg-base', strike: 'svg-strike' },
-    { badge: 'rec-airbnb-badge', promo: 'rec-airbnb-promo', base: 'rec-airbnb-base', strike: 'rec-airbnb-was' },
-    { badge: 'airbnb-badge', promo: 'airbnb-promo', base: 'airbnb-base', strike: 'airbnb-strike' },
-    { badge: 'recard-airbnb-badge', promo: 'recard-airbnb-promo', base: 'recard-airbnb-base', strike: 'recard-airbnb-was' },
-    { badge: 'recard-seller-badge', promo: 'recard-seller-promo', base: 'recard-seller-base', strike: 'recard-seller-was' },
-    { badge: 'recard-svg-badge', promo: 'recard-svg-promo', base: 'recard-svg-base', strike: 'recard-svg-was' },
-    { badge: 'rec-estate-badge', promo: 'rec-estate-promo', base: 'rec-estate-base', strike: 'rec-estate-was' },
-    { badge: 'estate-badge', promo: 'estate-promo', base: 'estate-base', strike: 'estate-strike' },
-    { badge: 'recard-estate-badge', promo: 'recard-estate-promo', base: 'recard-estate-base', strike: 'recard-estate-was' },
-    { badge: 'rec-contractor-badge', promo: 'rec-contractor-promo', base: 'rec-contractor-base', strike: 'rec-contractor-was' },
-    { badge: 'contractor-badge', promo: 'contractor-promo', base: 'contractor-base', strike: 'contractor-strike' },
-    { badge: 'recard-contractor-badge', promo: 'recard-contractor-promo', base: 'recard-contractor-base', strike: 'recard-contractor-was' },
-    { badge: 'rec-saas-badge', promo: 'rec-saas-promo', base: 'rec-saas-base', strike: 'rec-saas-was' },
-    { badge: 'saas-badge', promo: 'saas-promo', base: 'saas-base', strike: 'saas-strike' },
-    { badge: 'recard-saas-badge', promo: 'recard-saas-promo', base: 'recard-saas-base', strike: 'recard-saas-was' },
-    { badge: 'rec-saas-notion-badge', promo: 'rec-saas-notion-promo', base: 'rec-saas-notion-base', strike: 'rec-saas-notion-was' },
-    { badge: 'saas-notion-badge', promo: 'saas-notion-promo', base: 'saas-notion-base', strike: 'saas-notion-was' },
-    { badge: 'recard-saas-notion-badge', promo: 'recard-saas-notion-promo', base: 'recard-saas-notion-base', strike: 'recard-saas-notion-was' },
-    { badge: 'recard-bundle-badge', promo: 'recard-bundle-promo', base: 'recard-bundle-base', strike: 'recard-bundle-strike', extra: 'recard-bundle-commercial' }
-  ];
-
-  function expireLaunchOffer() {
-    var now = Date.now();
-    OFFERS.forEach(function (ids) {
-      var badge = el(ids.badge);
-      if (!badge) return;
-      var raw = badge.getAttribute('data-expires');
-      var expires = raw ? Date.parse(raw) : NaN;
-      var expired = isFinite(expires) && now >= expires;
-      var promo = el(ids.promo);
-      var base = el(ids.base);
-      var strike = el(ids.strike);
-      var extra = ids.extra ? el(ids.extra) : null;
-
-      if (expired) {
-        badge.hidden = true;
-        if (promo) promo.hidden = true;
-        if (strike) strike.hidden = true;
-        if (extra) extra.hidden = true;
-        if (base) base.hidden = false;
-      } else {
-        badge.hidden = false;
-        if (promo) promo.hidden = false;
-        if (strike) strike.hidden = false;
-        if (extra) extra.hidden = false;
-        if (base) base.hidden = true;
-      }
-    });
-
-    var bar = el('launch-bar');
-    if (bar) {
-      var barRaw = bar.getAttribute('data-expires');
-      var barEnds = barRaw ? Date.parse(barRaw) : NaN;
-      bar.hidden = isFinite(barEnds) && now >= barEnds;
-    }
-
-    ['ef-dynamic-offer', 'saas-dynamic-offer'].forEach(function (id) {
-      var node = el(id);
-      if (!node) return;
-      var dynRaw = node.getAttribute('data-expires');
-      var dynEnds = dynRaw ? Date.parse(dynRaw) : NaN;
-      node.hidden = isFinite(dynEnds) && now >= dynEnds;
-    });
-  }
-
   /* ---------- init ---------- */
 
   /* ---------- 리드 마그넷 링크 ----------
@@ -3073,7 +2956,6 @@
   function init() {
     cacheElements();
     initTabs();
-    expireLaunchOffer();
     wireLeadMagnets();
 
     renderPresets();
@@ -3287,9 +3169,6 @@
         svgState.size = Math.round(clampNumber(els.svgSize.value, 16, 48, 32));
         updateSvg();
       });
-    }
-    if (els.launchCopy) {
-      els.launchCopy.addEventListener('click', copyLaunchCode);
     }
     if (els.svgCopy) {
       els.svgCopy.addEventListener('click', copySelectedSvg);
