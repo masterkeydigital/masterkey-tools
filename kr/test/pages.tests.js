@@ -670,4 +670,29 @@ test('허브가 여섯 전용 페이지로 가는 링크를 제공한다', () =>
   assert.ok(/class="calc-card" href="tax\/"/.test(HUB_HTML));
 });
 
+test('크몽 5건 구매 링크가 결과 카드·CTA에 병기되고 래피드 링크도 남아 있다', () => {
+  const items = [
+    { key: 'tax', id: '951173', latpeed: 'https://www.latpeed.com/products/MgLEb', price: '19,000원' },
+    { key: 'seller', id: '947171', latpeed: 'https://www.latpeed.com/products/VGqp_', price: '19,000원' },
+    { key: 'beauty', id: '947413', latpeed: 'https://www.latpeed.com/products/oaNQj', price: '21,000원' },
+    { key: 'beauty', id: '957025', latpeed: 'https://www.latpeed.com/products/4-v6g', price: '17,000원' },
+    { key: 'cafe', id: '953123', latpeed: 'https://www.latpeed.com/products/DuesR', price: '21,000원' }
+  ];
+  for (const item of items) {
+    const link = 'https://kmong.com/gig/' + item.id;
+    for (const page of [HUB_HTML, docs[item.key]]) {
+      assert.ok(page.includes('href="' + link + '"'), item.key + ' ' + link);
+      assert.ok(page.includes(item.latpeed), item.key + ' keeps ' + item.latpeed);
+    }
+    const html = docs[item.key];
+    const cards = html.split('<div class="result-rec">').slice(1).map((c) => c.slice(0, c.indexOf('</div>')));
+    assert.ok(cards.some((c) => c.includes('href="' + link + '"') && c.includes(item.latpeed)), item.key + ' card ' + item.id);
+    assert.ok(new RegExp('<p class="cta-alt">[\\s\\S]*?' + link).test(html), item.key + ' CTA ' + item.id);
+    const count = (html.match(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+    assert.ok(count >= 2, item.key + ' ' + item.id + ' links: ' + count);
+    const kmongAlt = html.slice(html.indexOf('href="' + link + '"'));
+    assert.ok(kmongAlt.includes(item.price), item.key + ' ' + item.id + ' price ' + item.price);
+  }
+});
+
 module.exports = true;

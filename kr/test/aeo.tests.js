@@ -403,7 +403,7 @@ test('외부 스크립트·추적기가 없고 스타일·스크립트 경로가
   assert.ok(fs.existsSync(path.join(ROOT, '..', 'assets', 'favicon.svg')));
   assert.ok(fs.existsSync(path.join(ROOT, '..', 'assets', 'apple-touch-icon.png')));
   assert.ok(fs.existsSync(path.join(ROOT, '..', 'assets', 'fonts', 'inter-400.woff2')));
-  assert.ok(AEO_HTML.includes('href="../style.css?v=20261221c"'));
+  assert.ok(AEO_HTML.includes('href="../style.css?v=20261224a"'));
   assert.ok(AEO_HTML.includes('src="app.js?v=20261221d"'));
 });
 
@@ -466,7 +466,7 @@ test('허브·계산기 6종 페이지·사이트맵이 /kr/aeo/ 로 연결된�
   assert.ok(HUB_HTML.includes('href="aeo/"'), '허브 → aeo');
   assert.ok(HUB_HTML.includes('class="aeo-banner"'), '허브 배너');
   assert.ok(HUB_HTML.includes('AI 검색 노출 준비도 무료 진단'), '허브 배너 문구');
-  assert.ok(HUB_HTML.includes('href="style.css?v=20261221c"'));
+  assert.ok(HUB_HTML.includes('href="style.css?v=20261224a"'));
   assert.ok(HUB_HTML.includes('src="app.js?v=20261221d"'));
   for (const dir of ['tax', 'seller', 'landlord', 'beauty', 'cafe', 'fixed-cost']) {
     const page = fs.readFileSync(path.join(ROOT, dir, 'index.html'), 'utf8');
