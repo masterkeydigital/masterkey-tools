@@ -21,6 +21,7 @@ HUB = ROOT / "index.html"
 SITE = "https://masterkeydigital.github.io/masterkey-tools/"
 CSS_VERSION = "20261224a"
 JS_VERSION = "20261224a"
+OG_VERSION = "20261224a"
 
 PLACEHOLDER_PANEL_LINK = re.compile(r'[ \t]*<p class="panel-link">.*?</p>\n?', re.S)
 
@@ -344,7 +345,7 @@ def render(tool, position, hub_html, hub_features):
         '<meta property="og:url" content="%s">\n'
         '<meta property="og:title" content="%s">\n'
         '<meta property="og:description" content="%s">\n'
-        '<meta property="og:image" content="%sassets/og-image.png">\n'
+        '<meta property="og:image" content="%sassets/og-image.png?v=%s">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
         '<meta property="og:image:alt" content="%s — MasterKey Digital free calculator.">\n'
@@ -352,7 +353,7 @@ def render(tool, position, hub_html, hub_features):
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="%s">\n'
         '<meta name="twitter:description" content="%s">\n'
-        '<meta name="twitter:image" content="%sassets/og-image.png">\n'
+        '<meta name="twitter:image" content="%sassets/og-image.png?v=%s">\n'
         "\n"
         '<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">\n'
         '<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">\n'
@@ -374,10 +375,12 @@ def render(tool, position, hub_html, hub_features):
         heading,
         html.escape(tool["desc"], quote=True),
         SITE,
+        OG_VERSION,
         heading,
         heading,
         html.escape(tool["desc"], quote=True),
         SITE,
+        OG_VERSION,
         CSS_VERSION,
         json.dumps(schema, ensure_ascii=False, indent=2),
     )
