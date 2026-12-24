@@ -398,6 +398,25 @@ test('/kr/tax/ 심화 글에 3.3% 환급·경비율 글(1090) 카드가 있다',
   assert.ok(template.includes('https://ptcmoney.tistory.com/1090'), 'tax template card');
 });
 
+test('/kr/landlord/ 심화 글에 월세 분리과세·두 개의 2천만원 글(1091) 카드가 있다', () => {
+  const template = read(path.join(ROOT, 'build', 'pages', 'landlord.html'));
+  const cards = [...docs.landlord.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(cards.length, 3, 'landlord deep-dive cards');
+  assert.equal(cards[0][1], 'https://ptcmoney.tistory.com/1071', 'first card');
+  assert.equal(cards[1][1], 'https://ptcmoney.tistory.com/1079', 'second card');
+  const last = cards[2];
+  assert.equal(last[1], 'https://ptcmoney.tistory.com/1091', 'third card link');
+  assert.ok(last[2].includes('<span class="deepdive-tag">주택임대 · 분리과세</span>'), 'third card tag');
+  assert.ok(last[2].includes('<strong>월세 2천만원 이하 분리과세, 두 개의 2천만원이 갈림길</strong>'), 'third card title');
+  assert.ok(last[2].includes('12억원 초과 2주택 전세'), 'expensive two-house jeonse threshold');
+  assert.ok(last[2].includes('제22151호') && last[2].includes('제22152호'), '2026-12-22 promulgated laws');
+  assert.ok(last[0].includes('target="_blank" rel="noopener"'), 'third card opens in a new tab');
+  for (const href of ['1071', '1079', '1091']) {
+    assert.ok(cards.some((c) => c[1] === 'https://ptcmoney.tistory.com/' + href), 'card ' + href);
+  }
+  assert.ok(template.includes('https://ptcmoney.tistory.com/1091'), 'landlord template card');
+});
+
 test('/kr/tax/ 페이지와 허브 1번 탭에 3.3% 원천징수·경비율 판정 장부 카드와 래피드 링크가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'tax.html'));
   const page = docs.tax;
