@@ -318,7 +318,7 @@ test('/kr/seller/ 페이지와 허브 셀러 탭·추천 카드에 유출 감시
 test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다', () => {
   const template = read(path.join(ROOT, 'build', 'pages', 'beauty.html'));
   const cards = [...docs.beauty.matchAll(/<a class="deepdive-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.equal(cards.length, 2, 'beauty deep-dive cards');
+  assert.equal(cards.length, 3, 'beauty deep-dive cards');
   const first = cards[0];
   assert.equal(first[1], 'https://ptcmoney.tistory.com/1086', 'first card link');
   assert.ok(first[2].includes('<span class="deepdive-tag">1인샵 · 원가</span>'), 'first card tag');
@@ -327,7 +327,18 @@ test('/kr/beauty/ 심화 글에 1인샵 시술 원가 글(1086) 카드가 있다
   assert.ok(first[2].includes('37,620원'), 'hourly figure');
   assert.ok(first[0].includes('target="_blank" rel="noopener"'), 'first card opens in a new tab');
   assert.equal(cards[1][1], 'https://ptcmoney.tistory.com/1079', 'second card link');
+  const last = cards[2];
+  assert.equal(last[1], 'https://ptcmoney.tistory.com/1092', 'third card link');
+  assert.ok(last[2].includes('<span class="deepdive-tag">1인샵 · 노쇼·예약금</span>'), 'third card tag');
+  assert.ok(last[2].includes('<strong>노쇼 위약금 부가세 비과세, 1인 미용·네일샵 예약금 계산</strong>'), 'third card title');
+  assert.ok(last[2].includes('54,545원') && last[2].includes('5,455원'), 'reservation deposit VAT split');
+  assert.ok(last[2].includes('비과세 위약금'), 'no-show penalty exempt from VAT');
+  assert.ok(last[0].includes('target="_blank" rel="noopener"'), 'third card opens in a new tab');
+  for (const href of ['1086', '1079', '1092']) {
+    assert.ok(cards.some((c) => c[1] === 'https://ptcmoney.tistory.com/' + href), 'card ' + href);
+  }
   assert.ok(template.includes('https://ptcmoney.tistory.com/1086'), 'beauty template card');
+  assert.ok(template.includes('https://ptcmoney.tistory.com/1092'), 'beauty template 1092 card');
 });
 
 test('/kr/tax/ 심화 글에 ISA 만기 연금전환 글(1087) 카드가 있다', () => {
