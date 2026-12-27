@@ -624,7 +624,8 @@
     var targetMargin = targetMarginPct / 100;
     var recommendedBid = null;
     if (targetMargin < 1) {
-      recommendedBid = Math.ceil(totalCost / (1 - targetMargin) / 5) * 5;
+      // Subtract a tiny epsilon so an exact $5 boundary (e.g. $20 at 80%) is not rounded up by float error.
+      recommendedBid = Math.ceil(totalCost / (1 - targetMargin) / 5 - 1e-9) * 5;
     }
     if (recommendedBid === 0) recommendedBid = 0;
 
