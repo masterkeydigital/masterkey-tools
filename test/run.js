@@ -434,6 +434,19 @@ test('contractor: the recommended bid rounds up to the next $5 and clears the ta
   assert.ok(check.margin >= 0.25, 'margin at the recommended bid ' + check.margin);
 });
 
+test('contractor: an exact $5 boundary is not rounded up by float error', () => {
+  const a = contractor({ hours: 0, laborRate: 0, materials: 20, subcontractor: 0, other: 0, contingencyPct: 0, overheadPct: 0, targetMarginPct: 80, bid: 100 });
+  assert.equal(a.totalCost, 20);
+  assert.equal(a.recommendedBid, 100);
+  const b = contractor({ hours: 0, laborRate: 0, materials: 10, subcontractor: 0, other: 0, contingencyPct: 0, overheadPct: 0, targetMarginPct: 90, bid: 100 });
+  assert.equal(b.totalCost, 10);
+  assert.equal(b.recommendedBid, 100);
+  const c = contractor({ hours: 0, laborRate: 0, materials: 75, subcontractor: 0, other: 0, contingencyPct: 0, overheadPct: 0, targetMarginPct: 25, bid: 100 });
+  assert.equal(c.recommendedBid, 100);
+  const d = contractor({ hours: 0, laborRate: 0, materials: 81, subcontractor: 0, other: 0, contingencyPct: 0, overheadPct: 0, targetMarginPct: 20, bid: 105 });
+  near(d.recommendedBid, 105, 'really above the boundary still rounds up');
+});
+
 test('contractor: inputs are clamped to sensible ranges', () => {
   const p = Calc.contractorPlan({ hours: -5, laborRate: -2, materials: -10, subcontractor: -1, other: -3, overheadPct: 150, contingencyPct: -4, targetMarginPct: 130, bid: -100 });
   assert.equal(p.hours, 0);
