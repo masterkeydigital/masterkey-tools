@@ -48,6 +48,30 @@ Each priority calculator (English `emergency-fund` and `saas-runway`, Korean `/k
 
 The nine tools stay free. For the twelve-month version, the site links MasterKey's spreadsheet templates for subscriptions, freelancing, debt payoff, sellers, short-term rentals, estate settlement, contractor job costing, small SaaS MRR and runway, one-person beauty shops, cafés and small restaurants, and SVG icons — plus three Notion templates: the SaaS OS (MRR, churn and runway, 7 databases · 21 formulas), the English ClientFlow OS (freelancer & agency client portal, invoices, time & retainer log, 9 databases · 34 formulas) and the Korean one-person shop & freelancer CRM (clients, bookings, revenue and month-end close) — available from the store links in the footer. The 4K wallpaper sampler is free.
 
+## SEO Audit API
+
+[![SEO Audit API on API.market](https://img.shields.io/badge/API.market-SEO%20Audit%20API-0f766e)](https://api.market/store/masterkeydigital/seo-pricing-audit)
+[![Free 7-day trial](https://img.shields.io/badge/free%207--day%20trial-50%20calls-1f2937)](https://api.market/store/masterkeydigital/seo-pricing-audit)
+
+### SEO Audit API for Open Graph, JSON-LD and Pricing Pages
+
+Audit one URL, up to 50 URLs, or a sitemap for the question classic SEO crawlers skip: does the page show a price, a billing period, an `Offer` schema and a buy button? One `POST` returns HTTP status and redirects, title and meta lengths, canonical and `X-Robots-Tag`, heading counts, missing image alt text, Open Graph and Twitter tags, JSON-LD types and parse errors, `Offer`/`AggregateOffer` prices, visible prices and currencies, billing-period matches, CTA and pricing links, plus a 0-100 `auditScore` with `issueCodes`.
+
+- Docs, limits and in-page API Playground: https://api.market/store/masterkeydigital/seo-pricing-audit
+- OpenAPI 3.0 spec: https://api.market/store/masterkeydigital/seo-pricing-audit/openapi.yaml
+- Auth: send your API.market key in the `x-api-market-key` header to `https://prod.api.market/api/v1/masterkeydigital/seo-pricing-audit`
+- Endpoints: `POST /v1/seo-audit/audit` (one URL), `POST /v1/seo-audit/audit/batch` (up to 50 URLs and/or a sitemap, first 10 pages processed), `GET /v1/seo-audit/health`, `GET /v1/seo-audit`
+- Pricing: Free 7-day trial (50 calls, one-time) · PAYG $0.01/call · PRO $19/month (2,500 calls) · ULTRA $49/month (8,000 calls)
+- Related free tools: https://masterkeydigital.github.io/masterkey-tools/ · Korean AEO readiness diagnostic: https://masterkeydigital.github.io/masterkey-tools/kr/aeo/
+
+```bash
+curl -sS -X POST \
+  "https://prod.api.market/api/v1/masterkeydigital/seo-pricing-audit/v1/seo-audit/audit" \
+  -H "x-api-market-key: $API_MARKET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com/", "checkPricing": true, "checkOg": true, "timeoutMs": 12000}'
+```
+
 ## Notes
 
 - Static site: plain HTML, CSS and JavaScript, published with GitHub Pages.
