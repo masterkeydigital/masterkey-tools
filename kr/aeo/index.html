@@ -38,6 +38,7 @@
 
 <link rel="preload" href="../../assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=20261224a">
+<link rel="stylesheet" href="whitelabel/preview-card.css?v=20261228a">
 
 <script type="application/ld+json">
 {
@@ -414,6 +415,118 @@
           </aside>
         </div>
 
+        <!-- 화이트라벨 PDF 리포트 미리보기 카드 (무료 진단 결과 아래) — preview-card.css / preview-card.js -->
+        <section class="wl-preview" id="wlPdfPreview" data-wl-snippet data-wl-lang="en" aria-labelledby="wlPdfTitle">
+          <div class="wl-card">
+            <div class="wl-copy">
+              <span class="wl-eyebrow" data-wl-i18n="eyebrow">For agencies · White-label report</span>
+              <h2 class="wl-title" id="wlPdfTitle" data-wl-i18n="title">Send clients a branded SEO audit PDF, generated from this scan.</h2>
+              <p class="wl-desc" data-wl-i18n="desc">The audit you just ran becomes a 7–8 page A4 report under your own logo, colours and contact details — Korean and English, ready to hand over.</p>
+              <ul class="wl-features">
+                <li data-wl-i18n="f1">Your logo, brand colours, contact block and disclaimer</li>
+                <li data-wl-i18n="f2">Score summary, share preview, prioritised P0/P1/P2 action plan</li>
+                <li data-wl-i18n="f3">Optional K-AEO Data (AI search visibility) and Anti-Leak Scanner appendix</li>
+              </ul>
+              <div class="wl-actions">
+                <button type="button" class="wl-btn wl-btn-primary" data-wl-open="preview" data-wl-i18n="ctaPreview">Preview a sample PDF</button>
+                <button type="button" class="wl-btn wl-btn-ghost" data-wl-open="inquiry" data-wl-i18n="ctaInquiry">Get early access</button>
+                <div class="wl-lang" role="tablist" aria-label="Sample language">
+                  <button type="button" role="tab" class="wl-lang-btn" data-wl-setlang="en" aria-selected="true">EN</button>
+                  <button type="button" role="tab" class="wl-lang-btn" data-wl-setlang="ko" aria-selected="false">한국어</button>
+                </div>
+              </div>
+              <p class="wl-fine" data-wl-i18n="fine">No sign-up needed to view the sample. The preview is a fixed demo report to test demand before checkout opens.</p>
+            </div>
+
+            <div class="wl-price">
+              <div class="wl-price-card" aria-label="Agency plan pricing">
+                <div class="wl-tier">
+                  <span class="wl-tier-name">Starter</span>
+                  <span class="wl-tier-price">$39<small>/mo</small></span>
+                  <span class="wl-tier-meta" data-wl-i18n="tier1">15 reports per month</span>
+                </div>
+                <div class="wl-tier wl-tier-featured">
+                  <span class="wl-tier-name">Agency</span>
+                  <span class="wl-tier-price">$79<small>/mo</small></span>
+                  <span class="wl-tier-meta" data-wl-i18n="tier2">50 reports per month + scheduled re-audits</span>
+                </div>
+                <p class="wl-price-note" data-wl-i18n="priceNote">Early-access pricing. Checkout is not open yet — early access is by email.</p>
+              </div>
+              <div class="wl-thumbs" aria-hidden="true">
+                <img src="whitelabel/thumbs/thumb-en-cover.png" alt="" data-wl-thumb="cover" loading="lazy">
+                <img src="whitelabel/thumbs/thumb-en-summary.png" alt="" data-wl-thumb="summary" loading="lazy">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Modal (keep once per page) -->
+        <div class="wl-modal" id="wlModal" hidden>
+          <div class="wl-modal-backdrop" data-wl-close></div>
+          <div class="wl-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="wlModalTitle">
+            <div class="wl-modal-head">
+              <h3 id="wlModalTitle" data-wl-i18n="modalTitle">White-label sample report</h3>
+              <button type="button" class="wl-close" data-wl-close aria-label="Close">&times;</button>
+            </div>
+
+            <div class="wl-modal-body" data-wl-panel="preview">
+              <div class="wl-tabs" role="tablist" aria-label="Sample language">
+                <button type="button" role="tab" class="wl-tab" data-wl-setlang="ko" aria-selected="false">한국어 샘플</button>
+                <button type="button" role="tab" class="wl-tab" data-wl-setlang="en" aria-selected="true">English sample</button>
+              </div>
+              <div class="wl-gallery">
+                <figure>
+                  <img data-wl-gallery="cover" src="whitelabel/thumbs/thumb-en-cover.png" alt="Sample report cover">
+                  <figcaption data-wl-i18n="capCover">Cover &amp; brand</figcaption>
+                </figure>
+                <figure>
+                  <img data-wl-gallery="summary" src="whitelabel/thumbs/thumb-en-summary.png" alt="Executive summary page">
+                  <figcaption data-wl-i18n="capSummary">Score summary</figcaption>
+                </figure>
+                <figure>
+                  <img data-wl-gallery="action" src="whitelabel/thumbs/thumb-en-action-plan.png" alt="Prioritised action plan page">
+                  <figcaption data-wl-i18n="capAction">Action plan</figcaption>
+                </figure>
+              </div>
+              <div class="wl-modal-actions">
+                <a class="wl-btn wl-btn-primary" data-wl-pdf-link="open" href="whitelabel/samples/sample-agency-report-en.pdf" target="_blank" rel="noopener" data-wl-i18n="openPdf">Open the sample PDF</a>
+                <a class="wl-btn wl-btn-ghost" data-wl-pdf-link="download" href="whitelabel/samples/sample-agency-report-en.pdf" download data-wl-i18n="downloadPdf">Download</a>
+                <span class="wl-stat" data-wl-i18n="stat">8 pages · A4 · auto-generated</span>
+              </div>
+            </div>
+
+            <div class="wl-modal-body" data-wl-panel="inquiry" hidden>
+              <p class="wl-modal-intro" data-wl-i18n="inquiryIntro">Interested in sending reports under your own brand? Leave your email and we will contact you when the agency plan opens.</p>
+              <form class="wl-form" data-wl-form novalidate>
+                <label>
+                  <span data-wl-i18n="labelEmail">Work email</span>
+                  <input type="email" name="email" required autocomplete="email" placeholder="you@agency.com">
+                </label>
+                <label>
+                  <span data-wl-i18n="labelAgency">Agency name (optional)</span>
+                  <input type="text" name="agency" autocomplete="organization" placeholder="Northstar Digital">
+                </label>
+                <label>
+                  <span data-wl-i18n="labelVolume">Reports per month (optional)</span>
+                  <select name="volume">
+                    <option value="">—</option>
+                    <option value="1-15">1–15</option>
+                    <option value="16-50">16–50</option>
+                    <option value="50+">50+</option>
+                  </select>
+                </label>
+                <p class="wl-form-error" data-wl-form-error role="alert" hidden></p>
+                <div class="wl-form-actions">
+                  <button type="submit" class="wl-btn wl-btn-primary" data-wl-i18n="inquirySubmit">Request early access</button>
+                  <button type="button" class="wl-btn wl-btn-ghost" data-wl-copy-email data-wl-i18n="copyEmail">Copy email address</button>
+                </div>
+                <p class="wl-fine" data-wl-i18n="inquiryFine">No payment now. Your email is used only to reply about the agency plan.</p>
+              </form>
+              <div class="wl-success" data-wl-success hidden></div>
+            </div>
+          </div>
+        </div>
+
         <div class="cta">
           <div>
             <p class="eyebrow">다음 단계</p>
@@ -671,5 +784,30 @@
 </footer>
 
 <script src="app.js?v=20261221d" defer></script>
+<script>
+  window.WL_PDF_PREVIEW_CONFIG = {
+    defaultLang: 'ko',
+    inquiryEmail: 'hennaktww@gmail.com',
+    samples: {
+      en: {
+        pdf: '/masterkey-tools/kr/aeo/whitelabel/samples/sample-agency-report-en.pdf',
+        pages: [
+          '/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-en-cover.png',
+          '/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-en-summary.png',
+          '/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-en-action-plan.png'
+        ]
+      },
+      ko: {
+        pdf: '/masterkey-tools/kr/aeo/whitelabel/samples/sample-agency-report-ko.pdf',
+        pages: [
+          '/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-ko-cover.png',
+          '/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-ko-summary.png',
+          '/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-ko-action-plan.png'
+        ]
+      }
+    }
+  };
+</script>
+<script src="whitelabel/preview-card.js?v=20261228a" defer></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ const AEO = require('../aeo/app.js');
 const AEO_HTML = fs.readFileSync(path.join(ROOT, 'aeo', 'index.html'), 'utf8');
 const AEO_APP = fs.readFileSync(path.join(ROOT, 'aeo', 'app.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+const WL_CSS = fs.readFileSync(path.join(ROOT, 'aeo', 'whitelabel', 'preview-card.css'), 'utf8');
 const SITEMAP = fs.readFileSync(path.join(ROOT, '..', 'sitemap.xml'), 'utf8');
 const ORIGIN = 'https://masterkeydigital.github.io/masterkey-tools';
 const PAGE_URL = ORIGIN + '/kr/aeo/';
@@ -422,7 +423,7 @@ test('id 중복 없음, 모든 입력에 label for 연결, app.js 가 찾는 id 
   assert.deepEqual(missing, []);
 });
 
-test('CSS 가 /kr/aeo/ HTML 과 스크립트가 쓰는 클래스를 모두 정의한다', () => {
+test('CSS(기본·화이트라벨)가 /kr/aeo/ HTML 과 스크립트가 쓰는 클래스를 모두 정의한다', () => {
   const classes = new Set();
   for (const match of AEO_HTML.matchAll(/\sclass="([^"]+)"/g)) {
     match[1].split(/\s+/).filter(Boolean).forEach((c) => classes.add(c));
@@ -430,8 +431,34 @@ test('CSS 가 /kr/aeo/ HTML 과 스크립트가 쓰는 클래스를 모두 정�
   const jsClasses = ['aeo-bar-row', 'aeo-bar-head', 'aeo-bar-name', 'aeo-bar-val', 'aeo-bar-track', 'aeo-bar-fill', 'aeo-bar-note',
     'aeo-action', 'aeo-action-gain', 'aeo-action-title', 'aeo-action-how', 'verdict', 'is-warn', 'is-bad', 'is-good', 'print-report-doc'];
   jsClasses.forEach((c) => classes.add(c));
-  const missing = [...classes].filter((c) => !new RegExp('\\.' + c + '(?![a-zA-Z0-9_-])').test(CSS));
+  const styles = CSS + '\n' + WL_CSS;
+  const missing = [...classes].filter((c) => !new RegExp('\\.' + c + '(?![a-zA-Z0-9_-])').test(styles));
   assert.deepEqual(missing, []);
+});
+
+test('화이트라벨 PDF 미리보기 카드: 스니펫 자산·설정·파일이 /kr/aeo/whitelabel/ 에 있다', () => {
+  assert.ok(AEO_HTML.includes('<link rel="stylesheet" href="whitelabel/preview-card.css?v=20261228a">'));
+  assert.ok(AEO_HTML.includes('<script src="whitelabel/preview-card.js?v=20261228a" defer></script>'));
+  assert.ok(AEO_HTML.includes('id="wlPdfPreview"'));
+  assert.ok(AEO_HTML.includes('id="wlModal"'));
+  assert.ok(/window\.WL_PDF_PREVIEW_CONFIG = \{[\s\S]*?defaultLang: 'ko'[\s\S]*?inquiryEmail: 'hennaktww@gmail\.com'/.test(AEO_HTML));
+  const files = [
+    'preview-card.css', 'preview-card.js', 'robots.txt',
+    'samples/sample-agency-report-ko.pdf', 'samples/sample-agency-report-en.pdf',
+    'thumbs/thumb-ko-cover.png', 'thumbs/thumb-ko-summary.png', 'thumbs/thumb-ko-action-plan.png',
+    'thumbs/thumb-en-cover.png', 'thumbs/thumb-en-summary.png', 'thumbs/thumb-en-action-plan.png'
+  ];
+  for (const rel of files) {
+    const file = path.join(ROOT, 'aeo', 'whitelabel', rel);
+    assert.ok(fs.existsSync(file), 'missing ' + rel);
+    assert.ok(fs.statSync(file).size > 0, 'empty ' + rel);
+  }
+  for (const lang of ['ko', 'en']) {
+    assert.ok(AEO_HTML.includes('/masterkey-tools/kr/aeo/whitelabel/samples/sample-agency-report-' + lang + '.pdf'));
+    for (const page of ['cover', 'summary', 'action-plan']) {
+      assert.ok(AEO_HTML.includes('/masterkey-tools/kr/aeo/whitelabel/thumbs/thumb-' + lang + '-' + page + '.png'));
+    }
+  }
 });
 
 test('링크: K-AEO Data 무료 진단·요금제·샘플 PDF·Apify·래스피드·허브·6개 계산기', () => {
