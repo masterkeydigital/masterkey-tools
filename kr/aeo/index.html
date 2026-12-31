@@ -274,18 +274,19 @@
               <div class="aeo-check-grid">
                 <label class="aeo-check" for="aeo-crawl-gptbot">
                   <input type="checkbox" id="aeo-crawl-gptbot" checked>
-                  <span class="aeo-check-body"><strong>GPTBot <span class="unit">6점</span></strong><span class="aeo-check-hint">ChatGPT·OpenAI 크롤러를 robots.txt에서 막지 않음</span></span>
+                  <span class="aeo-check-body"><strong>GPTBot <span class="unit">학습용 · 6점</span></strong><span class="aeo-check-hint">OpenAI 학습 데이터 수집용 — 검색·인용용 크롤러(OAI-SearchBot)와 따로 관리</span></span>
                 </label>
                 <label class="aeo-check" for="aeo-crawl-yeti">
                   <input type="checkbox" id="aeo-crawl-yeti" checked>
-                  <span class="aeo-check-body"><strong>네이버 Yeti <span class="unit">8점</span></strong><span class="aeo-check-hint">네이버 AI 브리핑·AI 탭·쇼핑 AI가 콘텐츠를 수집하는 크롤러</span></span>
+                  <span class="aeo-check-body"><strong>네이버 Yeti <span class="unit">검색·수집용 · 8점</span></strong><span class="aeo-check-hint">네이버 AI 브리핑·AI 탭·쇼핑 AI가 콘텐츠를 수집하는 크롤러</span></span>
                 </label>
                 <label class="aeo-check" for="aeo-crawl-perplexity">
                   <input type="checkbox" id="aeo-crawl-perplexity">
-                  <span class="aeo-check-body"><strong>PerplexityBot <span class="unit">6점</span></strong><span class="aeo-check-hint">Perplexity가 페이지를 근거로 인용하도록 허용</span></span>
+                  <span class="aeo-check-body"><strong>PerplexityBot <span class="unit">검색·인용용 · 6점</span></strong><span class="aeo-check-hint">Perplexity가 답변의 근거로 페이지를 찾아 인용하도록 허용</span></span>
                 </label>
               </div>
-              <p class="hint">확인 방법: 브라우저 주소창에 <strong>내 도메인/robots.txt</strong>를 열어 GPTBot·Yeti·PerplexityBot에 대한 Disallow 규칙이 없는지 보세요. 규칙이 없으면 허용입니다.</p>
+              <p class="hint"><strong>학습용과 검색·인용용은 따로 관리하세요.</strong> GPTBot은 OpenAI 학습용 크롤러이고, ChatGPT 답변의 출처 인용은 검색·인용용 OAI-SearchBot이 담당합니다. robots.txt에서 GPTBot만 막아도 ChatGPT 인용은 이어질 수 있으니 검색·인용용(OAI-SearchBot·PerplexityBot·네이버 Yeti)은 허용으로 두고, 학습용(GPTBot)은 정책에 따라 따로 정하세요.</p>
+              <p class="hint">확인 방법: 브라우저 주소창에 <strong>내 도메인/robots.txt</strong>를 열어 각 User-agent(GPTBot·OAI-SearchBot·Yeti·PerplexityBot)에 대한 Disallow 규칙이 없는지 보세요. 규칙이 없으면 허용입니다.</p>
             </div>
 
             <div class="block">
@@ -377,9 +378,11 @@
               <div class="aeo-actions" id="aeo-actions-box">
                 <p class="aeo-sub-label">우선 개선 액션 <span class="unit">배점 큰 순서</span></p>
                 <ol class="aeo-actions-list" id="aeo-actions">
-<li class="aeo-action"><span class="aeo-action-gain">+9점</span><strong class="aeo-action-title">비교표·대안 콘텐츠</strong><p class="aeo-action-how">‘비건 선크림 vs 경쟁 제품’ 비교표를 페이지에 넣으세요. 가격·용량·주요 성분·후기 수·추천 대상 5행이면 충분하고, 표 안에 그린테라피 열을 첫 번째로 두세요.</p></li><li class="aeo-action"><span class="aeo-action-gain">+8점</span><strong class="aeo-action-title">FAQPage JSON-LD</strong><p class="aeo-action-how">‘비건 선크림’ 관련 질문 5~10개를 Q&amp;A로 만들고 FAQPage JSON-LD를 붙이세요. 예: &quot;그린테라피 비건 선크림 가격은?&quot;, &quot;비건 선크림 하루에 몇 번?&quot; 질문 하나가 AI 답변 후보 하나가 됩니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+7점</span><strong class="aeo-action-title">Product/Offer JSON-LD</strong><p class="aeo-action-how">대표 제품 ‘비건 선크림’ 페이지에 Product/Offer JSON-LD(제품명·가격·priceCurrency: KRW·재고·후기 수)를 넣으세요. 쇼핑 AI와 ChatGPT가 가격을 인용할 때 쓰는 표준 형식입니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+6점</span><strong class="aeo-action-title">PerplexityBot 허용</strong><p class="aeo-action-how">robots.txt에서 User-agent: PerplexityBot을 허용으로 바꾸세요. Perplexity는 인용 출처 링크를 함께 보여 줘서 ‘비건 선크림’ 질문에서 출처로 노출되기 좋습니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+5점</span><strong class="aeo-action-title">llms.txt 공개</strong><p class="aeo-action-how">greentherapy.co.kr/llms.txt 파일에 브랜드 한 줄 소개, 대표 제품 URL, ‘비건 선크림’ 관련 페이지를 마크다운 목록으로 정리해 올리세요. 아직 올린 경쟁자가 적어 지금 올리면 먼저 잡힙니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+5점</span><strong class="aeo-action-title">보도자료·뉴스 기사</strong><p class="aeo-action-how">그린테라피의 신제품·수상·성분 변경 소식을 보도자료로 배포해 기사 1~2건을 확보하세요. 네이버 뉴스와 AI 브리핑은 언론 출처를 함께 인용합니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+4점</span><strong class="aeo-action-title">네이버 지식인·카페</strong><p class="aeo-action-how">네이버 지식인의 ‘비건 선크림’ 질문에 브랜드 공식 계정으로 직접 답변하고, 관련 카페 게시판에 사용법·후기 글을 남기세요. 링크는 공식 사이트로 연결합니다.</p></li>
+<li class="aeo-action"><span class="aeo-action-gain">+9점</span><strong class="aeo-action-title">비교표·대안 콘텐츠</strong><p class="aeo-action-how">‘비건 선크림 vs 경쟁 제품’ 비교표를 페이지에 넣으세요. 가격·용량·주요 성분·후기 수·추천 대상 5행이면 충분하고, 표 안에 그린테라피 열을 첫 번째로 두세요.</p></li><li class="aeo-action"><span class="aeo-action-gain">+8점</span><strong class="aeo-action-title">FAQPage JSON-LD</strong><p class="aeo-action-how">‘비건 선크림’ 관련 질문 5~10개를 Q&amp;A로 만들고 FAQPage JSON-LD를 붙이세요. 예: &quot;그린테라피 비건 선크림 가격은?&quot;, &quot;비건 선크림 하루에 몇 번?&quot; 질문 하나가 AI 답변 후보 하나가 됩니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+7점</span><strong class="aeo-action-title">Product/Offer JSON-LD</strong><p class="aeo-action-how">대표 제품 ‘비건 선크림’ 페이지에 Product/Offer JSON-LD(제품명·가격·priceCurrency: KRW·재고·후기 수)를 넣으세요. 쇼핑 AI와 ChatGPT가 가격을 인용할 때 쓰는 표준 형식입니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+6점</span><strong class="aeo-action-title">PerplexityBot 허용</strong><p class="aeo-action-how">robots.txt에서 검색·인용용 User-agent: PerplexityBot을 허용으로 바꾸세요. Perplexity는 인용 출처 링크를 함께 보여 줘서 ‘비건 선크림’ 질문에서 출처로 노출되기 좋습니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+5점</span><strong class="aeo-action-title">llms.txt 공개</strong><p class="aeo-action-how">greentherapy.co.kr/llms.txt 파일에 브랜드 한 줄 소개, 대표 제품 URL, ‘비건 선크림’ 관련 페이지를 마크다운 목록으로 정리해 올리세요. 아직 올린 경쟁자가 적어 지금 올리면 먼저 잡힙니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+5점</span><strong class="aeo-action-title">보도자료·뉴스 기사</strong><p class="aeo-action-how">그린테라피의 신제품·수상·성분 변경 소식을 보도자료로 배포해 기사 1~2건을 확보하세요. 네이버 뉴스와 AI 브리핑은 언론 출처를 함께 인용합니다.</p></li><li class="aeo-action"><span class="aeo-action-gain">+4점</span><strong class="aeo-action-title">네이버 지식인·카페</strong><p class="aeo-action-how">네이버 지식인의 ‘비건 선크림’ 질문에 브랜드 공식 계정으로 직접 답변하고, 관련 카페 게시판에 사용법·후기 글을 남기세요. 링크는 공식 사이트로 연결합니다.</p></li>
                 </ol>
               </div>
+
+              <p class="hint aeo-regulated-tip" id="aeo-regulated-tip" style="margin-top:12px;padding:9px 11px;border-left:2px solid var(--sage);background:var(--paper-2)"><strong>규제 업종 팁(의료·금융 등):</strong> 공격적인 태그보다 컴플라이언스 범위 안의 JSON-LD(Organization·FAQPage)와 비교표 구조가 더 안정적입니다. 효능·수익 보장 문구나 근거 없는 후기·평점(Review/AggregateRating) 태그는 피하고, 기준일과 숫자 근거를 표와 스키마에 담으세요.</p>
 
               <ul class="notes notes-list" id="aeo-strengths" hidden><li><strong>GPTBot 허용</strong> (+6점)</li><li><strong>네이버 Yeti 허용</strong> (+8점)</li><li><strong>Organization JSON-LD</strong> (+6점)</li><li><strong>숫자·근거 데이터</strong> (+8점)</li><li><strong>최신 정보 갱신</strong> (+7점)</li><li><strong>공식 웹사이트·도메인</strong> (+4점)</li><li><strong>네이버 블로그</strong> (+7점)</li><li><strong>스마트스토어·네이버쇼핑</strong> (+4점)</li><li><strong>브랜드명</strong> (+2점)</li><li><strong>주요 키워드 3개</strong> (+4점)</li></ul>
 
@@ -610,7 +613,7 @@
           <p class="guide-n">01</p>
           <h3>체크 항목은 실제로 확인하고 표시하세요</h3>
           <ol class="guide-steps">
-            <li><strong>robots.txt.</strong> 주소창에 ‘내 도메인/robots.txt’를 열어 GPTBot·Yeti·PerplexityBot에 대한 Disallow가 있는지 봅니다. 규칙이 없으면 허용입니다.</li>
+            <li><strong>robots.txt.</strong> 주소창에 ‘내 도메인/robots.txt’를 열어 학습용(GPTBot)과 검색·인용용(OAI-SearchBot·Yeti·PerplexityBot) 크롤러를 나눠 Disallow 여부를 봅니다. 규칙이 없으면 허용입니다.</li>
             <li><strong>JSON-LD.</strong> 페이지 소스에서 ‘application/ld+json’을 검색해 Organization·Product·FAQPage 스키마가 있는지 확인합니다.</li>
             <li><strong>llms.txt.</strong> ‘내 도메인/llms.txt’가 열리면 체크합니다. 아직 없다면 결과의 액션을 따라 한 번만 만들어 두세요.</li>
           </ol>
@@ -659,6 +662,7 @@
             브랜드 기반 10 = 공식 사이트 4 + 브랜드명 2 + 키워드 4(3개 만점)<br>
             총점 = 다섯 영역 점수의 합 (0~100점)
           </p>
+          <p>AI 크롤러 20점은 robots.txt 허용 기준이며, 학습용(GPTBot)과 검색·인용용(OAI-SearchBot·PerplexityBot·Yeti) 크롤러는 robots.txt에서 User-agent별로 따로 관리하는 것이 안전합니다.</p>
           <p>예시(그린테라피: GPTBot·Yeti 허용, Organization JSON-LD, 숫자·최신 갱신, 네이버 블로그·스마트스토어, 공식 사이트·키워드 3개)에서는 AI 크롤러 14 + 구조화 6 + 콘텐츠 15 + 네이버 11 + 기반 10 = 56점(개선 필요)입니다.</p>
         </div>
         <div>
@@ -790,7 +794,7 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261221d" defer></script>
+<script src="app.js?v=20261231a" defer></script>
 <script>
   window.WL_PDF_PREVIEW_CONFIG = {
     defaultLang: 'ko',
