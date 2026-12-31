@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seamless Pattern Studio — 12 Seamless Patterns, SVG & PNG</title>
+<meta name="description" content="Free seamless pattern generator: 12 full-bleed styles, a 5-colour brand palette, true vector SVG and PNG up to 3840px. No signup, works offline.">
+<meta name="keywords" content="seamless pattern generator, svg pattern generator, brand pattern maker, repeating pattern maker, seamless pattern svg, free pattern generator, pattern maker for illustrator, figma pattern fill, 심리스 패턴 생성기">
+<meta name="author" content="MasterKey Digital">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#232a3a">
+<link rel="canonical" href="https://masterkeydigital.github.io/masterkey-tools/pattern-studio/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasterKey Digital">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://masterkeydigital.github.io/masterkey-tools/pattern-studio/">
+<meta property="og:title" content="Seamless Pattern &amp; SVG Studio — 12 Free Seamless Pattern Styles">
+<meta property="og:description" content="Pick one of 12 seamless pattern styles, set a 5-colour brand palette, and download true vector SVG or PNG up to 3840px. Free, 100% in your browser.">
+<meta property="og:image" content="https://masterkeydigital.github.io/masterkey-tools/pattern-studio/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Seamless Pattern &amp; SVG Studio — 12 full-bleed seamless pattern styles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Seamless Pattern &amp; SVG Studio — 12 Free Seamless Pattern Styles">
+<meta name="twitter:description" content="Pick a seamless style, set a 5-colour brand palette, download true vector SVG or PNG up to 3840px. Free in your browser.">
+<meta name="twitter:image" content="https://masterkeydigital.github.io/masterkey-tools/pattern-studio/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Seamless Pattern Studio",
+      "url": "https://masterkeydigital.github.io/masterkey-tools/pattern-studio/",
+      "description": "Free seamless pattern generator: 12 full-bleed styles, a 5-colour brand palette, true vector SVG and PNG up to 3840px. No signup, works offline.",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any modern web browser",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": ["en", "ko"],
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "publisher": {"@type": "Organization", "name": "MasterKey Digital"},
+      "featureList": [
+        "12 full-bleed seamless pattern styles",
+        "5-colour brand palette with HEX input and 6 presets",
+        "True vector SVG download (defs + 9 wrapping use copies)",
+        "PNG 1024 and 3840 export in the browser",
+        "Works offline, no account, no upload"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "How do I make a seamless pattern in the browser?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Pick one of the 12 styles, keep the margin at 0% full bleed, edit the 5 brand colours, then download the vector SVG or a PNG. Every tile is drawn with wrap-around copies, so it repeats without gaps in Illustrator, Figma, Canva or Photoshop."}},
+        {"@type": "Question", "name": "Is the SVG a real vector file?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Yes. The download is pure vector paths, circles and polygons stored as defs plus nine wrapping use copies, so it scales to any size without blur and every shape stays editable."}},
+        {"@type": "Question", "name": "Can I use the patterns commercially?",
+          "acceptedAnswer": {"@type": "Answer", "text": "The free downloads are for personal use and client mock-ups. A Pro pack (29 USD one-time, coming soon) adds 300-DPI 12000px PNG, 36 SVG colourways, 24 brand palettes and a commercial licence."}},
+        {"@type": "Question", "name": "Does my artwork leave my device?",
+          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no upload and no server: every pixel is generated locally by JavaScript in your browser, so the page works offline."}}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --ink:#232a3a; --bg:#f6f4ef; --panel:#ffffff; --line:#e4e0d6;
+    --accent:#e8643c; --accent2:#2f9e8f; --chip:#f1eee6; --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Pretendard","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px; margin:0 auto; padding:20px 20px 48px;}
+  header{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:10px 0 18px; border-bottom:1px solid var(--line); margin-bottom:22px;}
+  .brand{display:flex; gap:12px; align-items:center;}
+  .brandmark{width:40px;height:40px;border-radius:12px;flex:0 0 auto;
+    background:
+      radial-gradient(circle at 30% 30%, #f3b23e 0 26%, transparent 27%),
+      radial-gradient(circle at 70% 65%, #2f9e8f 0 30%, transparent 31%),
+      conic-gradient(from 45deg, #e8643c 0 90deg, #232a3a 90deg 180deg, #f3b23e 180deg 270deg, #2f9e8f 270deg 360deg);
+  }
+  h1{font-size:22px; letter-spacing:-0.02em;}
+  .sub{font-size:13px; color:#6b7280; margin-top:3px;}
+  .lang-row{display:flex; gap:8px; align-items:center;}
+  .langbtn{border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:7px 14px; font-size:13px; cursor:pointer; color:#4b5563;}
+  .langbtn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  .layout{display:grid; grid-template-columns:400px 1fr; gap:24px; align-items:start;}
+  @media (max-width:1000px){ .layout{grid-template-columns:1fr;} }
+
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
+  .panel + .panel{margin-top:16px;}
+  .panel h2{font-size:13px; text-transform:uppercase; letter-spacing:0.08em; color:#8a8f9c; font-weight:600; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;}
+  .panel h2 small{font-size:11px; letter-spacing:0.02em; text-transform:none; font-weight:600; color:#a5a9b4;}
+
+  /* patterns */
+  .pat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .pat-btn{border:2px solid var(--line); background:#fff; border-radius:12px; padding:5px 5px 4px; cursor:pointer; text-align:center; font:inherit; display:flex; flex-direction:column; min-width:0;}
+  .pat-btn canvas{width:100%; aspect-ratio:1/1; display:block; border-radius:8px;}
+  .pat-btn .pname{display:flex; align-items:center; justify-content:center; min-height:30px; font-size:11px; line-height:1.25; padding:3px 2px 1px; color:#4b5563; font-weight:600;}
+  .pat-btn.on{border-color:var(--ink); box-shadow:0 0 0 2px rgba(35,42,58,.12);}
+  .pat-btn:hover{border-color:#b9b4a6;}
+
+  /* palette */
+  .pal-row{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+  .swatch{display:flex; flex-direction:column; gap:4px;}
+  .swatch input[type=color]{width:100%; height:44px; border:1px solid var(--line); border-radius:10px; padding:0; background:none; cursor:pointer;}
+  .swatch input[type=text]{width:100%; border:1px solid var(--line); border-radius:8px; padding:5px 6px; font-size:11px; font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--ink); text-transform:uppercase;}
+  .swlabel{font-size:10.5px; color:#8a8f9c; text-align:center;}
+  .presets{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .preset{display:flex; flex-direction:column; gap:4px; border:1px solid var(--line); border-radius:10px; overflow:hidden; cursor:pointer; background:#fff; padding:5px 7px; align-items:center;}
+  .preset:hover{border-color:#b9b4a6;}
+  .preset .pcolors{display:flex; border-radius:6px; overflow:hidden;}
+  .preset span{width:18px; height:20px; display:block;}
+  .preset b{font-size:10.5px; font-weight:600; color:#4b5563; display:block; white-space:nowrap;}
+
+  /* sliders */
+  .slider-row{margin-bottom:14px;}
+  .slider-row:last-child{margin-bottom:0;}
+  .slider-row label{display:flex; justify-content:space-between; font-size:12.5px; color:#4b5563; margin-bottom:6px; font-weight:600;}
+  .slider-row output{font-variant-numeric:tabular-nums; color:#111827;}
+  input[type=range]{width:100%; accent-color:var(--ink);}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:11px; padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink);}
+  .btn.primary{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .btn.accent{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn-row .btn{flex:1 1 auto;}
+
+  .hint{font-size:12px; color:#8a8f9c; margin-top:10px; line-height:1.5;}
+
+  /* preview */
+  .preview-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap;}
+  .toggle{display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:#fff;}
+  .toggle button{border:0; background:transparent; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer; color:#6b7280; font-family:inherit;}
+  .toggle button.on{background:var(--ink); color:#fff;}
+  .cur-name{font-size:13px; font-weight:700; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .cur-name .tag{font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#2f6f64; background:#eef4f2; padding:2px 8px; border-radius:999px;}
+  .seam-box{font-size:12px;color:#8a8f9c;}
+  .seam-box b{color:#2f9e8f;}
+  .preview-box{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff;}
+  #previewCanvas{display:block; width:100%; height:auto;}
+  .pro-note{margin-top:14px; border:1px dashed #d9d4c7; border-radius:12px; padding:12px 14px; font-size:12.5px; color:#6b7280; line-height:1.55; background:#fbfaf6;}
+  .pro-note b{color:var(--ink);}
+  .kbadge{display:inline-block; background:#eef4f2; color:#2f6f64; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; margin-left:6px;}
+  .feat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
+  .feat{border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:var(--panel); font-size:12px; color:#6b7280; line-height:1.5;}
+  .feat b{display:block; color:var(--ink); font-size:12.5px; margin-bottom:2px;}
+  @media (max-width:560px){ .feat-row{grid-template-columns:1fr; gap:8px;} }
+
+  footer{margin-top:26px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:#9aa0ab; line-height:1.6;}
+  .en, .ko{display:none;}
+  html[data-lang="en"] .en{display:inline;}
+  html[data-lang="en"] .ko{display:none;}
+  html[data-lang="ko"] .en{display:none;}
+  html[data-lang="ko"] .ko{display:inline;}
+  @media (max-width:480px){
+    .wrap{padding:14px 14px 36px;}
+    h1{font-size:19px;}
+    .panel{padding:14px;}
+    .pat-grid{gap:7px;}
+    .pat-btn .pname{font-size:10px; min-height:26px;}
+    .swatch input[type=color]{height:38px;}
+    .preset span{width:15px; height:18px;}
+  }
+
+  /* how-to + FAQ */
+  .seo{margin-top:28px; border-top:1px solid var(--line); padding-top:20px;}
+  .seo h2{font-size:18px; letter-spacing:-0.01em; margin:0 0 10px;}
+  .seo h3{font-size:13.5px; margin:14px 0 4px; color:var(--ink);}
+  .seo p, .seo li{font-size:13px; color:#4b5563; line-height:1.68;}
+  .seo ol, .seo ul{padding-left:20px; margin:6px 0 10px;}
+  .seo li{margin-bottom:4px;}
+  .seo .faq-item{border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--panel); margin-bottom:8px;}
+  .seo .faq-item h3{margin:0 0 3px;}
+  .seo .faq-item p{margin:0;}
+  .seo-cols{display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start;}
+  @media (max-width:820px){ .seo-cols{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brandmark" aria-hidden="true"></div>
+      <div>
+        <h1><span class="en">Seamless Pattern Studio</span><span class="ko">심리스 패턴 스튜디오</span></h1>
+        <div class="sub"><span class="en">12 full-bleed seamless styles · brand palette · true vector SVG · 100% in your browser</span>
+        <span class="ko">풀블리드 심리스 12종 · 브랜드 팔레트 · 진짜 벡터 SVG · 100% 브라우저 실행</span></div>
+      </div>
+    </div>
+    <div class="lang-row">
+      <button class="langbtn on" id="langEn" aria-label="English">EN</button>
+      <button class="langbtn" id="langKo" aria-label="한국어">KO</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ============ LEFT: controls ============ -->
+    <div>
+      <section class="panel">
+        <h2><span><span class="en">1 · Pattern style</span><span class="ko">1 · 패턴 스타일</span></span><small><span class="en">12 styles</span><span class="ko">12종</span></small></h2>
+        <div class="pat-grid" id="patGrid"></div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="en">2 · Brand palette</span><span class="ko">2 · 브랜드 팔레트</span></h2>
+        <div class="pal-row" id="palRow"></div>
+        <div class="presets" id="presets"></div>
+        <p class="hint">
+          <span class="en">Each style loads its own matching 5-color palette. Edit any swatch or pick a preset to make it yours.</span>
+          <span class="ko">스타일을 고르면 어울리는 5색 팔레트가 함께 적용됩니다. 색을 직접 바꾸거나 프리셋을 골라 브랜드 색으로 맞춰보세요.</span>
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="en">3 · Tune</span><span class="ko">3 · 조절</span></h2>
+        <div class="slider-row">
+          <label><span><span class="en">Motif scale</span><span class="ko">모티프 크기</span></span> <span><output id="scaleOut">240</output>px</span></label>
+          <input type="range" id="scale" min="120" max="480" step="4" value="240">
+        </div>
+        <div class="slider-row">
+          <label><span><span class="en">Margin (breathing room)</span><span class="ko">여백</span></span> <span><output id="marginOut">0</output>%</span></label>
+          <input type="range" id="margin" min="0" max="45" step="1" value="0">
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="en">4 · Download</span><span class="ko">4 · 다운로드</span></h2>
+        <div class="btn-row">
+          <button class="btn primary" id="dlSvg">SVG <span class="en">vector</span><span class="ko">벡터</span></button>
+          <button class="btn" id="dlPng1k">PNG 1024</button>
+          <button class="btn" id="dlPng4k">PNG 3840</button>
+        </div>
+        <p class="hint">
+          <span class="en">SVG is a real vector file — scale it to any size in Illustrator, Figma or Canva without blur. PNG renders locally at the chosen resolution.</span>
+          <span class="ko">SVG는 진짜 벡터 파일이라 일러스트레이터·피그마·캔바스에서 어떤 크기로 키워도 깨지지 않습니다. PNG는 브라우저에서 해당 해상도로 바로 렌더링됩니다.</span>
+        </p>
+      </section>
+    </div>
+
+    <!-- ============ RIGHT: preview ============ -->
+    <div>
+      <div class="cur-name"><span id="curName">Stationery doodle</span><span class="tag" id="curTag">doodle</span></div>
+      <div class="preview-head">
+        <div class="toggle" role="tablist">
+          <button id="modeTile"><span class="en">Single tile</span><span class="ko">단일 타일</span></button>
+          <button id="modeSeam" class="on"><span class="en">3×3 seamless</span><span class="ko">3×3 심리스</span></button>
+        </div>
+        <div class="seam-box">
+          <span class="en">tile math check:</span><span class="ko">타일 수학 검증:</span>
+          <b id="seamStat">wrap-around · error 0.000</b>
+        </div>
+      </div>
+      <div class="preview-box">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="pro-note">
+        <b><span class="en">Pro pack</span><span class="ko">프로 팩</span><span class="kbadge">$29 · coming soon</span></b>
+        <span class="en"> — this free demo renders up to 3840×3840 PNG and a true vector SVG for every style locally. The Pro pack ($29 one-time, coming soon) adds 300-DPI PNG (12,000px), the 36-file SVG colourway bundle, 24 brand palettes and a commercial license. 3840px PNG and SVG stay free above — try them first.</span>
+        <span class="ko"> — 이 무료 데모는 12종 모두 로컬에서 최대 3840×3840 PNG와 진짜 벡터 SVG를 만들어 줍니다. 프로 팩($29 일회성, 출시 예정)에는 300 DPI PNG(12,000px), SVG 컬러웨이 36종 번들, 브랜드 팔레트 24종, 상업용 라이선스가 포함됩니다. 3840px PNG와 SVG는 위에서 계속 무료로 받아보세요.</span>
+      </div>
+      <div class="feat-row">
+        <div class="feat"><b><span class="en">0% full-bleed default</span><span class="ko">여백 0% 풀블리드 기본</span></b><span class="en">Tiles are drawn full-bleed and wrapped at ±tile offsets, so the repeat has no gutters or cut-off blocks. Raise the margin slider only if you want breathing room.</span><span class="ko">타일을 여백 없이 가득 채우고 ±타일 위치에 wrap 사본을 그려, 반복에 칸막이나 잘린 블록이 생기지 않습니다. 숨쉴 공간이 필요할 때만 여백 슬라이더를 올리세요.</span></div>
+        <div class="feat"><b><span class="en">True vector SVG</span><span class="ko">진짜 벡터 SVG</span></b><span class="en">The download is the same vector data the preview uses — pure paths, circles and polygons in &lt;defs&gt; + 9 wrapping &lt;use&gt; copies, infinite resolution in Illustrator, Figma or Canva.</span><span class="ko">다운로드 SVG는 프리뷰와 같은 벡터 데이터입니다 — &lt;defs&gt; + 9회 wrap &lt;use&gt; 사본 구조의 순수 path·circle·polygon이라 일러스트레이터·피그마·캔바스에서 무한 해상도입니다.</span></div>
+        <div class="feat"><b><span class="en">Free 3840px PNG</span><span class="ko">3840px PNG 무료</span></b><span class="en">1024px and 3840px PNG render locally in your browser — no upload, no server, no account. Works offline from this single file.</span><span class="ko">1024px·3840px PNG를 브라우저에서 바로 렌더합니다 — 업로드·서버·계정 없음. 이 파일 하나로 오프라인에서도 동작합니다.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="seo" id="how-to" aria-labelledby="howto-title">
+    <div class="seo-cols">
+      <div>
+        <h2 id="howto-title"><span class="en">How to make a seamless pattern (4 steps)</span><span class="ko">심리스 패턴 만드는 법 (4단계)</span></h2>
+        <ol>
+          <li><span class="en"><b>Pick a style</b> — 12 full-bleed patterns (doodle, art deco, botanical, terrazzo, waves, mid-century, gingham, dots, scandi, contour, memphis, celestial).</span><span class="ko"><b>스타일 선택</b> — 풀블리드 패턴 12종(두들·아르데코·보태니컬·테라조·웨이브·미드센추리·깅엄·도트·스칸디·등고선·멤피스·천체) 중 하나를 고릅니다.</span></li>
+          <li><span class="en"><b>Set your brand palette</b> — edit the 5 colours (background + 4 accents) or start from a preset; the HEX fields accept any brand colour.</span><span class="ko"><b>브랜드 팔레트 지정</b> — 배경 + 포인트 4색을 직접 바꾸거나 프리셋에서 시작하세요. HEX 칸에 브랜드 색을 그대로 넣을 수 있습니다.</span></li>
+          <li><span class="en"><b>Keep margin at 0%</b> for a full-bleed tile, tune the motif scale, and check the <i>tile math check</i> readout — an error near 0 means the tile repeats seamlessly across every edge.</span><span class="ko"><b>여백은 0%</b>로 두면 풀블리드 타일이 됩니다. 모티프 크기를 조절하고 <i>타일 수학 검증</i> 값을 확인하세요. 오차가 0에 가까우면 네 변 모두 이음새 없이 반복됩니다.</span></li>
+          <li><span class="en"><b>Download SVG or PNG</b> — SVG is a true vector tile for Illustrator, Figma or Canva; PNG renders at 1024 or 3840px in your browser. Repeat it with Pattern Make (Illustrator), a pattern fill (Figma) or Define Pattern (Photoshop).</span><span class="ko"><b>SVG 또는 PNG 다운로드</b> — SVG는 일러스트레이터·피그마·캔바용 진짜 벡터 타일이고, PNG는 브라우저에서 1024·3840px로 렌더됩니다. 일러스트레이터 패턴 만들기, 피그마 패턴 채우기, 포토샵 패턴 정의로 반복 적용하세요.</span></li>
+        </ol>
+        <h3><span class="en">Tips for a clean repeat</span><span class="ko">깔끔한 반복을 위한 팁</span></h3>
+        <ul>
+          <li><span class="en">Use the <b>3×3 seamless</b> preview to judge rhythm before you download.</span><span class="ko">다운로드 전에 <b>3×3 심리스</b> 미리보기로 반복 리듬을 확인하세요.</span></li>
+          <li><span class="en">Keep the background light and the last accent dark (or flip both) so outlines stay readable.</span><span class="ko">배경은 밝게, 마지막 포인트 색은 어둡게 두면(또는 둘 다 반대로) 외곽선이 또렷하게 보입니다.</span></li>
+          <li><span class="en">Raising the margin slider adds breathing room inside the tile — the outer band becomes plain background.</span><span class="ko">여백 슬라이더를 올리면 타일 안쪽에만 패턴이 그려지고 바깥은 배경색 여백이 됩니다.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2><span class="en">Frequently asked questions</span><span class="ko">자주 묻는 질문</span></h2>
+        <div class="faq-item">
+          <h3><span class="en">Is the SVG really vector?</span><span class="ko">SVG가 정말 벡터인가요?</span></h3>
+          <p><span class="en">Yes. The file holds pure paths, circles and polygons in <code>&lt;defs&gt;</code> plus nine wrapping <code>&lt;use&gt;</code> copies, so it stays sharp at any size and every shape is editable.</span><span class="ko">네. <code>&lt;defs&gt;</code>에 순수 path·circle·polygon을 넣고 9회 wrap <code>&lt;use&gt;</code> 사본으로 배치합니다. 어떤 크기로 키워도 선명하고 모든 도형을 편집할 수 있습니다.</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">Why is the default margin 0%?</span><span class="ko">여백 기본값이 0%인 이유는?</span></h3>
+          <p><span class="en">A 0% margin draws the tile full bleed with wrap-around copies, so the repeat has no gutters or cut-off blocks — it is seamless by construction.</span><span class="ko">여백 0%는 타일을 가득 채우고 ±타일 위치에 사본을 그려, 칸막이나 잘린 블록 없이 구조적으로 심리스하게 반복됩니다.</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">Can I use the patterns commercially?</span><span class="ko">상업적으로 사용할 수 있나요?</span></h3>
+          <p><span class="en">Free downloads are for personal use and client mock-ups. A Pro pack ($29 one-time, coming soon) adds 300-DPI 12,000px PNG, 36 SVG colourways, 24 brand palettes and a commercial licence. No payment link is live on this page yet.</span><span class="ko">무료 다운로드는 개인용과 클라이언트 시안·목업용입니다. 프로 팩($29 일회성, 출시 예정)에는 300 DPI 12,000px PNG, 36개 SVG 컬러웨이, 브랜드 팔레트 24종, 상업용 라이선스가 포함됩니다. 이 페이지에는 아직 결제 링크가 연결되어 있지 않습니다.</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">Does my artwork leave my device?</span><span class="ko">작업물이 기기 밖으로 나가나요?</span></h3>
+          <p><span class="en">No. There is no account, no upload and no server — every pixel is generated locally in your browser, so the tool works offline.</span><span class="ko">아니요. 계정·업로드·서버가 없습니다. 모든 픽셀은 브라우저에서 로컬로 생성되므로 오프라인에서도 동작합니다.</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">Which sizes can I export for free?</span><span class="ko">무료로 어떤 크기를 내보낼 수 있나요?</span></h3>
+          <p><span class="en">Every style exports a vector SVG, a 1024×1024 PNG and a 3840×3840 PNG (about 3,840 px = 12.8 in at 300 DPI).</span><span class="ko">12종 모두 벡터 SVG, 1024×1024 PNG, 3840×3840 PNG를 무료로 내보낼 수 있습니다(3840px는 300 DPI 기준 약 32.5cm).</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="en">No account · no upload · no server — every pixel is generated by math on this page. Each tile is drawn with wrap-around copies over a full-bleed 0% margin, so the repeat is seamless by construction (edge continuity equals interior continuity).</span>
+    <span class="ko">계정·업로드·서버 없음 — 모든 픽셀이 이 페이지의 수학으로 생성됩니다. 모든 타일은 여백 0% 풀블리드 상태에서 wrap-around 사본으로 그려져, 반복 경계가 구조적으로 100% 심리스입니다(경계 연속성 = 내부 연속성).</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Seamless Pattern Studio — Stage 2 (single file, no CDN)
+   - 12 styles, each built as a pure vector op-list (shared by
+     the Canvas renderer and the SVG serializer → identical output).
+   - Ops are laid out on [0, S) and drawn with wrap-around copies
+     at ±S offsets, so at margin 0% (full bleed) the tile repeats
+     with edge continuity equal to interior continuity.
+   ============================================================ */
+
+var PATTERNS = [
+  { id:"stationery_doodle", en:"Stationery doodle",   ko:"스테이셔너리 두들",   tag:"Doodle",     palette:["#FAF3E1","#F3B23E","#7FB7E6","#48A9A0","#293955"] },
+  { id:"geometric_artdeco", en:"Geo Art Deco",        ko:"기하 아르데코",       tag:"Art Deco",   palette:["#12203A","#E9C46A","#2A9D8F","#F4E9D2","#0C1628"] },
+  { id:"botanical_organic", en:"Botanical organic",   ko:"보태니컬 오가닉",     tag:"Botanical",  palette:["#F3F0E3","#7FA65A","#E07A5F","#C9A227","#2F4A32"] },
+  { id:"terrazzo_chips",    en:"Terrazzo chips",      ko:"테라조 칩",           tag:"Terrazzo",   palette:["#F7F1E5","#E07A5F","#3D8361","#E3B23C","#2D3E50"] },
+  { id:"wave_ribbon",       en:"Wave ribbon",         ko:"웨이브 리본",         tag:"Waves",      palette:["#FAF0E4","#E76F51","#F4A261","#2A9D8F","#264653"] },
+  { id:"midcentury_shapes", en:"Mid-century shapes",  ko:"미드센추리 쉐이프",   tag:"Mid-century",palette:["#F2E8D5","#D95D39","#F0A202","#2A9D8F","#264653"] },
+  { id:"gingham_weave",     en:"Gingham weave",       ko:"깅엄 위빙",           tag:"Textile",    palette:["#FFFBF2","#E05A47","#2F6F7E","#F2B134","#2B2D42"] },
+  { id:"dot_confetti",      en:"Dot confetti",        ko:"도트 컨페티",         tag:"Dots",       palette:["#FFF7EC","#F2545B","#1B998B","#F4B942","#2D3047"] },
+  { id:"scandi_leaves",     en:"Scandi mini leaves",  ko:"스칸디 미니 리프",    tag:"Scandi",     palette:["#F4F2EC","#7E9A88","#B9CDB8","#D7967E","#33403A"] },
+  { id:"contour_mesh",      en:"Topographic contour", ko:"등고선 지형",         tag:"Contour",    palette:["#F4EFE3","#C97B4A","#D9A441","#5E8C61","#2F4858"] },
+  { id:"memphis_modern",    en:"Modern Memphis",      ko:"모던 멤피스",         tag:"Memphis",    palette:["#FFF6E9","#FF5A79","#22B8CF","#FFC93C","#1B1B2F"] },
+  { id:"celestial_stars",   en:"Celestial stars",     ko:"별빛 천체",           tag:"Celestial",  palette:["#131A2B","#F6E7B4","#E9C46A","#8AB6E8","#EDE7DA"] }
+];
+
+var PRESETS = [
+  { name:{en:"Cream doodle", ko:"크림 두들"},  colors:["#FAF3E1","#F3B23E","#7FB7E6","#48A9A0","#293955"] },
+  { name:{en:"Terracotta",   ko:"테라코타"},   colors:["#F5EFE6","#E8643C","#D9A441","#2F9E8F","#33302B"] },
+  { name:{en:"Midnight",     ko:"미드나이트"}, colors:["#1B2233","#E9C46A","#F4A261","#7FB7E6","#EDE7DA"] },
+  { name:{en:"Sage garden",  ko:"세이지 가든"}, colors:["#F4F2EC","#7E9A88","#B9CDB8","#D7967E","#33403A"] },
+  { name:{en:"Retro pop",    ko:"레트로 팝"},   colors:["#FFF6E9","#FF5A79","#22B8CF","#FFC93C","#1B1B2F"] },
+  { name:{en:"Mono ink",     ko:"모노 잉크"},   colors:["#F7F7F4","#2B2B2B","#7A7A7A","#BFBFBF","#111111"] }
+];
+
+/* ---------- color utils ---------- */
+function hex2rgb(h){
+  h = h.replace("#","");
+  if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n = parseInt(h,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgb2hex(r,g,b){
+  function c(x){ return Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,"0"); }
+  return "#"+c(r)+c(g)+c(b);
+}
+function mix(h1,h2,t){
+  var a=hex2rgb(h1), b=hex2rgb(h2);
+  return rgb2hex(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t);
+}
+
+/* ---------- deterministic RNG (mulberry32) ---------- */
+function makeRng(seed){
+  return function(){
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function TAU(){ return Math.PI*2; }
+
+/* ---------- transform helpers ---------- */
+function T(cx,cy,rot){
+  var c=Math.cos(rot||0), s=Math.sin(rot||0);
+  return function(x,y){ return [cx + x*c - y*s, cy + x*s + y*c]; };
+}
+function chain(tf,x,y,rot){
+  var t2=T(x,y,rot);
+  return function(a,b){ var p=t2(a,b); return tf(p[0],p[1]); };
+}
+function tpath(tf, cmds){
+  var out=[];
+  for(var i=0;i<cmds.length;i++){
+    var c=cmds[i], k=c[0];
+    if(k==="Z"){ out.push(["Z"]); continue; }
+    var o=[k];
+    for(var j=1;j<c.length;j+=2){
+      var p=tf(c[j], c[j+1]);
+      o.push(p[0], p[1]);
+    }
+    out.push(o);
+  }
+  return out;
+}
+function rrCmds(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  return [["M",x+r,y],["L",x+w-r,y],["Q",x+w,y,x+w,y+r],["L",x+w,y+h-r],["Q",x+w,y+h,x+w-r,y+h],["L",x+r,y+h],["Q",x,y+h,x,y+h-r],["L",x,y+r],["Q",x,y,x+r,y],["Z"]];
+}
+
+/* ============================================================
+   OP LIST + DUAL BACKEND (canvas draw / svg emit)
+   op styles: fill, s (stroke color), sw (stroke width), op (alpha),
+              rx, rot (deg), cap, join, eo
+   ============================================================ */
+function Ops(){ this.a=[]; }
+Ops.prototype.add=function(o){ this.a.push(o); return this; };
+Ops.prototype.rect=function(x,y,w,h,fill,st){ return this.add(Object.assign({t:"rect",x:x,y:y,w:w,h:h,fill:fill||null}, st||{})); };
+Ops.prototype.circ=function(cx,cy,r,fill,st){ return this.add(Object.assign({t:"circle",cx:cx,cy:cy,r:r,fill:fill||null}, st||{})); };
+Ops.prototype.ell=function(cx,cy,rx,ry,rot,fill,st){ return this.add(Object.assign({t:"ellipse",cx:cx,cy:cy,rx:rx,ry:ry,rot:rot||0,fill:fill||null}, st||{})); };
+Ops.prototype.path=function(d,fill,st){ return this.add(Object.assign({t:"path",d:d,fill:fill||null}, st||{})); };
+Ops.prototype.pie=function(cx,cy,r,a0,a1,fill,st){ return this.add(Object.assign({t:"pie",cx:cx,cy:cy,r:r,a0:a0,a1:a1,fill:fill||null}, st||{})); };
+Ops.prototype.arc=function(cx,cy,r,a0,a1,st){ return this.add(Object.assign({t:"arc",cx:cx,cy:cy,r:r,a0:a0,a1:a1,fill:null}, st||{})); };
+Ops.prototype.line=function(x1,y1,x2,y2,s,sw,st){ return this.add(Object.assign({t:"line",x1:x1,y1:y1,x2:x2,y2:y2,s:s,sw:sw}, st||{})); };
+Ops.prototype.poly=function(pts,fill,st){ return this.add(Object.assign({t:"poly",pts:pts,fill:fill||null}, st||{})); };
+Ops.prototype.pl=function(pts,s,sw,st){ return this.add(Object.assign({t:"pl",pts:pts,s:s,sw:sw}, st||{})); };
+
+function paintOp(ctx,o,eo){
+  if(o.fill){ ctx.fillStyle=o.fill; ctx.fill(eo?"evenodd":"nonzero"); }
+  if(o.s && o.sw>0){ ctx.strokeStyle=o.s; ctx.lineWidth=o.sw; ctx.lineCap=o.cap||"round"; ctx.lineJoin=o.join||"round"; ctx.stroke(); }
+}
+function tracePts(ctx, pts, close){
+  ctx.beginPath();
+  for(var i=0;i<pts.length;i++){ if(i===0) ctx.moveTo(pts[i][0],pts[i][1]); else ctx.lineTo(pts[i][0],pts[i][1]); }
+  if(close) ctx.closePath();
+}
+function drawOps(ctx, ops){
+  for(var i=0;i<ops.length;i++){
+    var o=ops[i];
+    ctx.globalAlpha = (o.op==null)?1:o.op;
+    var t=o.t;
+    if(t==="rect"){
+      if(o.rot){ ctx.save(); ctx.translate(o.x+o.w/2, o.y+o.h/2); ctx.rotate(o.rot*Math.PI/180); ctx.translate(-(o.x+o.w/2), -(o.y+o.h/2)); }
+      ctx.beginPath();
+      if(o.rx) ctx.roundRect(o.x,o.y,o.w,o.h,Math.min(o.rx,Math.min(o.w,o.h)/2)); else ctx.rect(o.x,o.y,o.w,o.h);
+      paintOp(ctx,o,false);
+      if(o.rot) ctx.restore();
+    } else if(t==="circle"){
+      ctx.beginPath(); ctx.arc(o.cx,o.cy,Math.max(0,o.r),0,Math.PI*2); paintOp(ctx,o,false);
+    } else if(t==="ellipse"){
+      if(o.rot){ ctx.save(); ctx.translate(o.cx,o.cy); ctx.rotate(o.rot*Math.PI/180); ctx.translate(-o.cx,-o.cy); }
+      ctx.beginPath(); ctx.ellipse(o.cx,o.cy,Math.max(0,o.rx),Math.max(0,o.ry),0,0,Math.PI*2); paintOp(ctx,o,false);
+      if(o.rot) ctx.restore();
+    } else if(t==="line"){
+      ctx.beginPath(); ctx.moveTo(o.x1,o.y1); ctx.lineTo(o.x2,o.y2);
+      ctx.strokeStyle=o.s; ctx.lineWidth=o.sw; ctx.lineCap=o.cap||"round"; ctx.stroke();
+    } else if(t==="poly"){
+      tracePts(ctx,o.pts,true); paintOp(ctx,o,false);
+    } else if(t==="pl"){
+      tracePts(ctx,o.pts,false);
+      ctx.strokeStyle=o.s; ctx.lineWidth=o.sw; ctx.lineCap=o.cap||"round"; ctx.lineJoin=o.join||"round"; ctx.stroke();
+    } else if(t==="path"){
+      ctx.beginPath();
+      var d=o.d;
+      for(var k=0;k<d.length;k++){
+        var c=d[k], m=c[0];
+        if(m==="M") ctx.moveTo(c[1],c[2]);
+        else if(m==="L") ctx.lineTo(c[1],c[2]);
+        else if(m==="Q") ctx.quadraticCurveTo(c[1],c[2],c[3],c[4]);
+        else if(m==="C") ctx.bezierCurveTo(c[1],c[2],c[3],c[4],c[5],c[6]);
+        else if(m==="Z") ctx.closePath();
+      }
+      paintOp(ctx,o,o.eo);
+    } else if(t==="pie"){
+      ctx.beginPath(); ctx.moveTo(o.cx,o.cy); ctx.arc(o.cx,o.cy,o.r,o.a0,o.a1,false); ctx.closePath(); paintOp(ctx,o,false);
+    } else if(t==="arc"){
+      ctx.beginPath(); ctx.arc(o.cx,o.cy,o.r,o.a0,o.a1,false);
+      ctx.strokeStyle=o.s; ctx.lineWidth=o.sw; ctx.lineCap=o.cap||"round"; ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ---------- SVG emit (mirror of drawOps) ---------- */
+function f2(v){ var r=Math.round(v*100)/100; return (Object.is(r,-0)?0:r).toString(); }
+function svgStyle(o){
+  var a="";
+  a += o.fill ? ' fill="'+o.fill+'"' : ' fill="none"';
+  if(o.s) a += ' stroke="'+o.s+'" stroke-width="'+f2(o.sw)+'" stroke-linecap="'+(o.cap||"round")+'" stroke-linejoin="'+(o.join||"round")+'"';
+  if(o.op!=null && o.op<1) a += ' opacity="'+f2(o.op)+'"';
+  if(o.eo) a += ' fill-rule="evenodd"';
+  return a;
+}
+function svgPathD(d){
+  var s="";
+  for(var k=0;k<d.length;k++){
+    var c=d[k], m=c[0];
+    if(m==="Z"){ s+="Z "; continue; }
+    s += m;
+    for(var j=1;j<c.length;j++) s += " "+f2(c[j]);
+    s += " ";
+  }
+  return s.trim();
+}
+function svgEmit(ops){
+  var out=[];
+  for(var i=0;i<ops.length;i++){
+    var o=ops[i], t=o.t, st=svgStyle(o);
+    if(t==="rect"){
+      var tr = o.rot ? ' transform="rotate('+f2(o.rot)+' '+f2(o.x+o.w/2)+' '+f2(o.y+o.h/2)+')"' : '';
+      var rx = o.rx ? ' rx="'+f2(Math.min(o.rx,Math.min(o.w,o.h)/2))+'"' : '';
+      out.push('<rect x="'+f2(o.x)+'" y="'+f2(o.y)+'" width="'+f2(o.w)+'" height="'+f2(o.h)+'"'+rx+tr+st+'/>');
+    } else if(t==="circle"){
+      out.push('<circle cx="'+f2(o.cx)+'" cy="'+f2(o.cy)+'" r="'+f2(o.r)+'"'+st+'/>');
+    } else if(t==="ellipse"){
+      var tr2 = o.rot ? ' transform="rotate('+f2(o.rot)+' '+f2(o.cx)+' '+f2(o.cy)+')"' : '';
+      out.push('<ellipse cx="'+f2(o.cx)+'" cy="'+f2(o.cy)+'" rx="'+f2(o.rx)+'" ry="'+f2(o.ry)+'"'+tr2+st+'/>');
+    } else if(t==="line"){
+      out.push('<line x1="'+f2(o.x1)+'" y1="'+f2(o.y1)+'" x2="'+f2(o.x2)+'" y2="'+f2(o.y2)+'" stroke="'+o.s+'" stroke-width="'+f2(o.sw)+'" stroke-linecap="'+(o.cap||"round")+'"'+(o.op!=null&&o.op<1?' opacity="'+f2(o.op)+'"':'')+'/>');
+    } else if(t==="poly" || t==="pl"){
+      var pts="";
+      for(var p=0;p<o.pts.length;p++) pts += f2(o.pts[p][0])+","+f2(o.pts[p][1])+" ";
+      if(t==="poly") out.push('<polygon points="'+pts.trim()+'"'+st+'/>');
+      else out.push('<polyline points="'+pts.trim()+'" fill="none" stroke="'+o.s+'" stroke-width="'+f2(o.sw)+'" stroke-linecap="'+(o.cap||"round")+'" stroke-linejoin="'+(o.join||"round")+'"'+(o.op!=null&&o.op<1?' opacity="'+f2(o.op)+'"':'')+'/>');
+    } else if(t==="path"){
+      out.push('<path d="'+svgPathD(o.d)+'"'+st+'/>');
+    } else if(t==="pie" || t==="arc"){
+      var p0=[o.cx+o.r*Math.cos(o.a0), o.cy+o.r*Math.sin(o.a0)];
+      var p1=[o.cx+o.r*Math.cos(o.a1), o.cy+o.r*Math.sin(o.a1)];
+      var large = ((o.a1-o.a0) % (Math.PI*2)) > Math.PI ? 1 : 0;
+      var dd = (t==="pie" ? 'M '+f2(o.cx)+' '+f2(o.cy)+' L '+f2(p0[0])+' '+f2(p0[1]) : 'M '+f2(p0[0])+' '+f2(p0[1]))
+             + ' A '+f2(o.r)+' '+f2(o.r)+' 0 '+large+' 1 '+f2(p1[0])+' '+f2(p1[1])
+             + (t==="pie" ? ' Z' : '');
+      out.push('<path d="'+dd+'"'+st+'/>');
+    }
+  }
+  return out;
+}
+
+/* ============================================================
+   PATTERN BUILDERS — each pushes pure vector ops on [0,S)
+   sc = state.scale / 240  (motif scale factor)
+   ============================================================ */
+
+function blobD(cx,cy,r,mults){
+  var pts=8, coords=[];
+  for(var i=0;i<pts;i++){ var a=i/pts*Math.PI*2, rr=r*mults[i]; coords.push([cx+Math.cos(a)*rr, cy+Math.sin(a)*rr]); }
+  var d=[["M",(coords[0][0]+coords[pts-1][0])/2,(coords[0][1]+coords[pts-1][1])/2]];
+  for(var j=0;j<pts;j++){ var cur=coords[j], nxt=coords[(j+1)%pts]; d.push(["Q",cur[0],cur[1],(cur[0]+nxt[0])/2,(cur[1]+nxt[1])/2]); }
+  d.push(["Z"]);
+  return d;
+}
+
+/* ---------- 1. stationery doodle ---------- */
+function drawDoodleIcon(B,name,cx,cy,s,col,C,lw,rot){
+  var tf=T(cx,cy,rot);
+  if(name==="pencil"){
+    var w=s*1.5,h=s*0.62;
+    B.path(tpath(tf,[["M",-w/2,-h/2],["L",w*0.18,-h/2],["L",w/2,0],["L",w*0.18,h/2],["L",-w/2,h/2],["Z"]]), col, {s:C.c5,sw:lw});
+    B.path(tpath(tf,[["M",-w/2,-h/2],["L",-w/2-w*0.14,0],["L",-w/2,h/2]]), null, {s:C.c5,sw:lw});
+    B.path(tpath(tf,[["M",w*0.02,-h/2],["L",w*0.02,h/2]]), null, {s:C.c5,sw:lw});
+  } else if(name==="ruler"){
+    var w2=s*1.5,h2=s*0.42;
+    B.path(tpath(tf,[["M",-w2/2,-h2/2],["L",w2/2,-h2/2],["L",w2/2,h2/2],["L",-w2/2,h2/2],["Z"]]), col, {s:C.c5,sw:lw});
+    for(var m=0;m<4;m++) B.path(tpath(tf,[["M",-w2/2+m*w2/3.4,-h2/2],["L",-w2/2+m*w2/3.4,h2*0.08]]), null, {s:C.c5,sw:lw*0.8});
+  } else if(name==="pin"){
+    var p=tf(0,-s*0.28), p2=tf(0,s*0.1), p3=tf(0,s*0.85);
+    B.circ(p[0],p[1],s*0.42,col,{s:C.c5,sw:lw});
+    B.line(p2[0],p2[1],p3[0],p3[1],C.c5,lw);
+  } else if(name==="clip"){
+    B.path(tpath(tf, rrCmds(-s*0.34,-s*0.62,s*0.68,s*1.24,s*0.34)), null, {s:C.c4,sw:lw*1.35});
+    B.path(tpath(tf, rrCmds(-s*0.14,-s*0.3,s*0.28,s*0.6,s*0.14)), null, {s:C.c4,sw:lw*1.15});
+  } else if(name==="scissors"){
+    var c1=tf(-s*0.32,s*0.34), c2=tf(s*0.32,s*0.34), pv=tf(0,-s*0.56);
+    B.circ(c1[0],c1[1],s*0.2,null,{s:C.c4,sw:lw*1.15});
+    B.circ(c2[0],c2[1],s*0.2,null,{s:C.c4,sw:lw*1.15});
+    B.path(tpath(tf,[["M",-s*0.26,s*0.2],["L",s*0.05,-s*0.5]]), null, {s:C.c5,sw:lw});
+    B.path(tpath(tf,[["M",s*0.26,s*0.2],["L",-s*0.05,-s*0.5]]), null, {s:C.c5,sw:lw});
+    B.circ(pv[0],pv[1],s*0.1,C.c2,{s:C.c5,sw:lw*0.8});
+  } else if(name==="eraser"){
+    B.path(tpath(tf, rrCmds(-s*0.62,-s*0.34,s*1.24,s*0.68,s*0.16)), col, {s:C.c5,sw:lw});
+    B.path(tpath(tf,[["M",-s*0.2,-s*0.34],["L",-s*0.2,s*0.34]]), null, {s:C.c5,sw:lw});
+  } else if(name==="notebook"){
+    B.path(tpath(tf, rrCmds(-s*0.55,-s*0.65,s*1.1,s*1.3,s*0.1)), col, {s:C.c5,sw:lw});
+    B.path(tpath(tf,[["M",-s*0.36,-s*0.65],["L",-s*0.36,s*0.65]]), null, {s:C.c5,sw:lw*0.85});
+    for(var i=0;i<3;i++) B.path(tpath(tf,[["M",-s*0.2,-s*0.3+i*s*0.3],["L",s*0.32,-s*0.3+i*s*0.3]]), null, {s:C.c5,sw:lw*0.75});
+  } else { // spark
+    var a1=s*0.46,a2=s*0.17;
+    B.path(tpath(tf,[["M",0,-a1],["Q",a1*0.2,-a1*0.2,a1,0],["Q",a1*0.2,a1*0.2,0,a1],["Q",-a1*0.2,a1*0.2,-a1,0],["Q",-a1*0.2,-a1*0.2,0,-a1],["Z"]]), col, null);
+    B.path(tpath(tf,[["M",0,-a2],["Q",a2*0.2,-a2*0.2,a2,0],["Q",a2*0.2,a2*0.2,0,a2],["Q",-a2*0.2,a2*0.2,-a2,0],["Q",-a2*0.2,-a2*0.2,0,-a2],["Z"]]), C.bg, null);
+  }
+}
+
+function bDoodle(B,S,C,sc){
+  var n=clamp(Math.round(4/sc),2,7), cell=S/n;
+  var guide=mix(C.bg,C.c5,0.15), glw=Math.max(1,S*0.004);
+  for(var r=0;r<n;r++){
+    var y0=(r+0.5)*cell, d=[];
+    for(var x=0;x<=S;x+=S/40){
+      var y=y0+Math.sin((x/S)*Math.PI*4+r*1.7)*cell*0.15;
+      d.push([x===0?"M":"L",x,y]);
+    }
+    B.path(d,null,{s:guide,sw:glw,cap:"round"});
+  }
+  var icons=["pencil","ruler","pin","clip","eraser","notebook","scissors","spark"];
+  var fills={pencil:C.c2,ruler:C.c3,pin:C.c4,clip:C.c4,eraser:C.c2,notebook:C.c3,scissors:C.c4,spark:C.c2};
+  var lw=Math.max(1.5,S*0.008);
+  var rng=makeRng(42), k=0;
+  for(var r2=0;r2<n;r2++) for(var c=0;c<n;c++){
+    var name=icons[k%icons.length]; k++;
+    var cx=(c+0.5)*cell+(rng()-0.5)*cell*0.05, cy=(r2+0.5)*cell+(rng()-0.5)*cell*0.05;
+    var jit=(rng()-0.5)*0.16;
+    var rot=name==="pencil"?jit-0.5:name==="ruler"?jit-0.25:name==="eraser"?jit+0.5:name==="notebook"?jit+0.08:jit;
+    drawDoodleIcon(B,name,cx,cy,cell*0.33,fills[name],C,lw,rot);
+  }
+  var dr=Math.max(1.2,cell*0.035);
+  for(var r3=0;r3<n;r3++) for(var c3=0;c3<n;c3++){
+    B.circ(c3*cell,r3*cell,dr,mix(C.bg,C.c4,0.75));
+    if((r3+c3)%2===0) B.circ((c3+0.5)*cell,r3*cell,dr*0.5,mix(C.bg,C.c5,0.35));
+  }
+}
+
+/* ---------- 2. geometric art deco ---------- */
+function bArtdeco(B,S,C,sc){
+  var n=clamp(Math.round(4/sc),3,8);
+  var cw=S/n, rh=cw/2, rows=2*n, R=cw*0.5;
+  var fr=[1,0.8,0.6,0.4,0.2];
+  var cols=[C.c2,C.bg,C.c3,C.bg,C.c4];
+  // half-row offset: the tile edge falls mid-fan instead of on the row junction
+  var yShift=rh/2;
+  for(var r=0;r<rows;r++){
+    var off=(r%2)?cw/2:0, base=(r+1)*rh-yShift;
+    for(var c=-1;c<=n;c++){
+      var cx=c*cw+cw/2+off;
+      for(var i=0;i<5;i++) B.pie(cx,base,R*fr[i],Math.PI,Math.PI*2,cols[i],null);
+      // golden accent arc on the outer ring
+      B.arc(cx,base,R*0.9,Math.PI,Math.PI*2,{s:mix(C.c2,C.c5,0.35),sw:Math.max(1,S*0.003),cap:"butt"});
+      B.pie(cx,base,R*0.075,Math.PI,Math.PI*2,C.c5,null);
+    }
+    // pinstripe dots along each baseline (period divides S so the row wraps cleanly)
+    var per=S*0.04, dl=S*0.016, ht=Math.max(1,S*0.0045);
+    var yy=((r+1)*rh-yShift);
+    for(var xx=0; xx<S; xx+=per){
+      B.rect(xx, yy-ht/2, dl, ht, mix(C.bg,C.c2,0.55), null);
+    }
+  }
+}
+
+/* ---------- 3. botanical organic ---------- */
+function bBotanic(B,S,C,sc){
+  var rng=makeRng(11);
+  var i,q;
+  for(i=0;i<3;i++){
+    var mults=[]; for(q=0;q<8;q++) mults.push(0.72+rng()*0.5);
+    var bl={x:rng()*S, y:rng()*S, r:S*(0.15+rng()*0.09)*clamp(sc,0.6,1.5), col:[C.c2,C.c3,C.c4][i], m:mults};
+    B.path(blobD(bl.x,bl.y,bl.r,bl.m), mix(C.bg,bl.col,0.20), null);
+  }
+  var g=clamp(Math.round(3/sc),2,5), cell=S/g;
+  var lw=Math.max(1.4,S*0.008);
+  var idx=0;
+  for(var r=0;r<g;r++) for(var c=0;c<g;c++){
+    idx=r*g+c;
+    var r2=makeRng(100+idx*7);
+    var cx=(c+0.5)*cell+(r2()-0.5)*cell*0.3;
+    var cy=(r+0.5)*cell+(r2()-0.5)*cell*0.3;
+    var ang=(r2()-0.5)*1.2;
+    var L=cell*(0.66+r2()*0.1);
+    var pointed=(idx%2===0);
+    var leafCol=pointed?[C.c4,C.c2,C.c3][idx%3]:[C.c2,C.c3,C.c4][idx%3];
+    var tf=T(cx,cy,ang);
+    // stem
+    B.path(tpath(tf,[["M",0,L*0.48],["Q",L*0.14,0,0,-L*0.5]]), null, {s:mix(C.c5,leafCol,0.25),sw:lw*1.15});
+    var nl=6;
+    for(var k=0;k<nl;k++){
+      var t=0.12+k*0.16;
+      var y=L*0.48-t*L*0.98;
+      var x=2*t*(1-t)*L*0.14;
+      var side=(k%2===0)?1:-1;
+      var size=L*0.2*(1-t*0.32);
+      if(pointed){
+        var tfl=chain(tf,x,y,side*1.02);
+        var h=size*1.5, wv=size*0.55;
+        B.path(tpath(tfl,[["M",0,0],["Q",wv,-h*0.45,0,-h],["Q",-wv,-h*0.45,0,0],["Z"]]), leafCol, {s:C.bg,sw:lw*0.7});
+        B.path(tpath(tfl,[["M",0,-h*0.12],["L",0,-h*0.82]]), null, {s:mix(leafCol,"#ffffff",0.45),sw:lw*0.55});
+      } else {
+        var tfr=chain(tf,x,y,side*1.05);
+        var pt=tfr(0,-size*0.62);
+        B.circ(pt[0],pt[1],size*0.52, leafCol, {s:C.bg,sw:lw*0.6});
+      }
+    }
+    // tip berries
+    var tp=tf(0,-L*0.5);
+    B.circ(tp[0],tp[1],lw*2.2,C.c2);
+    var b1=tf(L*0.075,-L*0.44), b2=tf(-L*0.07,-L*0.45);
+    B.circ(b1[0],b1[1],lw*1.6,C.c3); B.circ(b2[0],b2[1],lw*1.4,C.c4);
+  }
+  // tiny flower dots at cell corners
+  var fr=cell*0.028;
+  for(var r3=0;r3<g;r3++) for(var c3=0;c3<g;c3++){
+    var fx=c3*cell, fy=r3*cell;
+    B.circ(fx,fy,fr,mix(C.bg,C.c4,0.85));
+    for(var a=0;a<4;a++){
+      var aa=a*Math.PI/2+0.78;
+      B.circ(fx+Math.cos(aa)*fr*2.1, fy+Math.sin(aa)*fr*2.1, fr*0.62, mix(C.bg,C.c2,0.8));
+    }
+  }
+}
+
+/* ---------- 4. terrazzo chips ---------- */
+function bTerrazzo(B,S,C,sc){
+  var rng=makeRng(2027);
+  var g=clamp(Math.round(7/sc),4,12), cell=S/g;
+  var cols=[C.c2,C.c3,C.c4,C.c5];
+  var light=[mix(C.bg,C.c2,0.5),mix(C.bg,C.c3,0.5),mix(C.bg,C.c4,0.55),mix(C.bg,C.c5,0.45)];
+  for(var r=0;r<g;r++) for(var c=0;c<g;c++){
+    var cx=(c+0.5)*cell+(rng()-0.5)*cell*0.5;
+    var cy=(r+0.5)*cell+(rng()-0.5)*cell*0.5;
+    var ci=Math.floor(rng()*4);
+    var col=(rng()<0.24)?light[ci]:cols[ci];
+    var kind=rng(), sz=cell*(0.28+rng()*0.24), rot=rng()*Math.PI*2;
+    if(kind<0.48){
+      var v=4+Math.floor(rng()*3), pts=[];
+      for(var i=0;i<v;i++){ var a=rot+i/v*Math.PI*2+(rng()-0.5)*0.5, rr=sz*(0.68+rng()*0.5); pts.push([cx+Math.cos(a)*rr, cy+Math.sin(a)*rr]); }
+      B.poly(pts,col,null);
+    } else if(kind<0.72){
+      B.ell(cx,cy,sz*(0.8+rng()*0.45), sz*(0.5+rng()*0.35), rot*180/Math.PI, col, null);
+    } else if(kind<0.88){
+      var a0=rng()*Math.PI*2;
+      B.pie(cx,cy,sz*(0.85+rng()*0.35), a0, a0+Math.PI*(0.45+rng()*0.42), col, null);
+    } else {
+      B.rect(cx-sz*0.72, cy-sz*0.34, sz*1.44, sz*0.68, col, {rx:sz*0.2, rot:rot*180/Math.PI});
+    }
+    var ns=1+Math.floor(rng()*2);
+    for(var k=0;k<ns;k++){
+      var sx=c*cell+rng()*cell, sy=r*cell+rng()*cell;
+      B.circ(sx,sy,cell*(0.055+rng()*0.07), rng()<0.55?cols[Math.floor(rng()*4)]:light[Math.floor(rng()*4)]);
+    }
+  }
+}
+
+/* ---------- 5. wave ribbon ---------- */
+function bWave(B,S,C,sc){
+  var n=clamp(Math.round(6/sc),3,10);
+  var H=S/n, A=H*0.2, th=H*0.56, k=2, steps=56;
+  var cols=[C.c2,C.c3,C.c4,C.c5];
+  for(var r=0;r<n;r++){
+    var yc=(r+0.5)*H, ph=(r%2)?Math.PI:0, col=cols[r%4];
+    var st=steps*3, i, x, y, d=[];
+    // ribbons are drawn over three tile widths (-S .. 2S) so no path endpoint
+    // sits on the tile edge — the tile edge is pure interior of the ribbon
+    for(i=0;i<=st;i++){ x=-S+i*3*S/st; y=yc-th/2+A*Math.sin(2*Math.PI*k*x/S+ph); d.push([i===0?"M":"L",x,y]); }
+    for(i=st;i>=0;i--){ x=-S+i*3*S/st; y=yc+th/2+A*Math.sin(2*Math.PI*k*x/S+ph); d.push(["L",x,y]); }
+    d.push(["Z"]);
+    B.path(d,col,null);
+    // centre highlight as a filled thin ribbon (vertical end edges at x=-S/2S → no cap artifact at the tile edge)
+    var hl=H*0.055, hd=[];
+    for(i=0;i<=st;i++){ x=-S+i*3*S/st; y=yc-hl/2+A*Math.sin(2*Math.PI*k*x/S+ph); hd.push([i===0?"M":"L",x,y]); }
+    for(i=st;i>=0;i--){ x=-S+i*3*S/st; y=yc+hl/2+A*Math.sin(2*Math.PI*k*x/S+ph); hd.push(["L",x,y]); }
+    hd.push(["Z"]);
+    B.path(hd,mix(col,"#ffffff",0.5),null);
+  }
+}
+
+/* ---------- 6. mid-century shapes ---------- */
+function mcMotif(B,type,cx,cy,s,rot,col,alt,col3,C,S){
+  var tf=T(cx,cy,rot), i;
+  if(type===0){ // quarter fan
+    B.pie(cx,cy,s*1.55,rot,rot+Math.PI/2,col,null);
+    B.pie(cx,cy,s*1.1,rot,rot+Math.PI/2,C.bg,null);
+    B.pie(cx,cy,s*0.62,rot,rot+Math.PI/2,alt,null);
+  } else if(type===1){ // half circle stack
+    B.pie(cx,cy,s*1.25,Math.PI+rot,Math.PI*2+rot,col,null);
+    B.pie(cx,cy,s*0.78,Math.PI+rot,Math.PI*2+rot,C.bg,null);
+    B.pie(cx,cy,s*0.36,Math.PI+rot,Math.PI*2+rot,alt,null);
+  } else if(type===2){ // concentric dot
+    B.circ(cx,cy,s*1.05,col,null);
+    B.circ(cx,cy,s*0.66,C.bg,null);
+    B.circ(cx,cy,s*0.3,alt,null);
+  } else if(type===3){ // triangle
+    B.poly([tf(0,-s*1.2),tf(s*1.12,s*0.9),tf(-s*1.12,s*0.9)],col,null);
+    B.poly([tf(0,-s*0.5),tf(s*0.44,s*0.38),tf(-s*0.44,s*0.38)],alt,null);
+  } else if(type===4){ // boomerang
+    B.arc(cx,cy,s*1.15,rot-0.62,rot+0.62,{s:col,sw:s*0.52,cap:"round"});
+    var e1=tf(Math.cos(rot-0.62)*1.15*s, Math.sin(rot-0.62)*1.15*s);
+    B.circ(e1[0],e1[1],s*0.16,alt,null);
+  } else if(type===5){ // atomic star
+    var pts=[];
+    for(i=0;i<8;i++){ var a=rot+i*Math.PI/4, rr=(i%2)?s*0.52:s*1.42; pts.push(tf(Math.cos(a)*rr, Math.sin(a)*rr)); }
+    B.poly(pts,col,null);
+    B.circ(cx,cy,s*0.26,alt,null);
+  } else if(type===6){ // dot trio
+    var p1=tf(0,0), p2=tf(s*0.85,s*0.62), p3=tf(-s*0.62,-s*0.66);
+    B.circ(p1[0],p1[1],s*0.56,col,null);
+    B.circ(p2[0],p2[1],s*0.34,alt,null);
+    B.circ(p3[0],p3[1],s*0.22,col3,null);
+  } else { // rainbow arcs
+    var cc=tf(0,s*0.95);
+    B.arc(cc[0],cc[1],s*1.75,Math.PI+rot,Math.PI*2+rot,{s:col,sw:s*0.33,cap:"round"});
+    B.arc(cc[0],cc[1],s*1.27,Math.PI+rot,Math.PI*2+rot,{s:alt,sw:s*0.33,cap:"round"});
+    B.arc(cc[0],cc[1],s*0.79,Math.PI+rot,Math.PI*2+rot,{s:col3,sw:s*0.33,cap:"round"});
+  }
+}
+function bMidcentury(B,S,C,sc){
+  var rng=makeRng(77);
+  var g=clamp(Math.round(4/sc),3,6), cell=S/g;
+  var cols=[C.c2,C.c3,C.c4,C.c5];
+  for(var r=0;r<g;r++) for(var c=0;c<g;c++){
+    var idx=r*g+c;
+    var cx=(c+0.5)*cell+(rng()-0.5)*cell*0.18;
+    var cy=(r+0.5)*cell+(rng()-0.5)*cell*0.18;
+    var type=(c+2*r+Math.floor(rng()*2))%8;
+    var rot=(rng()-0.5)*0.8;
+    var col=cols[(r*3+c)%4], alt=cols[(r*3+c+2)%4], col3=cols[(r*3+c+1)%4];
+    mcMotif(B,type,cx,cy,cell*0.29,rot,col,alt,col3,C,S);
+  }
+}
+
+/* ---------- 7. gingham weave ---------- */
+function bGingham(B,S,C,sc){
+  var n=clamp(Math.round(5/sc),3,12), per=S/n, sw=per/2;
+  var i, sh=per/4; // quarter-period shift: tile edges fall inside gaps, not on stripe edges
+  for(i=0;i<n;i++) B.rect(i*per+sh,0,sw,S,C.c2,{op:0.5});
+  for(i=0;i<n;i++) B.rect(0,i*per+sh,S,sw,C.c2,{op:0.5});
+  // pinstripes through the centre of each stripe (both directions)
+  var lw=Math.max(1,S*0.0045);
+  for(i=0;i<n;i++){
+    B.line(i*per+sh+sw/2,0,i*per+sh+sw/2,S,C.c5,lw,{op:0.34,cap:"butt"});
+    B.line(0,i*per+sh+sw/2,S,i*per+sh+sw/2,C.c5,lw,{op:0.34,cap:"butt"});
+  }
+  // woven cross stitches where pinstripes meet
+  for(var a=0;a<n;a++) for(var b=0;b<n;b++){
+    var x=a*per+sh+sw/2, y=b*per+sh+sw/2;
+    B.circ(x,y,lw*1.5,C.c4,{op:0.95});
+  }
+  // fine cloth slubs along the stripe joins
+  var slw=Math.max(0.8,S*0.003);
+  for(i=0;i<n;i++){
+    B.line(i*per+sh+sw,0,i*per+sh+sw,S,C.bg,slw,{op:0.55,cap:"butt"});
+    B.line(0,i*per+sh+sw,S,i*per+sh+sw,C.bg,slw,{op:0.55,cap:"butt"});
+  }
+}
+
+/* ---------- 8. dot confetti ---------- */
+function bDots(B,S,C,sc){
+  var g=clamp(Math.round(5/sc),3,9), cell=S/g;
+  var cols=[C.c2,C.c3,C.c4,C.c5];
+  for(var r=0;r<g;r++){
+    var shift=(r%2)?cell/2:0;
+    for(var c=0;c<g;c++){
+      var cx=(c+0.5)*cell+shift, cy=(r+0.5)*cell;
+      var col=cols[(r*2+c)%4];
+      B.circ(cx,cy,cell*0.25,col,null);
+      if((r+c)%3===0) B.circ(cx,cy,cell*0.085,C.bg,null);
+      // small rhythm dot in the gap
+      var sx=(c+0.5)*cell+((r%2)?0:cell/2), sy=cy;
+      if((r+c)%3===1){
+        // 4-point sparkle
+        var a=cell*0.105;
+        B.path([["M",sx-a,sy],["Q",sx-a*0.18,sy-a*0.18,sx,sy-a],["Q",sx+a*0.18,sy-a*0.18,sx+a,sy],["Q",sx+a*0.18,sy+a*0.18,sx,sy+a],["Q",sx-a*0.18,sy+a*0.18,sx-a,sy],["Z"]], cols[(r+c+2)%4], null);
+      } else {
+        B.circ(sx,sy,cell*0.06,cols[(r+c+2)%4],{op:0.9});
+      }
+    }
+  }
+}
+
+/* ---------- 9. scandi mini leaves ---------- */
+function bScandi(B,S,C,sc){
+  var rng=makeRng(303);
+  var g=clamp(Math.round(3/sc),2,4), cell=S/g;
+  var stemW=Math.max(1.2,S*0.006);
+  for(var r=0;r<g;r++) for(var c=0;c<g;c++){
+    var idx=r*g+c;
+    var cx=(c+0.5)*cell+(rng()-0.5)*cell*0.08;
+    var cy=(r+0.5)*cell+(rng()-0.5)*cell*0.08;
+    var L=cell*(0.58+rng()*0.06);
+    var ang=((r%2===0)?0:Math.PI)+((c%2)?0.16:-0.16)+(rng()-0.5)*0.12;
+    var col=(idx%3===0)?C.c3:C.c2;
+    var tf=T(cx,cy,ang);
+    B.path(tpath(tf,[["M",0,L*0.45],["Q",L*0.13,0,0,-L*0.45]]), null, {s:mix(C.c5,col,0.25),sw:stemW*1.15});
+    for(var i=0;i<5;i++){
+      var t=0.1+i*0.185;
+      var y=L*0.45-t*L*0.9;
+      var x=2*t*(1-t)*L*0.13;
+      var side=(i%2)?1:-1;
+      var ls=L*0.145*(1-0.28*t);
+      var tfl=chain(tf,x,y,side*1.08);
+      B.path(tpath(tfl,[["M",0,0],["Q",ls*0.95,-ls*0.55,0,-ls*2.05],["Q",-ls*0.95,-ls*0.55,0,0],["Z"]]), col, null);
+    }
+    var tp=tf(0,-L*0.48), b1=tf(L*0.085,-L*0.415), b2=tf(-L*0.08,-L*0.44);
+    B.circ(tp[0],tp[1],L*0.062,C.c4,null);
+    B.circ(b1[0],b1[1],L*0.05,C.c4,null);
+    B.circ(b2[0],b2[1],L*0.046,C.c4,null);
+  }
+  // sparse seed dots at the cell corners
+  for(var r3=0;r3<g;r3++) for(var c3=0;c3<g;c3++){
+    B.circ(c3*cell, r3*cell, cell*0.018, C.c3, {op:0.9});
+  }
+}
+
+/* ---------- 10. topographic contour (marching squares on a periodic field) ---------- */
+function bContour(B,S,C,sc){
+  var b=clamp(Math.round(2/sc),1,5);
+  var terms=[
+    {a:0.55,kx:1,ky:0,p:0.4},
+    {a:0.45,kx:0,ky:1,p:1.3},
+    {a:0.28,kx:1,ky:1,p:2.2},
+    {a:0.20,kx:2,ky:-1,p:0.9},
+    {a:0.15,kx:-1,ky:2,p:4.0}
+  ];
+  function field(u,v){
+    var s=0;
+    for(var i=0;i<terms.length;i++){ var t=terms[i]; s += t.a*Math.sin(2*Math.PI*(t.kx*b*u+t.ky*b*v)+t.p); }
+    return s;
+  }
+  var N=96, W=N+1;
+  var vals=new Float32Array(W*W);
+  var vmin=1e9, vmax=-1e9;
+  for(var j=0;j<=N;j++) for(var i=0;i<=N;i++){
+    var v=field((i%N)/N,(j%N)/N);
+    vals[j*W+i]=v; if(v<vmin)vmin=v; if(v>vmax)vmax=v;
+  }
+  var levels=10;
+  var lwMinor=Math.max(1.0,S*0.0045), lwMajor=Math.max(1.8,S*0.0085);
+  var cols=[C.c4,C.c3,C.c2,C.c5];
+  var dx=S/N;
+  for(var li=0;li<levels;li++){
+    var L=vmin+(vmax-vmin)*(li+0.5)/levels;
+    var d=[];
+    for(var j2=0;j2<N;j2++) for(var i2=0;i2<N;i2++){
+      var v00=vals[j2*W+i2], v10=vals[j2*W+i2+1], v11=vals[(j2+1)*W+i2+1], v01=vals[(j2+1)*W+i2];
+      var x0=i2*dx, x1=x0+dx, y0=j2*dx, y1=y0+dx;
+      var pts=[], tt;
+      if((v00<L)!==(v10<L)){ tt=(L-v00)/(v10-v00); pts.push([x0+dx*tt,y0]); }
+      if((v10<L)!==(v11<L)){ tt=(L-v10)/(v11-v10); pts.push([x1,y0+dx*tt]); }
+      if((v01<L)!==(v11<L)){ tt=(L-v01)/(v11-v01); pts.push([x0+dx*tt,y1]); }
+      if((v00<L)!==(v01<L)){ tt=(L-v00)/(v01-v00); pts.push([x0,y0+dx*tt]); }
+      if(pts.length===2){
+        d.push(["M",pts[0][0],pts[0][1]],["L",pts[1][0],pts[1][1]]);
+      } else if(pts.length===4){
+        var center=(v00+v10+v11+v01)/4;
+        if((center<L)===(v00<L)){
+          d.push(["M",pts[0][0],pts[0][1]],["L",pts[1][0],pts[1][1]],["M",pts[2][0],pts[2][1]],["L",pts[3][0],pts[3][1]]);
+        } else {
+          d.push(["M",pts[0][0],pts[0][1]],["L",pts[3][0],pts[3][1]],["M",pts[1][0],pts[1][1]],["L",pts[2][0],pts[2][1]]);
+        }
+      }
+    }
+    if(d.length) B.path(d,null,{s:cols[li%4],sw:(li%3===0)?lwMajor:lwMinor,cap:"round",join:"round"});
+  }
+}
+
+/* ---------- 11. modern memphis ---------- */
+function memeMotif(B,type,cx,cy,s,rot,col,col2,C,lw){
+  var tf=T(cx,cy,rot), i;
+  if(type===0){ // squiggle
+    B.path(tpath(tf,[["M",-1.5*s,0],["Q",-1.125*s,-0.72*s,-0.75*s,0],["Q",-0.375*s,0.72*s,0,0],["Q",0.375*s,-0.72*s,0.75*s,0],["Q",1.125*s,0.72*s,1.5*s,0]]), null, {s:col,sw:s*0.36});
+  } else if(type===1){ // zigzag
+    B.pl([tf(-1.5*s,0.48*s),tf(-0.75*s,-0.48*s),tf(0,0.48*s),tf(0.75*s,-0.48*s),tf(1.5*s,0.48*s)],C.c5,s*0.3);
+  } else if(type===2){ // ring
+    B.circ(cx,cy,s*0.95,col,{s:C.c5,sw:lw});
+    B.circ(cx,cy,s*0.36,col2,null);
+  } else if(type===3){ // half circle
+    B.pie(cx,cy,s*1.25,Math.PI+rot,Math.PI*2+rot,col,{s:C.c5,sw:lw});
+    B.pie(cx,cy,s*0.62,Math.PI+rot,Math.PI*2+rot,C.bg,null);
+  } else if(type===4){ // dot grid
+    var cols=[col,col2,C.c5];
+    for(var a=0;a<3;a++) for(var b=0;b<3;b++){
+      var p=tf((a-1)*0.85*s,(b-1)*0.85*s);
+      B.circ(p[0],p[1],s*0.24,cols[(a+b)%3],null);
+    }
+  } else if(type===5){ // triangle
+    B.poly([tf(0,-1.2*s),tf(1.15*s,0.95*s),tf(-1.15*s,0.95*s)],col,{s:C.c5,sw:lw});
+    B.poly([tf(0,-0.42*s),tf(0.4*s,0.33*s),tf(-0.4*s,0.33*s)],col2,null);
+  } else if(type===6){ // plus
+    var w=2.1*s, t=0.62*s;
+    var pts=[tf(-t,-w/2),tf(t,-w/2),tf(t,-t),tf(w/2,-t),tf(w/2,t),tf(t,t),tf(t,w/2),tf(-t,w/2),tf(-t,t),tf(-w/2,t),tf(-w/2,-t),tf(-t,-t)];
+    B.poly(pts,col,{s:C.c5,sw:lw});
+  } else { // quarter fan
+    B.pie(cx,cy,s*1.55,rot,rot+Math.PI/2,col,{s:C.c5,sw:lw});
+    B.pie(cx,cy,s*1.02,rot,rot+Math.PI/2,C.bg,null);
+    B.pie(cx,cy,s*0.55,rot,rot+Math.PI/2,col2,null);
+  }
+}
+function bMemphis(B,S,C,sc){
+  var rng=makeRng(808);
+  var g=clamp(Math.round(4/sc),3,6), cell=S/g;
+  var cols=[C.c2,C.c3,C.c4];
+  var lw=Math.max(1.4,S*0.0075);
+  for(var r=0;r<g;r++) for(var c=0;c<g;c++){
+    var idx=r*g+c;
+    var cx=(c+0.5)*cell+(rng()-0.5)*cell*0.14;
+    var cy=(r+0.5)*cell+(rng()-0.5)*cell*0.14;
+    var type=(c*2+r*3+Math.floor(rng()*2))%8;
+    var col=cols[idx%3], col2=cols[(idx+1)%3];
+    var rot=(rng()-0.5)*0.6;
+    memeMotif(B,type,cx,cy,cell*0.285,rot,col,col2,C,lw);
+    // tiny confetti
+    for(var k=0;k<2;k++){
+      var px=c*cell+rng()*cell, py=r*cell+rng()*cell;
+      B.circ(px,py,cell*(0.022+rng()*0.02), (k===0)?C.c5:cols[Math.floor(rng()*3)], null);
+    }
+  }
+}
+
+/* ---------- 12. celestial stars ---------- */
+function bCelestial(B,S,C,sc){
+  var rng=makeRng(909);
+  var i;
+  // crescent moons (first) + orbit rings
+  var moons=[{x:S*0.24,y:S*0.25,R:S*0.085},{x:S*0.77,y:S*0.74,R:S*0.062}];
+  for(i=0;i<moons.length;i++){
+    var mo=moons[i];
+    var off=mo.R*0.44, sgn=(i===0)?1:-1;
+    B.circ(mo.x,mo.y,mo.R,C.c2,null);
+    B.circ(mo.x+sgn*off,mo.y-mo.R*0.1,mo.R*0.86,C.bg,null);
+    B.arc(mo.x,mo.y,mo.R*2.15,0.15,0.85*Math.PI,{s:C.c3,sw:Math.max(1,S*0.003),op:0.55});
+    B.arc(mo.x,mo.y,mo.R*3.2,Math.PI*1.1,Math.PI*1.75,{s:C.c4,sw:Math.max(1,S*0.0028),op:0.5});
+  }
+  // constellation lines + nodes
+  var con=[
+    [[0.06,0.62],[0.16,0.52],[0.25,0.60],[0.33,0.46],[0.42,0.52]],
+    [[0.60,0.10],[0.70,0.18],[0.80,0.12],[0.90,0.22]]
+  ];
+  for(i=0;i<con.length;i++){
+    var pts=con[i].map(function(p){ return [p[0]*S, p[1]*S]; });
+    B.pl(pts,C.c3,Math.max(1,S*0.0035),{op:0.55,join:"round"});
+    for(var j=0;j<pts.length;j++) B.circ(pts[j][0],pts[j][1],S*0.009,C.c5,{op:0.95});
+  }
+  // star field on a jittered grid
+  var g=clamp(Math.round(7/sc),5,11), cell=S/g;
+  var starCols=[C.c5,C.c2,C.c3,C.c4];
+  for(var r=0;r<g;r++) for(var c=0;c<g;c++){
+    var t=rng(), sx=c*cell+rng()*cell, sy=r*cell+rng()*cell;
+    if(t<0.52){
+      var sr=cell*(0.03+0.05*rng());
+      var scol=starCols[Math.floor(rng()*4)];
+      B.circ(sx,sy,sr,scol,{op:0.78+rng()*0.22});
+    } else if(t<0.78){
+      var a=cell*(0.16+0.16*rng());
+      var fill=(rng()<0.5)?C.c2:C.c5;
+      B.path([["M",sx-a,sy],["Q",sx-a*0.18,sy-a*0.18,sx,sy-a],["Q",sx+a*0.18,sy-a*0.18,sx+a,sy],["Q",sx+a*0.18,sy+a*0.18,sx,sy+a],["Q",sx-a*0.18,sy+a*0.18,sx-a,sy],["Z"]], fill, null);
+    } else if(t<0.86){
+      for(var k=0;k<3;k++) B.circ(sx+(rng()-0.5)*cell*0.3, sy+(rng()-0.5)*cell*0.3, cell*(0.022+rng()*0.02), C.c5, {op:0.85});
+    }
+  }
+}
+
+var BUILD = {
+  stationery_doodle: bDoodle,
+  geometric_artdeco: bArtdeco,
+  botanical_organic: bBotanic,
+  terrazzo_chips: bTerrazzo,
+  wave_ribbon: bWave,
+  midcentury_shapes: bMidcentury,
+  gingham_weave: bGingham,
+  dot_confetti: bDots,
+  scandi_leaves: bScandi,
+  contour_mesh: bContour,
+  memphis_modern: bMemphis,
+  celestial_stars: bCelestial
+};
+
+/* ============================================================
+   STATE + RENDER PIPELINE
+   ============================================================ */
+var state = {
+  pattern:"stationery_doodle",
+  colors:PATTERNS[0].palette.slice(),
+  scale:240, margin:0, seamMode:true
+};
+
+function palObj(colors){ return {bg:colors[0], c2:colors[1], c3:colors[2], c4:colors[3], c5:colors[4]}; }
+
+var opCache = new Map();
+function buildOps(patternId, S, colors, scale){
+  var key = patternId+"|"+S.toFixed(2)+"|"+colors.join(",")+"|"+scale;
+  var hit = opCache.get(key);
+  if(hit) return hit;
+  var B = new Ops();
+  BUILD[patternId](B, S, palObj(colors), scale/240);
+  if(opCache.size > 70) opCache.clear();
+  opCache.set(key, B.a);
+  return B.a;
+}
+
+/* opt: {pattern, colors, scale, margin, phaseX, phaseY} */
+function renderTile(ctx, S, opt){
+  var C = palObj(opt.colors);
+  var m = (opt.margin||0)/100;
+  var inner = S*(1-2*m);
+  var px = opt.phaseX||0, py = opt.phaseY||0;
+  ctx.save();
+  ctx.fillStyle = C.bg; ctx.fillRect(0,0,S,S);
+  ctx.translate(m*S - px, m*S - py);
+  if(m>0.0005){
+    ctx.beginPath(); ctx.rect(0,0,inner,inner); ctx.clip();
+  }
+  var ops = buildOps(opt.pattern, inner, opt.colors, opt.scale);
+  var maxOx = 1 + Math.ceil(px/inner), maxOy = 1 + Math.ceil(py/inner);
+  for(var ox=-1; ox<=maxOx; ox++) for(var oy=-1; oy<=maxOy; oy++){
+    ctx.save(); ctx.translate(ox*inner, oy*inner); drawOps(ctx, ops); ctx.restore();
+  }
+  ctx.restore();
+}
+
+function tileCanvas(size, opt){
+  var cv = document.createElement("canvas");
+  cv.width = size; cv.height = size;
+  renderTile(cv.getContext("2d"), size, opt);
+  return cv;
+}
+
+/* in-page seam check: render the tile at phase 0 and at half-tile phase,
+   compare the rolled first render with the second → error ~0 means the
+   tile is mathematically periodic across its edges. */
+function seamError(patternId, colors, scale, margin, S){
+  S = S||256;
+  var opt = {pattern:patternId, colors:colors, scale:scale, margin:margin||0};
+  var a = document.createElement("canvas"); a.width=a.height=S;
+  var b = document.createElement("canvas"); b.width=b.height=S;
+  renderTile(a.getContext("2d"), S, opt);
+  var o2 = Object.assign({}, opt, {phaseX:S/2, phaseY:S/2});
+  renderTile(b.getContext("2d"), S, o2);
+  var da = a.getContext("2d").getImageData(0,0,S,S).data;
+  var db = b.getContext("2d").getImageData(0,0,S,S).data;
+  var h=S/2, sum=0, cnt=0, mx=0;
+  for(var y=0;y<S;y++) for(var x=0;x<S;x++){
+    var ax=(x+h)%S, ay=(y+h)%S;
+    var ia=(ay*S+ax)*4, ib=(y*S+x)*4;
+    for(var k=0;k<3;k++){
+      var d=Math.abs(da[ia+k]-db[ib+k]);
+      sum+=d; cnt++; if(d>mx) mx=d;
+    }
+  }
+  return {mean:sum/cnt, max:mx};
+}
+
+/* ============================================================
+   SVG EXPORT — shared op list, true vector, <defs>+<use> wrap
+   ============================================================ */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function buildSvg(opt){
+  var W = 1024;
+  var C = palObj(opt.colors);
+  var m = (opt.margin||0)/100;
+  var inner = W*(1-2*m);
+  var mx = m*W;
+  var ops = buildOps(opt.pattern, inner, opt.colors, opt.scale);
+  var out = [];
+  out.push('<?xml version="1.0" encoding="UTF-8"?>');
+  out.push('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+W+'" height="'+W+'" viewBox="0 0 '+W+' '+W+'">');
+  out.push('<title>Seamless '+esc(opt.pattern)+' pattern</title>');
+  out.push('<defs>');
+  if(m>0.0005){
+    out.push('<clipPath id="innerclip"><rect x="'+f2(mx)+'" y="'+f2(mx)+'" width="'+f2(inner)+'" height="'+f2(inner)+'"/></clipPath>');
+  }
+  out.push('<g id="motif">');
+  var em = svgEmit(ops);
+  for(var i=0;i<em.length;i++) out.push(em[i]);
+  out.push('</g>');
+  out.push('</defs>');
+  out.push('<rect width="'+W+'" height="'+W+'" fill="'+C.bg+'"/>');
+  if(m>0.0005) out.push('<g clip-path="url(#innerclip)">');
+  out.push('<g transform="translate('+f2(mx)+','+f2(mx)+')">');
+  for(var ox=-1;ox<=1;ox++) for(var oy=-1;oy<=1;oy++){
+    out.push('<use href="#motif" xlink:href="#motif" transform="translate('+f2(ox*inner)+','+f2(oy*inner)+')"/>');
+  }
+  out.push('</g>');
+  if(m>0.0005) out.push('</g>');
+  out.push('</svg>');
+  return out.join("\n");
+}
+
+/* ============================================================
+   PREVIEW + UI
+   ============================================================ */
+function currentOpt(){
+  return {pattern:state.pattern, colors:state.colors, scale:state.scale, margin:state.margin};
+}
+function renderPreview(){
+  var cv = document.getElementById("previewCanvas");
+  var dpr = window.devicePixelRatio||1;
+  var boxW = cv.parentElement.clientWidth || 640;
+  var css = Math.min(boxW, 720);
+  var ctx = cv.getContext("2d");
+  cv.width = Math.round(css*dpr); cv.height = Math.round(css*dpr);
+  cv.style.aspectRatio = "1/1";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  var opt = currentOpt();
+  if(state.seamMode){
+    var tCss = css/3;
+    var tile = tileCanvas(480, opt);
+    for(var r=0;r<3;r++) for(var c=0;c<3;c++) ctx.drawImage(tile, c*tCss, r*tCss, tCss, tCss);
+  } else {
+    var t = tileCanvas(640, opt);
+    ctx.drawImage(t,0,0,css,css);
+  }
+  scheduleSeamStat();
+}
+
+var seamTimer=null;
+function scheduleSeamStat(){
+  if(seamTimer) clearTimeout(seamTimer);
+  seamTimer = setTimeout(function(){
+    var e = seamError(state.pattern, state.colors, state.scale, state.margin, 256);
+    var el = document.getElementById("seamStat");
+    el.textContent = "wrap-around · error " + e.mean.toFixed(3);
+    el.style.color = (e.mean < 0.6) ? "#2f9e8f" : "#c0563b";
+  }, 60);
+}
+
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+function slug(){ return "seamless-"+state.pattern; }
+
+document.getElementById("dlSvg").addEventListener("click", function(){
+  downloadBlob(new Blob([buildSvg(currentOpt())],{type:"image/svg+xml"}), slug()+"-1024.svg");
+});
+document.getElementById("dlPng1k").addEventListener("click", function(){
+  tileCanvas(1024, currentOpt()).toBlob(function(b){ downloadBlob(b, slug()+"-1024.png"); }, "image/png");
+});
+document.getElementById("dlPng4k").addEventListener("click", function(){
+  tileCanvas(3840, currentOpt()).toBlob(function(b){ downloadBlob(b, slug()+"-3840.png"); }, "image/png");
+});
+
+function drawThumb(cv, p, size){
+  var opt = {pattern:p.id, colors:p.palette, scale:240, margin:0};
+  var t = tileCanvas(size, opt);
+  cv.getContext("2d").drawImage(t,0,0);
+}
+
+function buildPatternButtons(){
+  var grid = document.getElementById("patGrid");
+  grid.innerHTML = "";
+  PATTERNS.forEach(function(p){
+    var btn = document.createElement("button");
+    btn.className = "pat-btn" + (p.id===state.pattern ? " on" : "");
+    btn.dataset.id = p.id;
+    btn.setAttribute("aria-label", p.en);
+    var cv = document.createElement("canvas");
+    cv.width = 96; cv.height = 96;
+    btn.appendChild(cv);
+    var nm = document.createElement("span");
+    nm.className = "pname";
+    nm.innerHTML = '<span class="en">'+p.en+'</span><span class="ko">'+p.ko+'</span>';
+    btn.appendChild(nm);
+    btn.addEventListener("click", function(){
+      state.pattern = p.id;
+      state.colors = p.palette.slice();
+      document.querySelectorAll(".pat-btn").forEach(function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      updateCurName();
+      buildPalette();
+      renderPreview();
+    });
+    grid.appendChild(btn);
+    drawThumb(cv, p, 96);
+  });
+}
+
+function buildPalette(){
+  var row = document.getElementById("palRow");
+  row.innerHTML = "";
+  var labels = {en:["Background","Accent 1","Accent 2","Accent 3","Accent 4"], ko:["배경","포인트 1","포인트 2","포인트 3","포인트 4"]};
+  state.colors.forEach(function(colHex, i){
+    var sw = document.createElement("div");
+    sw.className = "swatch";
+    var inp = document.createElement("input");
+    inp.type = "color"; inp.value = colHex; inp.setAttribute("aria-label","color "+i);
+    var txt = document.createElement("input");
+    txt.type = "text"; txt.value = colHex.toUpperCase();
+    inp.addEventListener("input", function(){
+      state.colors[i] = inp.value; txt.value = inp.value.toUpperCase(); refresh();
+    });
+    txt.addEventListener("change", function(){
+      var v = txt.value.trim();
+      if(/^#?[0-9a-fA-F]{6}$/.test(v)){ v = v[0]==="#" ? v : "#"+v; state.colors[i] = v; inp.value = v; refresh(); }
+    });
+    var lb = document.createElement("div");
+    lb.className = "swlabel";
+    lb.innerHTML = '<span class="en">'+labels.en[i]+'</span><span class="ko">'+labels.ko[i]+'</span>';
+    sw.appendChild(inp); sw.appendChild(txt); sw.appendChild(lb);
+    row.appendChild(sw);
+  });
+}
+
+function buildPresets(){
+  var box = document.getElementById("presets");
+  box.innerHTML = "";
+  PRESETS.forEach(function(pr){
+    var b = document.createElement("button");
+    b.className = "preset"; b.type = "button";
+    var crow = document.createElement("span");
+    crow.className = "pcolors";
+    pr.colors.forEach(function(c){ var s=document.createElement("span"); s.style.background=c; crow.appendChild(s); });
+    b.appendChild(crow);
+    var nm = document.createElement("b");
+    nm.innerHTML = '<span class="en">'+pr.name.en+'</span><span class="ko">'+pr.name.ko+'</span>';
+    b.appendChild(nm);
+    b.addEventListener("click", function(){
+      state.colors = pr.colors.slice();
+      buildPalette(); refresh();
+    });
+    box.appendChild(b);
+  });
+}
+
+function refresh(){ renderPreview(); }
+
+function updateCurName(){
+  var p = PATTERNS.filter(function(x){ return x.id===state.pattern; })[0];
+  document.getElementById("curName").innerHTML = '<span class="en">'+p.en+'</span><span class="ko">'+p.ko+'</span>';
+  document.getElementById("curTag").textContent = p.tag;
+}
+
+function setLang(l){
+  document.documentElement.setAttribute("data-lang", l);
+  document.documentElement.setAttribute("lang", l);
+  document.getElementById("langEn").classList.toggle("on", l==="en");
+  document.getElementById("langKo").classList.toggle("on", l==="ko");
+}
+document.getElementById("langEn").addEventListener("click", function(){ setLang("en"); });
+document.getElementById("langKo").addEventListener("click", function(){ setLang("ko"); });
+
+document.getElementById("scale").addEventListener("input", function(){
+  state.scale = +this.value; document.getElementById("scaleOut").textContent = this.value; renderPreview();
+});
+document.getElementById("margin").addEventListener("input", function(){
+  state.margin = +this.value; document.getElementById("marginOut").textContent = this.value; renderPreview();
+});
+document.getElementById("modeTile").addEventListener("click", function(){
+  state.seamMode = false;
+  this.classList.add("on"); document.getElementById("modeSeam").classList.remove("on");
+  renderPreview();
+});
+document.getElementById("modeSeam").addEventListener("click", function(){
+  state.seamMode = true;
+  this.classList.add("on"); document.getElementById("modeTile").classList.remove("on");
+  renderPreview();
+});
+var resizeTimer=null;
+window.addEventListener("resize", function(){
+  if(resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(renderPreview, 120);
+});
+
+/* ---------- QA / automation hooks ---------- */
+window.__studio = {
+  state: state,
+  patterns: PATTERNS,
+  PATTERNS: PATTERNS,
+  setState: function(s){
+    if(s.pattern){
+      state.pattern = s.pattern;
+      document.querySelectorAll(".pat-btn").forEach(function(b){ b.classList.toggle("on", b.dataset.id===s.pattern); });
+      updateCurName();
+    }
+    if(s.colors){ state.colors = s.colors.slice(); buildPalette(); }
+    if(s.scale!=null){ state.scale = s.scale; document.getElementById("scale").value = s.scale; document.getElementById("scaleOut").textContent = s.scale; }
+    if(s.margin!=null){ state.margin = s.margin; document.getElementById("margin").value = s.margin; document.getElementById("marginOut").textContent = s.margin; }
+    if(s.seamMode!=null){
+      state.seamMode = s.seamMode;
+      document.getElementById("modeSeam").classList.toggle("on", s.seamMode);
+      document.getElementById("modeTile").classList.toggle("on", !s.seamMode);
+    }
+    renderPreview();
+  },
+  renderTileDataURL: function(patternId, size, phaseX, phaseY, margin, colors, scale){
+    var cv = document.createElement("canvas"); cv.width=size; cv.height=size;
+    renderTile(cv.getContext("2d"), size, {pattern:patternId, colors:colors, scale:scale||240, margin:margin||0, phaseX:phaseX||0, phaseY:phaseY||0});
+    return cv.toDataURL("image/png");
+  },
+  buildSvgFor: function(patternId, colors, scale, margin){
+    return buildSvg({pattern:patternId, colors:colors, scale:scale||240, margin:margin||0});
+  },
+  rasterizeSvg: function(svgStr, size){
+    return new Promise(function(resolve, reject){
+      var img = new Image();
+      img.onload = function(){
+        var cv = document.createElement("canvas"); cv.width=size; cv.height=size;
+        var c = cv.getContext("2d"); c.drawImage(img,0,0,size,size);
+        resolve(cv.toDataURL("image/png"));
+      };
+      img.onerror = function(){ reject(new Error("svg image load failed")); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+    });
+  },
+  seamError: seamError
+};
+
+/* init */
+buildPatternButtons();
+buildPresets();
+buildPalette();
+updateCurName();
+setLang("en");
+renderPreview();
+</script>
+</body>
+</html>
