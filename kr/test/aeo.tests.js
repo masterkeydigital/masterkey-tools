@@ -405,7 +405,18 @@ test('외부 스크립트·추적기가 없고 스타일·스크립트 경로가
   assert.ok(fs.existsSync(path.join(ROOT, '..', 'assets', 'apple-touch-icon.png')));
   assert.ok(fs.existsSync(path.join(ROOT, '..', 'assets', 'fonts', 'inter-400.woff2')));
   assert.ok(AEO_HTML.includes('href="../style.css?v=20261224a"'));
-  assert.ok(AEO_HTML.includes('src="app.js?v=20261221d"'));
+  assert.ok(AEO_HTML.includes('src="app.js?v=20270101a"'));
+});
+
+test('CDN/WAF 403과 User-Agent별 curl 점검 안내가 페이지와 맞춤 액션에 있다', () => {
+  assert.ok(AEO_HTML.includes('id="aeo-cdn-waf-tip"'), 'CDN/WAF 팁');
+  assert.ok(AEO_HTML.includes('id="aeo-curl-check"'), 'curl 점검 명령');
+  assert.ok(AEO_HTML.includes('curl -A "OAI-SearchBot/1.0"'), 'OAI-SearchBot User-Agent');
+  assert.ok(AEO_HTML.includes('curl -A "PerplexityBot/1.0"'), 'PerplexityBot User-Agent');
+  assert.ok(AEO_HTML.includes('HTTP 403'), '403 안내');
+  assert.ok(AEO_HTML.includes('robots.txt에서 허용했는데 AI 크롤러가 403으로 막히기도 하나요?'), 'FAQ 질문');
+  assert.ok(AEO_APP.includes('CDN/WAF가 PerplexityBot에 403을 돌려주지 않는지'));
+  assert.ok(AEO_APP.includes('CDN/WAF가 OAI-SearchBot에 403을 돌려주지 않는지'));
 });
 
 test('id 중복 없음, 모든 입력에 label for 연결, app.js 가 찾는 id 가 페이지에 있다', () => {

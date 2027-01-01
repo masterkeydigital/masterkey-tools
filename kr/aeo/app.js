@@ -130,13 +130,13 @@
     var domain = ctx.domain;
     var map = {
       'crawler.gptbot': {
-        how: 'robots.txt에서 User-agent: GPTBot 차단 규칙을 지우고 Allow: /로 허용하세요. GPTBot은 OpenAI 학습용 크롤러이고, ChatGPT 답변의 출처 인용은 검색·인용용 OAI-SearchBot이 담당하므로 OAI-SearchBot도 함께 허용해 두세요.'
+        how: 'robots.txt에서 User-agent: GPTBot 차단 규칙을 지우고 Allow: /로 허용하세요. GPTBot은 OpenAI 학습용 크롤러이고, ChatGPT 답변의 출처 인용은 검색·인용용 OAI-SearchBot이 담당하므로 OAI-SearchBot도 함께 허용해 두세요. robots.txt를 허용했어도 CDN/WAF가 OAI-SearchBot에 403을 돌려주지 않는지, OAI-SearchBot User-Agent로 지정한 curl 응답 코드도 확인하세요.'
       },
       'crawler.yeti': {
-        how: 'robots.txt에 User-agent: Yeti / Allow: /가 들어가도록 막힌 규칙을 정리하세요. 네이버 AI 브리핑·AI 탭·쇼핑 AI가 ' + brand + ' 콘텐츠를 수집하는 첫 관문입니다.'
+        how: 'robots.txt에 User-agent: Yeti / Allow: /가 들어가도록 막힌 규칙을 정리하세요. 네이버 AI 브리핑·AI 탭·쇼핑 AI가 ' + brand + ' 콘텐츠를 수집하는 첫 관문입니다. CDN/WAF가 Yeti에 403을 주지 않는지도 User-Agent로 지정한 curl 응답 코드로 확인하세요.'
       },
       'crawler.perplexity': {
-        how: 'robots.txt에서 검색·인용용 User-agent: PerplexityBot을 허용으로 바꾸세요. Perplexity는 인용 출처 링크를 함께 보여 줘서 ‘' + kw1 + '’ 질문에서 출처로 노출되기 좋습니다.'
+        how: 'robots.txt에서 검색·인용용 User-agent: PerplexityBot을 허용으로 바꾸세요. Perplexity는 인용 출처 링크를 함께 보여 줘서 ‘' + kw1 + '’ 질문에서 출처로 노출되기 좋습니다. robots.txt를 열었어도 CDN/WAF가 PerplexityBot에 403을 돌려주지 않는지, User-Agent를 지정한 curl 응답 코드로 함께 확인하세요.'
       },
       'schema.org': {
         how: brand + ' 공식 사이트 첫 페이지에 Organization JSON-LD를 추가하세요. name·url·logo와 sameAs에 블로그·스마트스토어·SNS URL을 넣으면 같은 브랜드로 묶여 인식됩니다.'
