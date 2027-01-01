@@ -78,7 +78,7 @@
     background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:1240px; margin:0 auto; padding:20px 20px 48px;}
-  header{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:10px 0 18px; border-bottom:1px solid var(--line); margin-bottom:22px;}
+  header{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px 16px; padding:10px 0 18px; border-bottom:1px solid var(--line); margin-bottom:22px;}
   .brand{display:flex; gap:12px; align-items:center;}
   .brandmark{width:40px;height:40px;border-radius:12px;flex:0 0 auto;
     background:
@@ -88,12 +88,25 @@
   }
   h1{font-size:22px; letter-spacing:-0.02em;}
   .sub{font-size:13px; color:#6b7280; margin-top:3px;}
-  .lang-row{display:flex; gap:8px; align-items:center;}
+  .lang-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end;}
   .langbtn{border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:7px 14px; font-size:13px; cursor:pointer; color:#4b5563;}
   .langbtn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .pro-pill{display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:999px; background:#fdf3ee; border:1px solid #f0c7b4; color:#a83612; font-weight:700; font-size:13px; text-decoration:none; white-space:nowrap;}
+  .pro-pill:hover{background:#fbe7dc;}
+  .pro-pill:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
 
-  .layout{display:grid; grid-template-columns:400px 1fr; gap:24px; align-items:start;}
-  @media (max-width:1000px){ .layout{grid-template-columns:1fr;} }
+  .layout{display:grid; grid-template-columns:400px 1fr; column-gap:24px; align-items:start;}
+  .layout > .controls{grid-column:1; grid-row:1 / span 3; min-width:0;}
+  .layout > .preview-col{grid-column:2; grid-row:1; min-width:0;}
+  .layout > .pro-note{grid-column:2; grid-row:2;}
+  .layout > .feat-row{grid-column:2; grid-row:3;}
+  @media (max-width:1000px){
+    .layout{display:flex; flex-direction:column; gap:16px;}
+    .layout > .preview-col{order:1;}
+    .layout > .controls{order:2;}
+    .layout > .pro-note{order:3; margin-top:0;}
+    .layout > .feat-row{order:4; margin-top:0;}
+  }
 
   .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
   .panel + .panel{margin-top:16px;}
@@ -147,16 +160,28 @@
   .seam-box b{color:#2f9e8f;}
   .preview-box{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff;}
   #previewCanvas{display:block; width:100%; height:auto;}
-  .pro-note{margin-top:14px; border:1px dashed #d9d4c7; border-radius:12px; padding:12px 14px; font-size:12.5px; color:#6b7280; line-height:1.55; background:#fbfaf6;}
+  .pro-note{margin-top:14px; border:1px solid #e9c9b9; border-radius:14px; padding:16px 18px; background:#fffaf7; color:#374151; font-size:14px; line-height:1.55; scroll-margin-top:14px;}
   .pro-note b{color:var(--ink);}
-  .kbadge{display:inline-block; background:#eef4f2; color:#2f6f64; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; margin-left:6px;}
-  .pro-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
-  .pro-btn{display:inline-flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; border-radius:10px; padding:9px 14px; font-size:12.5px; font-weight:700; line-height:1.35; border:1px solid var(--line); background:#fff; color:var(--ink);}
-  .pro-btn.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .pro-note > b{display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--ink); font-size:15px;}
+  .kbadge{display:inline-block; background:#e7f3ef; color:#1f5a50; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700;}
+  .pro-lead{margin:8px 0 6px;}
+  .pro-list{margin:0 0 8px; padding-left:18px;}
+  .pro-list li{margin:3px 0;}
+  .pro-meta{margin:8px 0 0; color:#4b5563; font-size:12.5px; line-height:1.5;}
+  .pro-actions{display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-top:12px;}
+  .pro-btn{display:inline-flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; min-height:44px; border-radius:12px; padding:12px 18px; font-size:14px; font-weight:700; line-height:1.35; border:1px solid var(--line); background:#fff; color:var(--ink);}
+  .pro-btn.primary{background:#c8491f; border-color:#c8491f; color:#fff;}
   .pro-btn:hover{filter:brightness(0.96);}
   .pro-btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+  .pro-alt{display:inline-flex; align-items:center; min-height:36px; font-size:13px; color:#4b5563; text-decoration:underline; text-underline-offset:2px;}
+  .pro-alt:hover{color:var(--ink);}
+  .pro-alt:focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:6px;}
+  .pro-hint{margin-top:12px;}
+  .pro-hint a{display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:13px; font-weight:700; color:#a83612; text-decoration:none;}
+  .pro-hint a:hover{text-decoration:underline;}
+  .pro-hint a:focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:6px;}
   .seo p a{color:#2f6f64; font-weight:600;}
-  @media (max-width:480px){ .pro-actions{flex-direction:column;} .pro-btn{width:100%;} }
+  @media (max-width:480px){ .pro-btn{width:100%;} }
   .feat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
   .feat{border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:var(--panel); font-size:12px; color:#6b7280; line-height:1.5;}
   .feat b{display:block; color:var(--ink); font-size:12.5px; margin-bottom:2px;}
@@ -204,14 +229,15 @@
       </div>
     </div>
     <div class="lang-row">
+      <a class="pro-pill" href="#pro"><span class="en">Pro pack · $29 →</span><span class="ko">프로 팩 · $29 →</span></a>
       <button class="langbtn on" id="langEn" aria-label="English">EN</button>
       <button class="langbtn" id="langKo" aria-label="한국어">KO</button>
     </div>
   </header>
 
   <div class="layout">
-    <!-- ============ LEFT: controls ============ -->
-    <div>
+    <!-- ============ CONTROLS ============ -->
+    <div class="controls">
       <section class="panel">
         <h2><span><span class="en">1 · Pattern style</span><span class="ko">1 · 패턴 스타일</span></span><small><span class="en">12 styles</span><span class="ko">12종</span></small></h2>
         <div class="pat-grid" id="patGrid"></div>
@@ -250,11 +276,12 @@
           <span class="en">SVG is a real vector file — scale it to any size in Illustrator, Figma or Canva without blur. PNG renders locally at the chosen resolution.</span>
           <span class="ko">SVG는 진짜 벡터 파일이라 일러스트레이터·피그마·캔바스에서 어떤 크기로 키워도 깨지지 않습니다. PNG는 브라우저에서 해당 해상도로 바로 렌더링됩니다.</span>
         </p>
+        <p class="pro-hint"><a href="#pro"><span class="en">Need 300-DPI 12,000px PNGs + a commercial licence? See the Pro pack — $29 ↓</span><span class="ko">300 DPI 12,000px PNG와 상업용 라이선스가 필요하면 프로 팩($29) 보기 ↓</span></a></p>
       </section>
     </div>
 
-    <!-- ============ RIGHT: preview ============ -->
-    <div>
+    <!-- ============ PREVIEW ============ -->
+    <div class="preview-col">
       <div class="cur-name"><span id="curName">Stationery doodle</span><span class="tag" id="curTag">doodle</span></div>
       <div class="preview-head">
         <div class="toggle" role="tablist">
@@ -269,20 +296,28 @@
       <div class="preview-box">
         <canvas id="previewCanvas"></canvas>
       </div>
-      <div class="pro-note">
-        <b><span class="en">Pro pack</span><span class="ko">프로 팩</span><span class="kbadge">$29 · available now</span></b>
-        <span class="en"> — this free demo renders up to 3840×3840 PNG and a true vector SVG for every style locally. The Pro pack ($29 one-time) adds 300-DPI PNG (12,000px), the 36-file SVG colourway bundle, 24 brand palettes and a commercial license. 3840px PNG and SVG stay free above — try them first.</span>
-        <span class="ko"> — 이 무료 데모는 12종 모두 로컬에서 최대 3840×3840 PNG와 진짜 벡터 SVG를 만들어 줍니다. 프로 팩($29 일회성)에는 300 DPI PNG(12,000px), SVG 컬러웨이 36종 번들, 브랜드 팔레트 24종, 상업용 라이선스가 포함됩니다. 3840px PNG와 SVG는 위에서 계속 무료로 받아보세요.</span>
-        <div class="pro-actions">
-          <a class="pro-btn primary" href="https://payhip.com/b/dPC5K" target="_blank" rel="noopener noreferrer"><span class="en">Get the Pro pack — $29 on Payhip</span><span class="ko">프로 팩 구매하기 — Payhip $29</span></a>
-          <a class="pro-btn" href="https://hennak6.gumroad.com/l/seamless-pattern-studio-pro" target="_blank" rel="noopener noreferrer"><span class="en">Also on Gumroad — $29</span><span class="ko">Gumroad에서도 구매 — $29</span></a>
-        </div>
+    </div>
+
+    <div class="pro-note" id="pro">
+      <b><span class="en">Pro pack — $29 one-time</span><span class="ko">프로 팩 — $29 일회성</span><span class="kbadge"><span class="en">$29 · available now</span><span class="ko">$29 · 지금 구매 가능</span></span></b>
+      <p class="pro-lead"><span class="en">Free stays free (true vector SVG + PNG up to 3840px, personal use &amp; mock-ups). The Pro pack adds what print and client work need:</span><span class="ko">무료 도구는 그대로 무료입니다(진짜 벡터 SVG + 최대 3840px PNG, 개인용·시안/목업용). 프로 팩에는 인쇄와 상업 작업에 필요한 것이 더해집니다:</span></p>
+      <ul class="pro-list">
+        <li><span class="en"><b>36 SVG colourways</b> — 12 styles × 3 ready palettes</span><span class="ko"><b>SVG 컬러웨이 36종</b> — 12 스타일 × 3 팔레트</span></li>
+        <li><span class="en"><b>12 print-ready PNGs</b> — 12,000 × 12,000 px, 300 DPI (40 in / 101.6 cm)</span><span class="ko"><b>인쇄용 PNG 12장</b> — 12,000 × 12,000 px, 300 DPI (40 in / 101.6 cm)</span></li>
+        <li><span class="en"><b>24 brand palettes</b> — HEX sheet, JSON, swatch card</span><span class="ko"><b>브랜드 팔레트 24종</b> — HEX 시트·JSON·스와치 카드</span></li>
+        <li><span class="en"><b>Commercial licence</b> (LICENSE-COMMERCIAL.txt) + 3-page Quick-Start PDF + README</span><span class="ko"><b>상업용 라이선스</b>(LICENSE-COMMERCIAL.txt) + 3쪽 퀵스타트 PDF + README</span></li>
+      </ul>
+      <p class="pro-meta"><span class="en">Instant download · 1 ZIP (19.9 MB, 55 files) · No subscription · No account</span><span class="ko">결제 즉시 다운로드 · ZIP 1개(19.9 MB, 55파일) · 구독 없음 · 계정 불필요</span></p>
+      <div class="pro-actions">
+        <a class="pro-btn primary" href="https://payhip.com/b/dPC5K?utm_source=pattern_studio&amp;utm_medium=web_tool&amp;utm_campaign=pro_29&amp;utm_content=pro_card_payhip" target="_blank" rel="noopener"><span class="en">Get the Pro pack — $29 on Payhip</span><span class="ko">프로 팩 구매하기 — Payhip $29</span></a>
+        <a class="pro-alt" href="https://hennak6.gumroad.com/l/seamless-pattern-studio-pro?utm_source=pattern_studio&amp;utm_medium=web_tool&amp;utm_campaign=pro_29&amp;utm_content=pro_card_gumroad" target="_blank" rel="noopener"><span class="en">or buy on Gumroad — $29</span><span class="ko">또는 Gumroad에서 구매 — $29</span></a>
       </div>
-      <div class="feat-row">
+    </div>
+
+    <div class="feat-row">
         <div class="feat"><b><span class="en">0% full-bleed default</span><span class="ko">여백 0% 풀블리드 기본</span></b><span class="en">Tiles are drawn full-bleed and wrapped at ±tile offsets, so the repeat has no gutters or cut-off blocks. Raise the margin slider only if you want breathing room.</span><span class="ko">타일을 여백 없이 가득 채우고 ±타일 위치에 wrap 사본을 그려, 반복에 칸막이나 잘린 블록이 생기지 않습니다. 숨쉴 공간이 필요할 때만 여백 슬라이더를 올리세요.</span></div>
         <div class="feat"><b><span class="en">True vector SVG</span><span class="ko">진짜 벡터 SVG</span></b><span class="en">The download is the same vector data the preview uses — pure paths, circles and polygons in &lt;defs&gt; + 9 wrapping &lt;use&gt; copies, infinite resolution in Illustrator, Figma or Canva.</span><span class="ko">다운로드 SVG는 프리뷰와 같은 벡터 데이터입니다 — &lt;defs&gt; + 9회 wrap &lt;use&gt; 사본 구조의 순수 path·circle·polygon이라 일러스트레이터·피그마·캔바스에서 무한 해상도입니다.</span></div>
         <div class="feat"><b><span class="en">Free 3840px PNG</span><span class="ko">3840px PNG 무료</span></b><span class="en">1024px and 3840px PNG render locally in your browser — no upload, no server, no account. Works offline from this single file.</span><span class="ko">1024px·3840px PNG를 브라우저에서 바로 렌더합니다 — 업로드·서버·계정 없음. 이 파일 하나로 오프라인에서도 동작합니다.</span></div>
-      </div>
     </div>
   </div>
 
@@ -315,7 +350,7 @@
         </div>
         <div class="faq-item">
           <h3><span class="en">Can I use the patterns commercially?</span><span class="ko">상업적으로 사용할 수 있나요?</span></h3>
-          <p><span class="en">Free downloads are for personal use and client mock-ups. A Pro pack ($29 one-time) adds 300-DPI 12,000px PNG, 36 SVG colourways, 24 brand palettes and a commercial licence — available now on <a href="https://payhip.com/b/dPC5K" target="_blank" rel="noopener noreferrer">Payhip</a> or <a href="https://hennak6.gumroad.com/l/seamless-pattern-studio-pro" target="_blank" rel="noopener noreferrer">Gumroad</a>.</span><span class="ko">무료 다운로드는 개인용과 클라이언트 시안·목업용입니다. 프로 팩($29 일회성)에는 300 DPI 12,000px PNG, 36개 SVG 컬러웨이, 브랜드 팔레트 24종, 상업용 라이선스가 포함되며, <a href="https://payhip.com/b/dPC5K" target="_blank" rel="noopener noreferrer">Payhip</a> 또는 <a href="https://hennak6.gumroad.com/l/seamless-pattern-studio-pro" target="_blank" rel="noopener noreferrer">Gumroad</a>에서 구매할 수 있습니다.</span></p>
+          <p><span class="en">Free downloads are for personal use and client mock-ups. A Pro pack ($29 one-time) adds 300-DPI 12,000px PNG, 36 SVG colourways, 24 brand palettes and a commercial licence — available now on <a href="https://payhip.com/b/dPC5K?utm_source=pattern_studio&amp;utm_medium=web_tool&amp;utm_campaign=pro_29&amp;utm_content=faq_payhip" target="_blank" rel="noopener">Payhip</a> or <a href="https://hennak6.gumroad.com/l/seamless-pattern-studio-pro?utm_source=pattern_studio&amp;utm_medium=web_tool&amp;utm_campaign=pro_29&amp;utm_content=faq_gumroad" target="_blank" rel="noopener">Gumroad</a>.</span><span class="ko">무료 다운로드는 개인용과 클라이언트 시안·목업용입니다. 프로 팩($29 일회성)에는 300 DPI 12,000px PNG, 36개 SVG 컬러웨이, 브랜드 팔레트 24종, 상업용 라이선스가 포함되며, <a href="https://payhip.com/b/dPC5K?utm_source=pattern_studio&amp;utm_medium=web_tool&amp;utm_campaign=pro_29&amp;utm_content=faq_payhip" target="_blank" rel="noopener">Payhip</a> 또는 <a href="https://hennak6.gumroad.com/l/seamless-pattern-studio-pro?utm_source=pattern_studio&amp;utm_medium=web_tool&amp;utm_campaign=pro_29&amp;utm_content=faq_gumroad" target="_blank" rel="noopener">Gumroad</a>에서 구매할 수 있습니다.</span></p>
         </div>
         <div class="faq-item">
           <h3><span class="en">Does my artwork leave my device?</span><span class="ko">작업물이 기기 밖으로 나가나요?</span></h3>
