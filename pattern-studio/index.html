@@ -47,7 +47,8 @@
         "5-colour brand palette with HEX input and 6 presets",
         "True vector SVG download (defs + 9 wrapping use copies)",
         "PNG 1024 and 3840 export in the browser",
-        "Works offline, no account, no upload"
+        "Works offline, no account, no upload",
+        "8×8 tone spread readout (standard deviation of per-cell sRGB luma, 0-255)"
       ]
     },
     {
@@ -60,7 +61,9 @@
         {"@type": "Question", "name": "Can I use the patterns commercially?",
           "acceptedAnswer": {"@type": "Answer", "text": "The free downloads are for personal use and client mock-ups. A Pro pack (29 USD one-time) adds 300-DPI 12000px PNG, 36 SVG colourways, 24 brand palettes and a commercial licence. It is available on Payhip (payhip.com/b/dPC5K), Gumroad and Ko-fi."}},
         {"@type": "Question", "name": "Does my artwork leave my device?",
-          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no upload and no server: every pixel is generated locally by JavaScript in your browser, so the page works offline."}}
+          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no upload and no server: every pixel is generated locally by JavaScript in your browser, so the page works offline."}},
+        {"@type": "Question", "name": "What does the 8x8 tone spread number mean?",
+          "acceptedAnswer": {"@type": "Answer", "text": "The tool renders the tile at 1024 px, averages sRGB luma (0-255) inside each cell of an 8x8 grid and shows the standard deviation of the 64 cell averages with the range between the lightest and darkest cell. A low SD (under about 5) means tone stays even when the pattern is shrunk to a thumbnail; a high value means one patch is noticeably lighter or darker than the rest of the repeat."}}
       ]
     }
   ]
@@ -156,8 +159,8 @@
   .toggle button.on{background:var(--ink); color:#fff;}
   .cur-name{font-size:13px; font-weight:700; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   .cur-name .tag{font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#2f6f64; background:#eef4f2; padding:2px 8px; border-radius:999px;}
-  .seam-box{font-size:12px;color:#8a8f9c;}
-  .seam-box b{color:#2f9e8f;}
+  .seam-box{font-size:12px;color:#8a8f9c; display:flex; flex-direction:column; gap:2px; align-items:flex-end; text-align:right;}
+  .seam-box b{color:#2f9e8f; white-space:nowrap;}
   .preview-box{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff;}
   #previewCanvas{display:block; width:100%; height:auto;}
   .pro-note{margin-top:14px; border:1px solid #e9c9b9; border-radius:14px; padding:16px 18px; background:#fffaf7; color:#374151; font-size:14px; line-height:1.55; scroll-margin-top:14px;}
@@ -185,7 +188,7 @@
   .feat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
   .feat{border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:var(--panel); font-size:12px; color:#6b7280; line-height:1.5;}
   .feat b{display:block; color:var(--ink); font-size:12.5px; margin-bottom:2px;}
-  @media (max-width:560px){ .feat-row{grid-template-columns:1fr; gap:8px;} }
+  @media (max-width:560px){ .feat-row{grid-template-columns:1fr; gap:8px;} .seam-box{align-items:flex-start; text-align:left;} }
 
   footer{margin-top:26px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:#9aa0ab; line-height:1.6;}
   .en, .ko{display:none;}
@@ -289,8 +292,10 @@
           <button id="modeSeam" class="on"><span class="en">3×3 seamless</span><span class="ko">3×3 심리스</span></button>
         </div>
         <div class="seam-box">
-          <span class="en">tile math check:</span><span class="ko">타일 수학 검증:</span>
-          <b id="seamStat">wrap-around · error 0.000</b>
+          <span><span class="en">tile math check:</span><span class="ko">타일 수학 검증:</span>
+          <b id="seamStat">wrap-around · error 0.000</b></span>
+          <span title="Std. dev. of mean sRGB luma per cell on an 8×8 grid of a 1024 px render (0–255). Lower = more even when shrunk. / 1024px 렌더를 8×8 격자로 나눠 칸별 평균 sRGB 루마의 표준편차를 표시(0–255). 낮을수록 축소 시 균일합니다."><span class="en">8×8 tone spread:</span><span class="ko">8×8 톤 편차:</span>
+          <b id="toneStat">SD 0.0 · range 0</b></span>
         </div>
       </div>
       <div class="preview-box">
@@ -329,7 +334,7 @@
         <ol>
           <li><span class="en"><b>Pick a style</b> — 12 full-bleed patterns (doodle, art deco, botanical, terrazzo, waves, mid-century, gingham, dots, scandi, contour, memphis, celestial).</span><span class="ko"><b>스타일 선택</b> — 풀블리드 패턴 12종(두들·아르데코·보태니컬·테라조·웨이브·미드센추리·깅엄·도트·스칸디·등고선·멤피스·천체) 중 하나를 고릅니다.</span></li>
           <li><span class="en"><b>Set your brand palette</b> — edit the 5 colours (background + 4 accents) or start from a preset; the HEX fields accept any brand colour.</span><span class="ko"><b>브랜드 팔레트 지정</b> — 배경 + 포인트 4색을 직접 바꾸거나 프리셋에서 시작하세요. HEX 칸에 브랜드 색을 그대로 넣을 수 있습니다.</span></li>
-          <li><span class="en"><b>Keep margin at 0%</b> for a full-bleed tile, tune the motif scale, and check the <i>tile math check</i> readout — an error near 0 means the tile repeats seamlessly across every edge.</span><span class="ko"><b>여백은 0%</b>로 두면 풀블리드 타일이 됩니다. 모티프 크기를 조절하고 <i>타일 수학 검증</i> 값을 확인하세요. 오차가 0에 가까우면 네 변 모두 이음새 없이 반복됩니다.</span></li>
+          <li><span class="en"><b>Keep margin at 0%</b> for a full-bleed tile, tune the motif scale, and check the <i>tile math check</i> readout — an error near 0 means the tile repeats seamlessly across every edge. The <i>8×8 tone spread</i> below it is the standard deviation of mean sRGB luma per cell (0–255): a low SD means ink stays even when the tile is shrunk to a thumbnail.</span><span class="ko"><b>여백은 0%</b>로 두면 풀블리드 타일이 됩니다. 모티프 크기를 조절하고 <i>타일 수학 검증</i> 값을 확인하세요. 오차가 0에 가까우면 네 변 모두 이음새 없이 반복됩니다. 그 아래 <i>8×8 톤 편차</i>는 8×8 칸별 평균 sRGB 루마의 표준편차(0–255)로, 값이 낮을수록 축소해 반복해도 잉크가 고르게 퍼집니다.</span></li>
           <li><span class="en"><b>Download SVG or PNG</b> — SVG is a true vector tile for Illustrator, Figma or Canva; PNG renders at 1024 or 3840px in your browser. Repeat it with Pattern Make (Illustrator), a pattern fill (Figma) or Define Pattern (Photoshop).</span><span class="ko"><b>SVG 또는 PNG 다운로드</b> — SVG는 일러스트레이터·피그마·캔바용 진짜 벡터 타일이고, PNG는 브라우저에서 1024·3840px로 렌더됩니다. 일러스트레이터 패턴 만들기, 피그마 패턴 채우기, 포토샵 패턴 정의로 반복 적용하세요.</span></li>
         </ol>
         <h3><span class="en">Tips for a clean repeat</span><span class="ko">깔끔한 반복을 위한 팁</span></h3>
@@ -348,6 +353,10 @@
         <div class="faq-item">
           <h3><span class="en">Why is the default margin 0%?</span><span class="ko">여백 기본값이 0%인 이유는?</span></h3>
           <p><span class="en">A 0% margin draws the tile full bleed with wrap-around copies, so the repeat has no gutters or cut-off blocks — it is seamless by construction.</span><span class="ko">여백 0%는 타일을 가득 채우고 ±타일 위치에 사본을 그려, 칸막이나 잘린 블록 없이 구조적으로 심리스하게 반복됩니다.</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">What does the 8×8 tone spread number mean?</span><span class="ko">8×8 톤 편차 값은 무슨 뜻인가요?</span></h3>
+          <p><span class="en">The tool renders the tile at 1024 px, averages sRGB luma (0–255) inside each cell of an 8×8 grid and shows the standard deviation of the 64 cell averages together with the range between the lightest and darkest cell. A low SD (under about 5) means tone stays even when the pattern is shrunk to a thumbnail; a high value means one patch is noticeably lighter or darker than the rest of the repeat.</span><span class="ko">타일을 1024px로 렌더한 뒤 8×8 격자 각 칸의 sRGB 루마(0–255) 평균을 구해, 64개 칸 평균값의 표준편차와 가장 밝은 칸·어두운 칸의 차이(범위)를 표시합니다. 표준편차가 낮으면(약 5 이하) 썸네일처럼 축소해 반복해도 톤이 고르고, 높으면 반복 안에 유독 밝거나 어두운 구역이 보입니다.</span></p>
         </div>
         <div class="faq-item">
           <h3><span class="en">Can I use the patterns commercially?</span><span class="ko">상업적으로 사용할 수 있나요?</span></h3>
@@ -1190,6 +1199,38 @@ function seamError(patternId, colors, scale, margin, S){
   return {mean:sum/cnt, max:mx};
 }
 
+/* in-page 8×8 tone spread: render the tile at 1024 px, average sRGB luma
+   (0.2126 R + 0.7152 G + 0.0722 B, 0-255) over each cell of an 8×8 grid and
+   take the standard deviation of the 64 cell means. Seam error only proves
+   continuity; this catches a dense or washed-out patch that repeats with the
+   tile. Low SD = even tone when shrunk to a thumbnail. */
+function toneSpread(patternId, colors, scale, margin, S){
+  S = S || 1024;
+  var G = 8, cell = Math.floor(S / G);
+  var cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+  var ctx = cv.getContext("2d");
+  renderTile(ctx, S, {pattern:patternId, colors:colors, scale:scale, margin:margin||0});
+  var d = ctx.getImageData(0,0,S,S).data;
+  var cells = new Array(G*G), mean = 0, mn = 255, mx = 0, n = cell*cell;
+  for(var cy=0; cy<G; cy++) for(var cx=0; cx<G; cx++){
+    var acc = 0;
+    for(var y=cy*cell; y<(cy+1)*cell; y++){
+      var row = y*S*4;
+      for(var x=cx*cell; x<(cx+1)*cell; x++){
+        var i = row + x*4;
+        acc += 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2];
+      }
+    }
+    var m = acc/n;
+    cells[cy*G+cx] = m; mean += m;
+    if(m<mn) mn=m; if(m>mx) mx=m;
+  }
+  mean /= G*G;
+  var v = 0;
+  for(var k=0; k<cells.length; k++){ var dd = cells[k]-mean; v += dd*dd; }
+  return {sd: Math.sqrt(v/(G*G)), mean: mean, min: mn, max: mx, range: mx-mn};
+}
+
 /* ============================================================
    SVG EXPORT — shared op list, true vector, <defs>+<use> wrap
    ============================================================ */
@@ -1261,6 +1302,10 @@ function scheduleSeamStat(){
     var el = document.getElementById("seamStat");
     el.textContent = "wrap-around · error " + e.mean.toFixed(3);
     el.style.color = (e.mean < 0.6) ? "#2f9e8f" : "#c0563b";
+    var t = toneSpread(state.pattern, state.colors, state.scale, state.margin, 1024);
+    var tl = document.getElementById("toneStat");
+    tl.textContent = "SD " + t.sd.toFixed(1) + " · range " + t.range.toFixed(0);
+    tl.style.color = (t.sd <= 5) ? "#2f9e8f" : ((t.sd <= 15) ? "#b7791f" : "#c0563b");
   }, 60);
 }
 
@@ -1445,7 +1490,8 @@ window.__studio = {
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
     });
   },
-  seamError: seamError
+  seamError: seamError,
+  toneSpread: toneSpread
 };
 
 /* init */
